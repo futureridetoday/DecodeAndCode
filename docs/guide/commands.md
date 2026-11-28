@@ -1,0 +1,183 @@
+# Comandos
+
+[Início](../../README.md) · [Como funciona](workflow.md) · **Comandos** ·
+[Personalização](customization.md) · [Huddle](huddle.md) · [Instalação](install.md) ·
+[FAQ](faq.md)
+
+São 8 comandos, todos no formato `/decode-and-code:<comando>`. O `code` tem também o modo `aprovar`.
+Nenhum comando aprova por você: as aprovações P2, P4, a das unidades e a P7 são suas.
+
+| Comando | Para quê | Roda em |
+|---|---|---|
+| [`setup`](#setup) | Preparar o projeto no primeiro uso | Opus, na conversa |
+| [`decode <pedido>`](#decode) | Entrada e proposta (P1, P2) | Opus, na conversa |
+| [`review-plan <plano>`](#review-plan) | Plano técnico (P3, P4) | Opus, na conversa |
+| [`derive <plano>`](#derive) | Unidades do médio e do grande (P5) | Opus, na conversa |
+| [`code <unidade ou plano>`](#code) | Executar uma entrega (P6) | Sonnet, numa sessão à parte |
+| [`code aprovar <unidade ou plano>`](#code-aprovar) | Aprovar a entrega que você testou (P7) | Sonnet, numa sessão à parte |
+| [`diagnose <defeito>`](#diagnose) | Corrigir um defeito (C1, C2) | Opus, na conversa |
+| [`huddle [registrar <texto>]`](#huddle) | Conversar sobre o que está aberto, ou registrar | Opus, na conversa |
+| [`rethink [o que mudou]`](#rethink) | Revisar as regras depois de uma mudança de rumo | Opus, na conversa |
+
+**Respondendo a uma pergunta de aprovação.** Responda pela própria skill, por exemplo
+`/decode-and-code:decode aprovo`. A permissão que deixa a skill rodar os comandos dela só vale no
+turno em que ela carrega, e o seu sim roda comandos.
+
+## setup
+
+```
+/decode-and-code:setup
+```
+
+O primeiro uso do método no projeto. Uma sugestão por vez, cada uma com **Aprovar**, **Editar** ou
+**Rejeitar**, e nada é gravado antes do seu sim.
+
+1. **Pré-condições:** prepara as pastas e propõe habilitar o plugin no escopo do projeto. Num projeto
+   que usava a 2.x, conduz a migração antes de tudo.
+2. **Perfil:** o objetivo, o escopo e a stack do projeto.
+3. **Huddle:** inicia o seu.
+4. **Princípios:** o primeiro sai do objetivo do projeto; os outros, do que você diz que nunca pode
+   ser violado.
+5. **Foundation:** o padrão de código e o mapa de recursos do projeto, com a permissão de uso de
+   cada recurso.
+6. **Guidelines.**
+7. **Guardrails.**
+8. **Fecho:** a explicação do método e o encerramento.
+
+O que já existe no projeto é registrado como existente, e o setup segue só com o que é novo. É
+retomável: o que já foi decidido não volta. O estado fica em `docs/plan/system/setup.md`.
+
+Escreve só em `.claude/settings.json`, `.claude/rules/`, `.claude/guardrails.json`, na foundation,
+no `setup.md` e no seu huddle. **Nunca** no `CLAUDE.md` nem no `AGENTS.md`.
+
+## decode
+
+```
+/decode-and-code:decode <pedido>
+```
+
+A porta de entrada de todo trabalho.
+
+- **Entrada.** Junta o pedido, declara o tipo com o motivo e propõe o objetivo numa frase, e espera a
+  sua confirmação.
+- **Proposta.** Lê a foundation, as rules e os guardrails, e escreve a proposta em
+  `docs/plan/_inbox/<nome>.md`, com os gates de necessidade real e de mínimo viável respondidos.
+- **Pedido de automação no Claude Code.** O mínimo viável é o primeiro degrau que resolve: nada,
+  instrução, hook, skill ou agent.
+- **Tipo com caminho próprio.** Se o tipo tem um, como o `fix`, o decode segue pelo comando dele.
+- **Aprovação.** No seu sim (P2), registra a aprovação e indica a revisão.
+
+Exemplo: "quero que os testes rodem a cada edição de `.py`" vira um `chore`. O gate de mínimo viável
+escolhe um hook, porque o comportamento precisa ser garantido.
+
+## review-plan
+
+```
+/decode-and-code:review-plan docs/plan/_inbox/<nome>.md
+```
+
+Transforma a proposta aprovada em plano técnico, no mesmo arquivo:
+
+- as histórias, cada uma com o critério de aceite;
+- a independência: por que é um plano e não dois;
+- as decisões e os riscos, sem nenhuma decisão em aberto;
+- as tarefas, no pequeno, ou a tabela de unidades, no médio e no grande;
+- no grande, a fase de cada história e o `## Teste do plano inteiro`.
+
+Confere as fontes e os recursos citados, e avisa se outro plano em andamento muda o mesmo
+comportamento. Roda os lints do plano. No seu sim (P4), o plano recebe número e sai do `_inbox`.
+
+## derive
+
+```
+/decode-and-code:derive docs/plan/<NNNN-nome>
+```
+
+Só no médio e no grande, e só quando você o chama. Escreve uma unidade por linha da tabela de
+unidades, cada uma com o que a Definition of Ready pede. Cita as guidelines dos caminhos, roda os
+lints, projeta o backlog e grava o `_handoff.md`, que leva a execução a uma sessão nova. Você aprova
+as unidades juntas.
+
+## code
+
+```
+/decode-and-code:code <NNNN-nn>
+```
+
+```
+/decode-and-code:code docs/plan/<NNNN-nome>.md
+```
+
+Executa uma unidade, pelo id `NNNN-nn`, ou as tarefas de um plano pequeno, pelo caminho. Roda numa
+sessão à parte, sem o histórico da conversa, como faria alguém que chega agora.
+
+1. Confere a entrada: a unidade está completa, e as unidades de que ela depende já tiveram a entrega
+   aprovada.
+2. Lê a unidade e as guidelines dela.
+3. Escreve o teste e o código pelo critério de aceite, tocando só os arquivos declarados.
+4. Roda o teste e projeta o estado.
+5. Devolve um relatório:
+   - os arquivos alterados;
+   - a saída do teste;
+   - uma afirmação medida por outro caminho;
+   - as divergências e as lacunas.
+
+Se a unidade não basta, para e propõe o ajuste como lacuna. Antes do que não se desfaz, pede o seu
+sim. Não commita.
+
+## code aprovar
+
+```
+/decode-and-code:code aprovar <NNNN-nn ou caminho do plano pequeno>
+```
+
+Depois que você testou a entrega. Grava a sua aprovação (P7) e projeta o backlog e o índice de
+planos. A entrega só se aprova com o teste verde. Quando a aprovação fecha o plano e a proposta
+declarou quando conferir a hipótese, abre no huddle uma entrada `revisitar` com a data.
+
+## diagnose
+
+```
+/decode-and-code:diagnose <defeito>
+```
+
+O caminho da correção. Reproduz o defeito, escreve o plano mínimo em `docs/plan/_inbox/` e o leva à
+sua aprovação (C2), que dá o número ao plano. Depois, o `code` começa pelo teste que reproduz o
+defeito. Se não há defeito, ou o ajuste não é pequeno, propõe trocar o tipo e voltar ao `decode`.
+
+## huddle
+
+```
+/decode-and-code:huddle
+```
+
+```
+/decode-and-code:huddle registrar <texto>
+```
+
+Sem argumento, abre a conversa: mostra a pauta e percorre as entradas abertas, uma por vez. Com
+`registrar`, abre uma entrada em seu nome; a skill pergunta o tipo e, se quiser, a evidência. Só
+roda quando você o chama. [Como o huddle funciona →](huddle.md)
+
+## rethink
+
+```
+/decode-and-code:rethink <o que mudou>
+```
+
+Depois de uma mudança de rumo: outro objetivo, outra tecnologia ou outra forma de trabalhar. Exige o
+setup concluído. Só roda quando você o chama.
+
+1. Reescreve o perfil, se o objetivo, o escopo ou a stack mudou.
+2. Revisa cada princípio, guideline e guardrail existente: **Manter**, **Editar** ou **Arquivar**,
+   com o motivo.
+3. Revisa a foundation: o padrão de código e o mapa de recursos.
+4. Sugere os itens novos.
+5. Lista os planos abertos que citam um item retirado.
+6. Aponta as instruções do time que contradizem a mudança, para você editar.
+
+Cada decisão fica em `docs/plan/system/rethink.md`. Arquivar nunca apaga: o item vai para
+`.claude/archive/`, com o motivo, e o nome fica reservado.
+
+O `rethink` não atualiza o plugin. Atualizar a versão do método é outra coisa
+([Instalação](install.md#atualizar)).

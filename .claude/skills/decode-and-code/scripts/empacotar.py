@@ -7,9 +7,13 @@ que a unidade fecha. `materializar` é a exceção — recebe a origem porque co
 específica, não a árvore inteira.
 
 Invariante 2 do `CLAUDE.md`: nada específico de projeto viaja no plugin. `construir` decide isso
-por **exclusão de caminho** (`scripts/tests/`, `__pycache__`, `docs/`, `guardrails.json` — nenhum
-dos quatro é fonte copiada); `verificar` decide por **busca de conteúdo** na árvore já construída —
-o par que fecha o invariante nos dois sentidos.
+por **exclusão de caminho** (`scripts/tests/`, `__pycache__`, `guardrails.json` e todo o `docs/`
+menos `docs/guide/` — nada disso é fonte copiada); `verificar` decide por **busca de conteúdo** na
+árvore já construída — o par que fecha o invariante nos dois sentidos.
+
+**O README e as abas de `docs/guide/` viajam.** São a documentação de uso, para a pessoa e para o
+agente no projeto que instala: o hook `SessionStart` aponta o README a ele. Ficam na raiz do pacote
+nos mesmos caminhos relativos do repositório, para que os links valham nos dois lugares.
 
 **Pacote enxuto — `P-05` e `D-02` do plano `apply-plugin-review`.** O que só serve a quem
 desenvolve o método fica no repositório: `empacotar.py`, `reconciliar.py` (compara contra o
@@ -89,6 +93,8 @@ _CAMPOS_OFICIAIS = frozenset(
 _CHAVE_DE_TOPO_RE = re.compile(r"^([\w-]+):")
 
 _DESTINO_DEFAULT = "dist/decode-and-code"
+# As abas de documentação de uso, que viajam com o README.
+_GUIA_RELATIVO = Path("docs") / "guide"
 
 _MANIFESTO_RELATIVO = Path(".claude-plugin") / "plugin.json"
 
@@ -120,6 +126,8 @@ def _fontes() -> dict[str, Path]:
         **{f"skill {nome}": skills / nome for nome in _skills_do_pacote(skills)},
         "hooks": raiz / ".claude" / "hooks",
         "settings": raiz / ".claude" / "settings.json",
+        "readme": raiz / "README.md",
+        "guia": raiz / _GUIA_RELATIVO,
     }
 
 
@@ -151,6 +159,19 @@ def construir(destino: Path | str = _DESTINO_DEFAULT) -> list[Path]:
         escritos.extend(_copiar_skill(fontes[f"skill {nome}"], destino))
     escritos.extend(_copiar_hooks(fontes["hooks"], destino, scripts_dos_hooks))
     escritos.append(_escrever_hooks_json(hooks, destino))
+    escritos.extend(_copiar_documentacao(fontes["readme"], fontes["guia"], destino))
+    return escritos
+
+
+def _copiar_documentacao(readme: Path, guia: Path, destino: Path) -> list[Path]:
+    """O README na raiz do pacote e os `.md` de `docs/guide/`, nos mesmos caminhos relativos."""
+    escritos = [destino / "README.md"]
+    shutil.copy2(readme, escritos[0])
+    for origem in sorted(guia.glob("*.md")):
+        alvo = destino / _GUIA_RELATIVO / origem.name
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(origem, alvo)
+        escritos.append(alvo)
     return escritos
 
 

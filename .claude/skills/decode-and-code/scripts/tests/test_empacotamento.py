@@ -106,6 +106,14 @@ def _montar_fonte(raiz: Path) -> None:
     testes.mkdir(parents=True, exist_ok=True)
     (testes / "test_lib.py").write_text("# prova daqui, não do método\n", encoding="utf-8")
 
+    (raiz / "README.md").write_text("# exemplo\n\n[FAQ](docs/guide/faq.md)\n", encoding="utf-8")
+    guia = raiz / "docs" / "guide"
+    guia.mkdir(parents=True, exist_ok=True)
+    (guia / "faq.md").write_text("# FAQ\n\n[Início](../../README.md)\n", encoding="utf-8")
+    plano = raiz / "docs" / "plan"
+    plano.mkdir(parents=True, exist_ok=True)
+    (plano / "0001-x.md").write_text("# plano do projeto, não viaja\n", encoding="utf-8")
+
     hooks = raiz / ".claude" / "hooks"
     hooks.mkdir(parents=True, exist_ok=True)
     for nome in _HOOKS_DA_FONTE.values():
@@ -251,7 +259,24 @@ class TestConstruir(_BaseComFonteSintetica):
         )
         self.assertFalse((self.destino / ".claude" / "guardrails.json").exists())
         self.assertFalse((self.destino / "guardrails.json").exists())
-        self.assertFalse((self.destino / "docs").exists())
+        self.assertEqual(
+            sorted(p.relative_to(self.destino).as_posix() for p in (self.destino / "docs").rglob("*") if p.is_file()),
+            ["docs/guide/faq.md"],
+        )
+
+    def test_readme_e_guia_viajam_nos_mesmos_caminhos(self):
+        empacotar.construir(self.destino)
+        self.assertEqual(
+            (self.destino / "README.md").read_text(encoding="utf-8"),
+            (self.raiz / "README.md").read_text(encoding="utf-8"),
+        )
+        self.assertTrue((self.destino / "docs" / "guide" / "faq.md").is_file())
+
+    def test_readme_ausente_levanta_antes_de_escrever(self):
+        (self.raiz / "README.md").unlink()
+        with self.assertRaises(FileNotFoundError):
+            empacotar.construir(self.destino)
+        self.assertFalse(self.destino.exists())
 
     def test_ds_store_da_maquina_nao_entra_no_pacote(self):
         """`L-32` — a reconciliação da `0001-17` achou um dentro da skill, e o pacote o levava."""
@@ -593,6 +618,25 @@ class TestPacoteRealEstaLimpo(unittest.TestCase):
                 ]
                 with self.subTest(arquivo=arquivo.name):
                     self.assertEqual(relativos, [])
+
+    def test_links_do_readme_e_do_guia_resolvem_dentro_do_pacote(self):
+        """O README e as abas viajam para o agente consultar no projeto que instala: todo link
+        relativo deles precisa existir no pacote. `LICENSE` e `CONTRIBUTING.md` são do repositório."""
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "pkg"
+            empacotar.construir(destino)
+            textos = [destino / "README.md", *sorted((destino / "docs" / "guide").glob("*.md"))]
+            self.assertGreater(len(textos), 1)
+            for arquivo in textos:
+                fora_de_bloco = empacotar._sem_blocos_de_codigo(arquivo.read_text(encoding="utf-8"))
+                for alvo in empacotar._LINK_RE.findall(fora_de_bloco):
+                    caminho = alvo.split("#", 1)[0]
+                    if not caminho or alvo.startswith(("http://", "https://", "mailto:")):
+                        continue
+                    if caminho in ("LICENSE", "CONTRIBUTING.md"):
+                        continue
+                    with self.subTest(arquivo=arquivo.name, alvo=alvo):
+                        self.assertTrue((arquivo.parent / caminho).exists())
 
     def test_hooks_json_gerado_cita_o_plugin_root_entre_aspas(self):
         """`P-08` — contra o `settings.json` real (`L-31`), sem precisar do `claude`.

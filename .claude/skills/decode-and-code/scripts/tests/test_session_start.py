@@ -206,5 +206,64 @@ class TestSilencioEmErro(_Projeto):
         self.assertIsNone(self.saida())
 
 
+def _modulo_do_hook():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("session_start_hook", HOOK)
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+class TestAjuda(unittest.TestCase):
+    """O hook diz ao modelo onde está a documentação de uso que viaja no pacote."""
+
+    def setUp(self):
+        self.hook = _modulo_do_hook()
+        self.readme = Path("/plugin/README.md")
+
+    def test_sem_aviso_vira_so_contexto_com_o_caminho_do_readme(self):
+        saida = self.hook.com_ajuda(None, self.readme)
+        self.assertNotIn("systemMessage", saida)
+        contexto = saida["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("/plugin/README.md", contexto)
+        self.assertIn("/plugin/docs/guide", contexto)
+
+    def test_com_aviso_acrescenta_ao_contexto_e_mantem_a_mensagem(self):
+        aviso = {
+            "systemMessage": "lembrete",
+            "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "contexto"},
+        }
+        saida = self.hook.com_ajuda(aviso, self.readme)
+        self.assertEqual(saida["systemMessage"], "lembrete")
+        contexto = saida["hookSpecificOutput"]["additionalContext"]
+        self.assertTrue(contexto.startswith("contexto "))
+        self.assertIn("/plugin/README.md", contexto)
+
+    def test_sem_readme_a_saida_volta_igual(self):
+        self.assertIsNone(self.hook.com_ajuda(None, None))
+
+    def test_no_repositorio_o_hook_nao_acha_readme_em_claude(self):
+        self.assertIsNone(self.hook._readme_do_plugin())
+
+    def test_no_pacote_o_hook_aponta_o_readme_da_raiz(self):
+        import empacotar
+
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "pkg"
+            empacotar.construir(destino)
+            projeto = Path(tmp) / "projeto"
+            projeto.mkdir()
+            resultado = subprocess.run(
+                [sys.executable, str(destino / "hooks" / "session_start.py")],
+                input="{}",
+                capture_output=True,
+                text=True,
+                env={**os.environ, "CLAUDE_PROJECT_DIR": str(projeto)},
+            )
+            saida = json.loads(resultado.stdout)
+            self.assertIn(str(destino / "README.md"), saida["hookSpecificOutput"]["additionalContext"])
+
+
 if __name__ == "__main__":
     unittest.main()

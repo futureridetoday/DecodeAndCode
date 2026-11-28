@@ -1,0 +1,29 @@
+# Contribuir
+
+[Início](README.md)
+
+## Rodar os testes
+
+```bash
+bash scripts/test-python.sh
+```
+
+O harness aceita Python 3.10 ou mais novo, prefere o 3.10 e avisa quando roda em outra versão. O CI
+roda em 3.10 fixo, e é ele que prova a compatibilidade com o Cowork
+([`language-policy.md`](docs/plan/system/language-policy.md)).
+
+## Como o trabalho entra
+
+- O branch `dev` é o default e recebe todo o trabalho, por pull request.
+- O `main` é produção: só recebe a promoção do `dev` na release.
+- Trabalho novo passa pelo próprio método, começando por `/decode-and-code:decode`.
+
+## Manter o plugin
+
+O que só serve a quem mantém o plugin está em [`docs/maintenance/`](docs/maintenance/):
+
+- o guia do codex;
+- o empacotamento;
+- o [procedimento de release](docs/maintenance/release.md);
+- os módulos;
+- a fronteira entre skills e scripts.
