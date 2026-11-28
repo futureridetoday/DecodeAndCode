@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import fixtures
 import lib
 import normas
+import rules
 
 _DOCUMENTO = """\
 ---
@@ -230,6 +231,56 @@ class TestFormasDeLinha(_SinteticoCase):
         self.assertEqual(entrada.arquivo, self.documento)
 
 
+class TestArquivada(_SinteticoCase):
+    """Plano 0020, tarefa 5: alvo ausente que está em `.claude/archive/` diz quando, quem e por quê."""
+
+    _GUIDELINE = "| Paleta | [`paleta-azul.md`](../.claude/rules/paleta-azul.md), seção *Paleta* |"
+    _PRINCIPIO = "| North star | [`principles.md`](../.claude/rules/principles.md), seção *North star* |"
+
+    def setUp(self):
+        super().setUp()
+        (self.raiz / "App").mkdir()
+        (self.raiz / "App" / "cores.swift").write_text("x", encoding="utf-8")
+        rules.criar_guideline(self.raiz, "paleta-azul", "Vale no tema.", ["App/**/*"], "# Paleta\n\nAzul.")
+        rules.criar_principio(self.raiz, "Simples", "Menos é mais.", "Uma tela por tarefa.")
+        rules.criar_principio(self.raiz, "North star", "Ajudar a economizar.", "Mostra o que poupou.")
+
+    def test_guideline_arquivada_diz_data_autor_e_motivo(self):
+        rules.archive_guideline(self.raiz, "paleta-azul", "Marca laranja.", "Pessoa", data="2026-11-22")
+        self.assertEqual(
+            self.um_motivo(self._GUIDELINE), "arquivada em 2026-11-22 por Pessoa: Marca laranja."
+        )
+
+    def test_secao_de_principio_arquivada_diz_data_autor_e_motivo(self):
+        rules.archive_principle(self.raiz, "North star", "Rumo novo.", "Pessoa", data="2026-11-22")
+        self.assertEqual(self.um_motivo(self._PRINCIPIO), "arquivada em 2026-11-22 por Pessoa: Rumo novo.")
+
+    def test_as_duas_na_mesma_unidade(self):
+        rules.archive_guideline(self.raiz, "paleta-azul", "Marca laranja.", "Pessoa", data="2026-11-22")
+        rules.archive_principle(self.raiz, "North star", "Rumo novo.", "Pessoa", data="2026-11-22")
+        _, nao_resolvidas = self.resolver(self._GUIDELINE, self._PRINCIPIO)
+        self.assertEqual(
+            [n.motivo for n in nao_resolvidas],
+            ["arquivada em 2026-11-22 por Pessoa: Marca laranja.", "arquivada em 2026-11-22 por Pessoa: Rumo novo."],
+        )
+
+    def test_principio_arquivado_com_o_arquivo_de_origem_removido(self):
+        rules.archive_principle(self.raiz, "Simples", "Redundante.", "Pessoa", data="2026-11-22")
+        rules.archive_principle(self.raiz, "North star", "Rumo novo.", "Pessoa", data="2026-11-22")
+        self.assertFalse((self.raiz / ".claude" / "rules" / "principles.md").exists())
+        self.assertEqual(self.um_motivo(self._PRINCIPIO), "arquivada em 2026-11-22 por Pessoa: Rumo novo.")
+
+    def test_nao_arquivada_continua_com_o_motivo_de_antes(self):
+        linha = "| X | [`outra.md`](../.claude/rules/outra.md), seção *X* |"
+        self.assertEqual(self.um_motivo(linha), "arquivo ausente")
+        linha = "| X | [`principles.md`](../.claude/rules/principles.md), seção *Omega* |"
+        self.assertEqual(self.um_motivo(linha), "seção não encontrada: Omega")
+
+    def test_citada_e_presente_continua_resolvendo(self):
+        resolvidas, nao_resolvidas = self.resolver(self._GUIDELINE, self._PRINCIPIO)
+        self.assertEqual(([e.secao for e in resolvidas], nao_resolvidas), (["Paleta", "North star"], []))
+
+
 class TestErros(_SinteticoCase):
     def test_unidade_inexistente_levanta_file_not_found(self):
         with self.assertRaises(FileNotFoundError):
@@ -250,26 +301,25 @@ class TestErros(_SinteticoCase):
 
 
 class TestContraUnidadeReal(unittest.TestCase):
-    """A `04` do plano `0001`: as três formas numa tabela de seis linhas — e o que sobra."""
+    """A `04` do plano `0001`: as três formas numa tabela de seis linhas — e o que sobra.
+
+    Depois da parte 2.3 do redesign, a norma não existe mais: a linha que a citava vai para as não
+    resolvidas com "arquivo ausente", como o codex manda tratar os links de plano anterior ao
+    redesign (*Plano anterior ao redesign*: ficam como registro).
+    """
 
     UNIDADE = lib.plan_root() / "model" / "0001-decode-and-code-foundation" / "04-ddl-guardrail-hook.md"
 
-    def test_resolve_cinco_de_seis_e_a_sexta_e_a_do_claude_md(self):
+    def test_resolve_quatro_de_seis(self):
         resolvidas, nao_resolvidas = normas.resolver(self.UNIDADE)
-        self.assertEqual(len(resolvidas), 5)
-        self.assertEqual(len(nao_resolvidas), 1)
-        self.assertEqual(nao_resolvidas[0].motivo, "sem link para o arquivo")
+        self.assertEqual(len(resolvidas), 4)
+        self.assertEqual([n.motivo for n in nao_resolvidas], ["sem link para o arquivo", "arquivo ausente"])
         self.assertIn("`.claude/CLAUDE.md`, invariante 2", nao_resolvidas[0].linha)
+        self.assertIn("modelo-dev-units.md", nao_resolvidas[1].linha)
 
     def test_as_secoes_achadas_sao_as_citadas_na_ordem(self):
         resolvidas, _ = normas.resolver(self.UNIDADE)
-        esperado = (
-            "O pipeline completo",
-            "O pipeline completo",  # a linha "mesma seção"
-            "Restrições conhecidas",
-            "Decisões",
-            "Guardrail fundador",
-        )
+        esperado = ("O pipeline completo", "O pipeline completo", "Restrições conhecidas", "Decisões")
         for entrada, comeco in zip(resolvidas, esperado, strict=True):
             with self.subTest(secao=comeco):
                 self.assertTrue(entrada.secao.startswith(comeco), entrada.secao)
@@ -280,9 +330,6 @@ class TestContraUnidadeReal(unittest.TestCase):
         decisoes = resolvidas[3]
         self.assertTrue(decisoes.trecho.startswith("## Decisões"))
         self.assertIn("| D-07 |", decisoes.trecho)
-        guardrail = resolvidas[4]
-        self.assertEqual(guardrail.arquivo, lib.plan_root() / "system" / "modelo-dev-units.md")
-        self.assertTrue(guardrail.trecho.startswith("#### Guardrail fundador"))
 
 
 if __name__ == "__main__":

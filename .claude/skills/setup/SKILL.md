@@ -26,8 +26,8 @@ project: DecodeAndCode
 author: Claude
 created: 2026-11-16
 status: draft
-version: 1.0.0
-updated: "2026-11-20"
+version: 1.1.0
+updated: "2026-11-22"
 scope: project
 auto_load: false
 tags: [decode-and-code, skill, setup]
@@ -40,29 +40,41 @@ source: local
 # setup
 
 Esta skill conduz o modo `setup`: o primeiro uso do método no projeto, na conversa principal e com a
-ferramenta de perguntas. A norma é `<plan_root>/system/modelo-dev-units.md`; `plan_root` vem do
-`config.json` em `${CLAUDE_SKILL_DIR}/../decode-and-code/`, e os scripts, de
-`${CLAUDE_SKILL_DIR}/../decode-and-code/scripts/`.
+ferramenta de perguntas. `plan_root` é o que `python3 "${CLAUDE_SKILL_DIR}/dc.py" raiz` imprime; os scripts ficam em `${CLAUDE_SKILL_DIR}/../decode-and-code/scripts/`, e nada dali se lê, só se roda pelo `dc.py`. O que vale está no codex; leia pelo
+título com `python3 "${CLAUDE_SKILL_DIR}/dc.py" codex "<Título>"`, nunca de memória: `Setup`,
+`Princípio`, `Guideline`, `Guardrail`, `Foundation`, `Padrão de código`, `Huddle`,
+`Recurso do projeto` e, por fim, `Mapa de recursos do projeto`.
 
 Toda escrita passa pelos comandos do `dc.py` e só acontece depois do sim da pessoa. Nunca escreva no
-`CLAUDE.md` nem no `AGENTS.md`. Fale no idioma da pessoa, e escreva nele também as rules geradas. Comando
-que sai `1` volta para a pessoa com o motivo, e o fluxo continua da sugestão em que parou.
+`CLAUDE.md` nem no `AGENTS.md`, e não grave o que eles já dizem. Fale no idioma da pessoa, e escreva
+nele também o que gravar. Comando que sai `1` volta para a pessoa com o motivo, e o fluxo continua da
+sugestão em que parou.
 
 **Toda pergunta vai pela ferramenta de perguntas, inclusive a aberta**: exemplos como opções, e o texto
 livre como saída. Não encerre o turno antes da etapa 7. Pergunta em prosa encerra o turno, e no turno
 seguinte a liberação do `allowed-tools` não vale mais: cada comando do `dc.py` volta a pedir permissão.
+Sem a ferramenta de perguntas, peça a resposta como `/decode-and-code:setup <resposta>`, que carrega
+a skill de novo.
 
-Para o que a norma diz, use `python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar`, com ou sem seção; não leia o
-código do plugin nem a norma com `grep` ou `sed`.
+Antes da etapa 1, rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar conversa`: as opções de cada
+sugestão, as duas edições e os formatos de entrada dos comandos — *JSON pelo stdin*, *Padrões de
+`paths`* e *Formato do guardrail* — estão lá, e esta skill não os repete.
 
 ## Etapas
 
-**0 — Pré-condições.** Confirme que o setup é desejado agora; se não for, encerre. Se faltar `.claude/`,
-`docs/` ou a norma em `<plan_root>/system/modelo-dev-units.md`, proponha
+**Migração, antes de tudo.** Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" migrar`. Se ele listar o que o
+método anterior gravou no projeto, conduza cada item com o sim da pessoa: a cópia da norma, por
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" migrar --aplicar norma`; o esqueleto antigo do huddle, por
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" migrar --aplicar huddle`. Os planos listados não se tocam: diga
+que cada um se atualiza quando voltar à revisão, ao derive ou ao code. Com o setup já concluído
+(`completed_at` em `<plan_root>/system/setup.md`), a skill encerra aqui.
+
+**0 — Pré-condições.** Confirme que o setup é desejado agora; se não for, encerre. Proponha
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" bootstrap`: ele cria só o que falta e nunca sobrescreve. Depois rode
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-escopo`. A saída tem duas linhas: `habilitado` diz se o plugin
-está em `enabledPlugins` do `.claude/settings.json`, e `marketplace`, se o marketplace está em
-`extraKnownMarketplaces`. Com alguma `false`, proponha
+está em `enabledPlugins` do `.claude/settings.json` (`true`, `false` ou `ausente`), e `marketplace`, se o
+marketplace está em `extraKnownMarketplaces`. `habilitado: false` é escolha do projeto, que o setup não
+troca. Com `habilitado: ausente` ou `marketplace: false`, proponha
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-escopo --aplicar`, que acrescenta só o que falta, e aplique com
 o sim. Explique que a habilitação commitada não baixa o plugin: cada pessoa o instala uma vez por clone.
 
@@ -72,111 +84,74 @@ uma cerca; não os releia. Confirme objetivo, escopo e stack, uma pergunta por v
 do inventário e o texto livre como saída. Grave o JSON `{objetivo, escopo, stack, confirmacao}` em
 arquivo, como descrito em *JSON pelo stdin*, e passe-o a `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-perfil`.
 
-**2 — Princípios.** Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar camada-normativa`: a subseção
-*Princípio* traz o teste, o formato, o teto e os princípios do método — não os reescreva de memória. O
-teto é 5, ideal 3, contando os que já existem; atingido, siga para a etapa 3. Sugira nesta ordem, uma
-por vez, com as opções da etapa 3:
-
-1. O **north star**, do objetivo do perfil: *Enunciado*, o objetivo numa frase curta; *Teste*, a
-   condição verificável que só este objetivo produz — o que uma mudança precisa mostrar para
-   aproximá-lo, como "adicionar uma marca muda só tokens" —, nunca "a mudança aproxima o projeto do
-   objetivo". Origem `proposto`.
-2. Os **princípios do método**, da tabela da norma. Origem `arquivo <plan_root>/system/modelo-dev-units.md`.
-3. Em projeto em andamento, os **extraídos**: o que o projeto já afirma, com o arquivo citado e origem
-   `arquivo <caminho>`. O que o `CLAUDE.md` ou o `.claude/CLAUDE.md` afirma já carrega: registre como
-   `existente`, sem gravar.
-4. Em projeto em andamento, os **propostos**: inferidos e ligados ao objetivo. Origem `proposto`.
-
-Em projeto novo, só os passos 1 e 2: os demais nascem pelo huddle. Cada sugestão mostra a origem e o
-teste aplicado — uma equipe competente, trabalhando neste projeto, pode rejeitá-lo? — e por que passou.
-Se não passa, diga por que e leve-a à etapa 3 como guideline. Grave o aprovado com o JSON
-`{nome, enunciado, teste}`, cada campo numa linha, para
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" criar-principio`, e registre com `tipo: princípio`, como na etapa 3.
-
-**3 e 4 — Guidelines, depois guardrails.** Antes de sugerir, rode
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-decididas`: o que já está lá não volta, e o que está em
-`existentes` no `descobrir` se registra como `existente`. Todas as guidelines antes dos guardrails, uma
-por vez, com três opções: **Aprovar**, **Editar** e **Rejeitar**.
-
-- **Aprovar** grava e registra; **Rejeitar** registra, com o motivo se a pessoa der um.
-- **Editar** abre uma segunda pergunta: **Edição livre** (a pessoa diz o que mudar, pelo texto livre, e
-  você aplica; só ajuda a redigir se ela pedir) ou **Edição guiada** (perguntas uma por vez, cada uma com
-  sugestões derivadas das anteriores, até escopo, regra e exceção estarem definidos). A versão editada
-  volta com **Aprovar**, **Editar** ou **Rejeitar**.
-
-Guideline nasce da stack e do objetivo do projeto, escopada pelos caminhos onde vale; o que o `CLAUDE.md`
-ou um linter já impõe não vira guideline. Recurso do projeto ligado a caminhos — skill, command ou MCP
-listado em *Recursos do projeto* no `descobrir` — vira **guideline-ponte**: `paths` onde ele vale, e corpo
-que começa por um título e diz qual recurso usar, como `# Interface` e "Componente novo em
-`src/components/` passa pela skill `ui-builder` do projeto". O título é o que o `derive` cita na unidade;
-a origem é `arquivo <caminho do recurso>`.
-Agent não entra em ponte: o `implement` roda em subagente, que não cria outro. Guardrail nasce de decisão explícita do time que desvia do
-padrão da stack, e barra o que uma escrita contém, por regex — pergunte pelas decisões e procure-as no
-inventário. Mostre a proposta inteira e grave só depois do **Aprovar**: guideline, o JSON
-`{nome, descricao, paths, corpo}` para `python3 "${CLAUDE_SKILL_DIR}/dc.py" criar-guideline` (com
-`aguardando: true` se o caminho ainda não existe), em `paths` como diz *Padrões de `paths`*; guardrail, o
-JSON `{regra, proibido, permitido}` para `python3 "${CLAUDE_SKILL_DIR}/dc.py" adicionar-guardrail`, no
-formato de *Formato do guardrail*. `python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar camada-normativa` imprime
-o que a norma diz da guideline. Cada resultado vai para `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-registrar`, com o JSON
-`{chave, tipo, origem, resultado, detalhe}`. O `setup-registrar` aceita só um vocabulário fechado, e valor
-fora dele sai `1`: `tipo` é `guideline`, `guardrail` ou `princípio`; `origem` é `stack`, `decisão do time`,
-`existente`, `proposto` ou `arquivo <caminho>`; `resultado` é `aceita`, `rejeitada` ou `existente`.
-Sugestão editada e depois aprovada é `aceita` — não existe `editada`.
-
-**5 — Huddle.** Se o projeto ainda tem o arquivo único antigo, proponha
+**2 — Huddle.** Se o projeto ainda tem o arquivo único antigo, proponha
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-migrar` e rode-o com o sim; senão rode
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-iniciar`, ou apenas explique se o arquivo da pessoa já existe.
-A partir do que `python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar huddle` imprime, explique o que é o huddle,
-o que dispara uma entrada, que cada pessoa tem o seu, que a pessoa e o Claude registram nele, o lembrete
-semanal e como ajustar `reminder_days`, e que um item pode ser promovido a guideline ou guardrail.
+Explique o huddle a partir da seção do codex, em poucas frases, e diga que as dúvidas que aparecerem
+daqui em diante vão para ele.
 
-**6 — O método.** Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar` e explique Decode e Code a partir
-do que ele imprime, sem texto próprio que possa divergir: Decode é pensar antes de construir (Clarificar,
-Evitar, Reduzir, os gates A e B e o porte do plano); Code é o que o plugin faz hoje, com `derive`
-decompondo e `implement` executando cada unidade em cold-start, e quem orquestra revisando a entrega
-antes de versionar.
+**3 — Princípios.** Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-decididas` e conte os princípios que
+já existem; o teto da seção `Princípio` conta com eles. Sugira, uma por vez, com as opções de item novo:
 
-**7 — Concluir.** Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-concluir`. Diga o que vai para o git:
+1. O **primeiro**, do objetivo declarado no perfil: enunciado curto e um teste que só este objetivo
+   produz, como "adicionar uma marca muda só tokens". Origem `proposto`.
+2. Os **demais**: pergunte o que, neste projeto, não se viola de jeito nenhum. O que o `CLAUDE.md` ou o
+   `.claude/CLAUDE.md` já afirma carrega sozinho: registre como `existente`, sem gravar.
+
+Cada sugestão mostra o teste de equipe competente da seção `Princípio` e por que passou; se não passa,
+leve-a à etapa 5 como guideline. Grave o aprovado com o JSON `{nome, enunciado, teste}` para
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" criar-principio` e registre com `tipo: princípio`, como na etapa 5.
+
+**4 — Foundation.** Mostre e grave com o sim, uma coisa por vez:
+
+- o **padrão de código**: tirado dos linters e da configuração que o `descobrir` mostrou, em poucas
+  linhas; quando um recurso do projeto já o guarda, a frase que nomeia esse recurso. Texto no stdin de
+  `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation-padrao`; registre com `tipo: padrão de código`.
+- cada **recurso** de *Recursos do projeto* do `descobrir`, com a etapa em que entra, se só a pessoa o
+  chama, o escopo (projeto ou pessoal) e se Claude pode chamá-lo sem perguntar (a permissão de uso, que
+  só a pessoa dá). O JSON `{nome, tipo, etapa, so_usuario, escopo, permissao}` vai para
+  `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation-recurso`; `tipo` é `skill`, `command`, `agent`,
+  `mcp`, `instrução` ou `outro`; `etapa`, `decode`, `revisão`, `derive`, `code` ou `fora do workflow`;
+  `escopo`, `projeto` ou `pessoal`; os outros dois, `sim` ou `não`. Registre com `tipo: recurso`.
+
+**5 e 6 — Guidelines, depois guardrails.** O que já está em `setup-decididas` não volta, e o que está em
+`existentes` no `descobrir` se registra como `existente`. Todas as guidelines antes dos guardrails, uma
+por vez, com as opções de item novo.
+
+Guideline nasce da stack e do objetivo do projeto, escopada pelos caminhos onde vale; o que o `CLAUDE.md`
+ou um linter já impõe não vira guideline. Um recurso do mapa ligado a caminhos pode ser nomeado pela
+guideline daqueles caminhos: `paths` onde ele vale, e corpo que começa por um título e diz qual recurso
+usar, como `# Interface` e "Componente novo em `src/components/` passa pela skill `ui-builder` do
+projeto". O título é o que o `derive` cita na unidade. Agent não entra: o `code` roda em subagente, que
+não cria outro. Guardrail nasce de decisão explícita do time que desvia do padrão da stack, e barra o
+que uma escrita contém, por regex — pergunte pelas decisões e procure-as no inventário. Mostre a
+proposta inteira e grave só depois do **Aprovar**: guideline, o JSON `{nome, descricao, paths, corpo}`
+para `python3 "${CLAUDE_SKILL_DIR}/dc.py" criar-guideline` (com `aguardando: true` se o caminho ainda
+não existe); guardrail, o JSON `{regra, proibido, permitido}` para
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" adicionar-guardrail`. Se a gravação esbarrar num guardrail ou num
+erro e a proposta precisar mudar, a versão mudada volta à pessoa antes de gravar: o sim vale para o
+texto que ela viu.
+
+Cada resultado das etapas 3 a 6 vai para `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-registrar`, com o
+JSON `{chave, tipo, origem, resultado, detalhe}`, em vocabulário fechado — valor fora dele sai `1`:
+`tipo` é `guideline`, `guardrail`, `princípio`, `padrão de código` ou `recurso`; `origem` é `stack`,
+`decisão do time`, `existente`, `proposto` ou `arquivo <caminho>`; `resultado` é `aceita`, `rejeitada`
+ou `existente`. Sugestão editada e depois aprovada é `aceita`.
+
+**7 — Concluir.** Explique o método em poucas frases a partir de
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar`, sem texto próprio que possa divergir, e rode
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-concluir`. Diga o que vai para o git:
 `.claude/settings.json`, `.claude/rules/`, `.claude/guardrails.json`, o que o bootstrap criou em
-`<plan_root>/`, o `setup.md` e o arquivo de huddle da pessoa. E diga o que é pessoal:
+`<plan_root>/`, a foundation, o `setup.md` e o arquivo de huddle da pessoa. E diga o que é pessoal:
 `.claude/settings.local.json` guarda as permissões que a pessoa concedeu e não vai para o git — o setup
 não escreve no `.gitignore`, então cabe a ela. Depois, o fecho do huddle como nas outras skills:
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime os gatilhos; o que ficou aberto entra por
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --autor Claude`, com o texto no stdin, uma
-chamada por entrada. A mensagem final passa por
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime a seção *Huddle* do codex; o que ficou aberto
+entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --autor Claude`, com o texto no
+stdin, uma chamada por entrada. A mensagem final passa por
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com
 `entradas novas no huddle: N (H-XX, …)` — `0`, sem parênteses, quando não houve nada.
 
 ## Referência
-
-### JSON pelo stdin, por arquivo
-
-O Claude Code recusa heredoc com JSON ("Contains brace with quote character"). Para `setup-perfil`,
-`setup-registrar`, `criar-principio`, `criar-guideline` e `adicionar-guardrail`, grave o JSON com a ferramenta `Write` num
-arquivo temporário fora do projeto (o scratchpad da sessão) e passe-o com `<`, na forma que o
-`allowed-tools` casa: `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-perfil < <arquivo>`. O `huddle-abrir`
-lê texto, não JSON, e segue como nas outras skills.
-
-### Padrões de `paths`
-
-O `criar-guideline` recusa duas formas: arquivo da raiz pelo nome e chaves. Arquivo da raiz entra como
-`**/<arquivo>` (`**/tailwind.config.ts`, não `tailwind.config.ts`), e cada extensão vai num padrão próprio
-(`src/**/*.ts` e `src/**/*.tsx`, não `src/**/*.{ts,tsx}`).
-
-### Formato do guardrail
-
-O JSON do `adicionar-guardrail` é `{regra, proibido, permitido}`:
-
-- `regra` tem quatro campos, todos texto não vazio: `nome` (kebab-case), `ferramenta` (regex sobre o nome
-  da ferramenta, ex.: `^(Write|Edit)$`), `detector` (regex) e `mensagem`.
-- O `detector` casa o texto dos valores de `tool_input` que são texto, unidos por quebra de linha: num
-  `Write`, o caminho e o conteúdo; num `Edit`, o caminho e o trecho novo — o antigo fica de fora, para
-  que o `Edit` que remove o problema passe. Não há campo de caminho: a restrição de pasta vai dentro do
-  próprio regex.
-- Para "na pasta X, nunca Y", o detector casa o caminho absoluto e o relativo e atravessa linhas:
-  `(?s)(^|/)X/.*Y`. Prove os dois no par: um `proibido` com caminho relativo e o `permitido` fora de `X`.
-- `proibido` e `permitido` têm a forma do payload do hook, `{tool_name, tool_input}`; o comando recusa a
-  regra que não nega o `proibido` ou que nega o `permitido`.
 
 ### Tipos do huddle
 
@@ -185,7 +160,8 @@ O JSON do `adicionar-guardrail` é `{regra, proibido, permitido}`:
 
 Composição via `dc.py` — ponto de entrada único, o que o `allowed-tools` libera; rode-o do diretório do
 projeto. **Rode o comando exatamente como está escrito** — sem variável de shell, sem tirar as aspas e sem
-trocar o caminho —, porque a liberação de permissão casa o texto do comando. Subcomandos: `bootstrap`,
-`setup-escopo`, `setup-iniciar`, `descobrir`, `setup-perfil`, `setup-decididas`, `setup-registrar`,
-`criar-principio`, `criar-guideline`, `adicionar-guardrail`, `huddle-migrar`, `huddle-iniciar`, `explicar`, `setup-concluir`,
-`huddle-fecho`, `huddle-abrir` e `huddle-lint-relatorio`.
+trocar o caminho —, porque a liberação de permissão casa o texto do comando. Subcomandos: `codex`,
+`migrar`, `bootstrap`, `setup-escopo`, `setup-iniciar`, `descobrir`, `setup-perfil`, `setup-decididas`,
+`setup-registrar`, `criar-principio`, `foundation-padrao`, `foundation-recurso`, `criar-guideline`,
+`adicionar-guardrail`, `huddle-migrar`, `huddle-iniciar`, `explicar`, `setup-concluir`, `huddle-fecho`,
+`huddle-abrir` e `huddle-lint-relatorio`.

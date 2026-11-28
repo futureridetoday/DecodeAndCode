@@ -1,243 +1,139 @@
 # decode-and-code
 
-Plugin do Claude Code que empacota o método **decode-and-code**: o ciclo `plano → unidade →
-cold-start` que transforma trabalho novo em unidades executáveis por uma sessão sem contexto, e a
-**norma em camadas** que decide o que cada unidade pode assumir sem perguntar.
+**Claude entende o problema antes de escrever código, e segue as regras do seu projeto do pedido à
+entrega.**
 
-**O problema.** Uma sessão nova do modelo não sabe o que a anterior sabia — o custo aparece como
-retrabalho, decisão re-tomada e execução que diverge do combinado. Documentação solta não resolve:
-não é lida no momento certo, e envelhece sem ninguém notar.
+[Início](README.md) · [Como funciona](docs/guide/workflow.md) · [Comandos](docs/guide/commands.md) ·
+[Personalização](docs/guide/customization.md) · [Huddle](docs/guide/huddle.md) ·
+[Instalação](docs/guide/install.md) · [FAQ](docs/guide/faq.md)
 
-**A resposta.** O método faz o *plano* carregar a diferença entre sessões. Trabalho novo vira um
-plano; o plano é derivado em *unidades*; cada unidade é escrita para quem chega **sem contexto** da
-conversa que a produziu — com contrato, arquivos que toca, normas que referencia e um **teste
-declarado**. O critério de que ela está pronta é esse teste passando, não a opinião de quem revisa.
-O que a unidade não repete, ela referencia — a norma em camadas guarda o que vale, *uma fonte por
-fato*.
+Plugin do Claude Code. Você traz um pedido, e Claude devolve primeiro uma proposta e depois um plano
+com critério de aceite, tudo para a sua aprovação. Só então ele constrói, com o teste declarado
+antes do código e a entrega aprovada por você.
 
-**A evidência.** A skill de origem, medida no AmFlow: 15 de 15 unidades executadas por Sonnet em
-sessões novas, sem uma pergunta sobre o conteúdo da unidade.
+## O problema
 
-## Instalação
+Quem usa Claude Code num projeto de verdade conhece estes três sintomas:
 
-### Por comando
+- **O pedido vira código cedo demais.** A solução sai antes de alguém perguntar de quem é o problema
+  e qual é a menor versão que resolve.
+- **A regra do projeto se perde.** O que foi combinado numa sessão não chega na próxima, e a decisão
+  é tomada de novo, às vezes diferente.
+- **A entrega não tem critério.** "Pronto" é quando o código roda, e não quando faz o que foi
+  pedido.
 
-```bash
-/plugin marketplace add futureridetoday/DecodeAndCode@main
-```
+## Como o decode-and-code resolve
 
-```bash
-/plugin install decode-and-code@future-ride-today
-```
+| Problema | O que o DC faz |
+|---|---|
+| Código antes do entendimento | **Mindset de produto, do plano ao código.** Antes de propor, Claude pergunta de quem é o problema, qual é a hipótese e o que fica de fora. No código, entrega o mínimo que gera valor e se consegue verificar. O método mora no *codex*, que viaja no plugin |
+| Regra que se perde entre sessões | **As regras do seu projeto, sempre presentes.** Princípios, guidelines e guardrails que você define e que valem em toda sessão, carregados no momento certo ou impostos por hook |
+| Reinventar o que o projeto já tem | **Os recursos do projeto em cada fase.** As skills, os servidores MCP e as instruções que o projeto já tem entram pelo nome no planejamento e são usados no código, nunca copiados |
+| Entrega sem critério | **Teste antes, aprovação depois.** Cada entrega nasce com o critério de aceite e o teste que o confere. Está pronta quando o teste passa e você aprova |
+| O que ninguém decidiu ainda | **O huddle.** Um espaço de conversa em que Claude e você registram o que ficou em aberto e aprendem um com o outro |
 
-Os dois comandos rodam dentro do Claude Code. O primeiro registra o marketplace deste repositório,
-fixado no branch **`main`** (produção) — o `@main` persiste entre atualizações, mesmo com `dev`
-como branch default; o segundo instala o plugin a partir dele.
+## O que é seu e o que é do plugin
 
-### Por upload
+O plugin traz o **mecanismo** e o **método**. As **regras** são do seu projeto e ficam nele. Cada
+camada tem um teste que diz onde uma regra mora:
 
-Customize → Plugins → *upload a custom plugin file*, com o zip anexado ao
-[Release](https://github.com/futureridetoday/DecodeAndCode/releases) mais recente
-(`decode-and-code-2.4.0.zip`).
-
-### Atualização
-
-Quando sai uma versão nova do plugin:
-
-```bash
-/plugin marketplace update future-ride-today
-```
-
-```bash
-/plugin update decode-and-code@future-ride-today
-```
-
-O primeiro refresca o metadado do marketplace (nova `version`, `url`, `sha256`); o segundo baixa o
-zip do Release novo, confere o `sha256` e instala. **Reiniciar o Claude Code** para aplicar — ou
-usar o painel `/plugin` → aba Installed, que sinaliza *update available*.
-
-Mudança que fica só no repositório (`README.md`, `docs/`, `docs/plan/`) não entra no pacote e não
-exige nada de quem instalou.
-
-### Para desenvolver ou testar sem instalar
-
-Depois de `empacotar.construir()` (ver *Como este repositório se relaciona com o pacote*), que
-escreve o staging em `dist/decode-and-code/`:
-
-```bash
-claude --plugin-dir dist/decode-and-code
-```
-
-Ou direto do asset publicado, sem build local:
-
-```bash
-claude --plugin-url https://github.com/futureridetoday/DecodeAndCode/releases/download/v2.4.0/decode-and-code-2.4.0.zip
-```
-
-## Como começar
-
-1. **Instale no escopo do projeto**, não só no de usuário: assim cada colega que clonar o repositório
-   trabalha com as mesmas guidelines e guardrails. A skill `setup` propõe gravar isso em
-   `.claude/settings.json` (`dc.py setup-escopo`); cada pessoa ainda instala o plugin uma vez por clone.
-2. **Rode `/decode-and-code:setup`** — a primeira coisa a fazer. Ao abrir a sessão num projeto sem
-   setup concluído, o aviso de abertura o propõe. A skill entende o projeto, sugere guidelines e
-   guardrails uma por vez (aprovar, editar ou rejeitar), inicia o seu huddle e explica o método. Guia:
-   [`docs/recursos/setup.md`](docs/recursos/setup.md).
-
-## Como usar o Decode And Code
-
-Em [`docs/recursos/`](docs/recursos/): um documento por **recurso** (skills, hooks)
-no formato *o que é · problema · como funciona · como usar · exemplos · fundamentação · base de
-conhecimento · limites*, e um **guia de uso** por camada normativa — quando e como criar um
-princípio, uma guideline, um guardrail.
-
-| Tipo | Recurso | O que faz | Doc |
+| Camada | O que é | O teste | Exemplo |
 |---|---|---|---|
-| skill | `review-plan` | Revisa um plano antes da aprovação — os seis checks, parte por script, parte por julgamento (Opus) | [decode-and-code.md](docs/recursos/decode-and-code.md) |
-| skill | `derive` | Deriva a estrutura e as unidades de um plano aprovado — só por invocação explícita (Opus) | [decode-and-code.md](docs/recursos/decode-and-code.md) |
-| skill | `implement` | Implementa uma unidade já derivada em cold-start, num subagent isolado (Sonnet) | [decode-and-code.md](docs/recursos/decode-and-code.md) |
-| skill | `huddle` | Conduz o huddle da pessoa — percorre as entradas abertas e decide, promove a guideline ou guardrail, descarta ou mantém; só por invocação explícita (Opus) | [huddle.md](docs/recursos/huddle.md) |
-| skill | `setup` | Conduz o primeiro uso do método no projeto — escopo do plugin, perfil, guidelines e guardrails uma sugestão por vez, huddle e o método; o aviso de abertura o propõe (Opus) | [setup.md](docs/recursos/setup.md) |
-| skill | `intake` | Percorre a escada de menor intervenção antes de um plano nascer — resolve direto, ou grava o esboço mínimo em `_inbox/` para a skill `review-plan` revisar; roda em fork (Opus) | [intake.md](docs/recursos/intake.md) |
-| hooks | 4 hooks, 3 no pacote | Guardrail do projeto (`PreToolUse`), log de norma/guidelines (`InstructionsLoaded`) e lembrete do huddle (`SessionStart`) viajam no plugin; `SubagentStart` fica só neste repositório — no harness, sem custo de contexto | [hooks.md](docs/recursos/hooks.md) |
-| guia de uso | Criar um princípio | Quando e como adicionar uma seção a `.claude/rules/principles.md` | [create-principle.md](docs/recursos/create-principle.md) |
-| guia de uso | Criar uma guideline | Quando e como criar um arquivo com `paths:` em `.claude/rules/` | [create-guideline.md](docs/recursos/create-guideline.md) |
-| guia de uso | Criar um guardrail | Quando e como adicionar uma regra a `.claude/guardrails.json` | [create-guardrail.md](docs/recursos/create-guardrail.md) |
+| **Princípio** | A direção do projeto, pela qual se julga cada decisão. No máximo 5, o ideal é 3, carregados sempre | Uma equipe competente poderia ignorá-lo e ainda fazer bom trabalho? Se sim, não é princípio | "Código é custo: só existe se eliminar dor real e mensurável" |
+| **Guideline** | Uma diretriz técnica que vale para os arquivos de um caminho | Ela vale só para parte do código? Então é guideline, carregada quando Claude toca naqueles arquivos | "Em `src/api/**`, toda rota valida a entrada com o schema" |
+| **Guardrail** | Uma regra que não pode depender de Claude lembrar | Se Claude esquecer, o dano é inaceitável? Então é guardrail, e um hook bloqueia a ação | "Nunca escrever em `.env`" |
 
-O plugin carrega o **mecanismo**. Guardrail e guideline são do projeto que instala — o método os
-materializa lá, e nunca viaja com os deste repositório.
+Além das três, a **foundation** registra o padrão de código e o mapa dos recursos do projeto. O
+`setup` monta tudo isso com você, uma sugestão por vez, e só grava com o seu sim.
+[Como personalizar →](docs/guide/customization.md)
 
-## O ciclo
+## O huddle
 
-| # | Etapa | Onde |
-|---|---|---|
-| 1 | O plano nasce | `docs/plan/_inbox/` |
-| 2 | Revisão | skill `review-plan` |
-| 3 | **Aprovação** | humano |
-| 4 | Derivação em unidades | skill `derive` |
-| 5 | Implementação, uma unidade por vez | skill `implement`, em cold-start |
+O huddle é o espaço de conversa entre Claude e você. Cada pessoa tem o seu, e nada nele vale como
+regra: é registro.
 
-Quem executa uma unidade entrega arquivos e relatório, e não commita. O estado de cada unidade
-(`spec` → `wip` → `verified`) é **projetado a partir do teste**, nunca editado à mão.
+Claude abre uma entrada quando decidiu algo sozinho, quando duas fontes discordam, quando contornou
+um problema em vez de corrigir ou quando você o corrigiu. Toda etapa termina dizendo quantas
+entradas abriu. Você também registra as suas.
 
-## A norma em camadas
-
-O que uma unidade pode assumir sem perguntar vive em quatro camadas, separadas por quão negociável
-cada uma é. A unidade **referencia** a camada, nunca a copia — *uma fonte por fato*.
-
-| Camada | O que é | Onde fica registrado | Como entra em contexto |
-|---|---|---|---|
-| **Princípio** | a direção e o porquê — estável, muda só por decisão deliberada | [`.claude/rules/principles.md`](.claude/rules/principles.md) | carrega em **toda sessão** — o arquivo não declara `paths:` |
-| **Guideline** | o "como" técnico de um escopo — decisão de projeto | um arquivo por regra em `.claude/rules/`, com `paths:` no frontmatter (desligadas ficam no irmão `.claude/rules-off/`) | **ativa sozinha** quando um arquivo que casa `paths:` é tocado |
-| **Guardrail** | um limite verificável — o que nunca se faz | `.claude/guardrails.json` | o hook `PreToolUse` consulta a cada chamada de ferramenta e pode **negar**, com a regra no motivo |
-| **Referência** | fonte externa canônica — a doc oficial de uma biblioteca-chave | citada no `<core>/system/` | a unidade aponta quando é relevante |
-
-O `CLAUDE.md` é a camada de **processo**; `<core>/system/` cobre o **domínio**.
-
-**Princípio ou guideline? O teste.** *Uma equipe competente pode rejeitar isto e ainda estar
-fazendo trabalho bom?* Se **não**, é princípio — os deste repositório (*código é custo*, *subtração
-antes de adição*, *evidência acima de opinião*, mais o protocolo de exceção) estão em
-[`principles.md`](.claude/rules/principles.md), com a proveniência em
-[`03-principles-rule.md`](docs/plan/model/0001-decode-and-code-foundation/03-principles-rule.md). Se
-**sim**, é guideline. O fluxo de decodificação que os aplica é mecanismo do método e mora na
-norma, que viaja com o plugin. A marca mecânica: princípio não tem `paths:` e carrega sempre; guideline tem
-`paths:` e carrega por escopo.
-
-**Guideline ou skill?** Skill é **invocada** — alguém pede, e ela responde *como fazer X*. Guideline
-é **ativada** — entra sozinha pelo caminho do arquivo, e responde *o que vale quando eu toco Y*.
-
-### Como cada camada nasce
-
-- **Princípio** — entra por duas portas, ambas com aprovação humana: como unidade de tipo `norma`
-  (prosa normativa, aprovada no plano), ou pelo setup, aprovado na conversa e gravado por
-  `dc.py criar-principio`. Teto de 5 por projeto, ideal 3, só *Enunciado* e *Teste*: carrega em toda
-  sessão. Não se descobre em execução, e não muda por conveniência.
-- **Guideline e guardrail** — **se escolhem por evidência de falha, não por elegância.** Uma
-  guideline nasce na primeira divergência observada entre duas execuções; um guardrail, quando um
-  incidente mostra o limite que faltava. Por isso a instância vive no projeto que instala — um repo
-  novo é greenfield e não tem incidente nenhum.
-- **Ligar e desligar guideline é operação de arquivo, não edição.** Mover entre `.claude/rules/` e
-  o irmão `.claude/rules-off/` (fora do que o Claude Code carrega); o `registry.json` que acompanha
-  é projeção, nunca fonte.
-
-### O que viaja no plugin
-
-O **mecanismo**: o carregamento nativo por `paths:`, o hook do guardrail, `rules.auditar_arvore()`,
-e a norma [`modelo-dev-units.md`](docs/plan/system/modelo-dev-units.md) que **define** as camadas
-(seção *Camada normativa*). **Não viaja** o conteúdo: `.claude/rules/*` e `.claude/guardrails.json`
-são instância — cada projeto escreve os seus. `bootstrap.iniciar` materializa a norma no projeto que
-instala; as camadas, cada projeto preenche.
-
-## Huddle
-
-O **huddle** é a **fila do que ainda não foi decidido** — a pauta da conversa recorrente entre cada
-pessoa do projeto e o modelo. **Um arquivo por pessoa**, em `<plan_root>/system/huddle/<usuario>.md`
-(aqui, [`docs/plan/system/huddle/`](docs/plan/system/huddle/)), versionado e nunca carregado
-automaticamente: entra em contexto quando a conversa acontece, senão competiria com norma já
-decidida. A pessoa é o `git config user.name`, e cada uma vê só o próprio arquivo.
-
-**Para que serve.** As três camadas normativas (princípio, guideline, guardrail) só guardam o que
-já foi decidido. O huddle guarda o resto: pergunta em aberto, contradição que a execução contornou,
-padrão que uma sessão sozinha não revela, alternativa rejeitada cuja premissa pode ter mudado, algo
-que o humano corrigiu. **Nada ali é autoritativo enquanto está ali.** Uma entrada nasce aberta, é
-discutida, e quando resolve **sai** — para a norma, uma guideline ou um guardrail, ou o
-`## Decisões` de um plano —, deixando uma linha em `## Fechadas` com data e destino.
-
-**Como usar.**
-
-- **Conversar.** `/decode-and-code:huddle` roda a pauta e percorre as abertas uma a uma: decidir,
-  promover a guideline ou guardrail, descartar ou manter. `/decode-and-code:huddle registrar <texto>`
-  abre uma entrada.
-- **Ser lembrado.** O hook `SessionStart` avisa ao abrir a sessão quando há entrada aberta e o
-  último huddle foi há `reminder_days` dias ou mais (7 por padrão; `0` desliga), campo do seu arquivo.
-- **O modelo registra no fecho.** As cinco skills que registram terminam rodando `dc.py huddle-fecho`,
-  registram o que ficou aberto e declaram `entradas novas no huddle: N (H-XX, …)` — obrigatória
-  mesmo com `N` igual a zero —, conferida por `dc.py huddle-lint-relatorio`.
-- **Projeto com o arquivo único antigo** (`<plan_root>/system/huddle.md`): `dc.py huddle-migrar`
-  o move para o arquivo da pessoa.
-
-Guia: [`docs/recursos/huddle.md`](docs/recursos/huddle.md). Formato, gatilhos e a regra de despejo:
-[`modelo-dev-units.md`](docs/plan/system/modelo-dev-units.md), seção *Huddle*.
-
-## Como este repositório se relaciona com o pacote
-
-`.claude/` é a **fonte** — as seis skills e a pasta compartilhada `decode-and-code/` (scripts), os
-hooks e o manifesto (`.claude/plugin.json`). `dist/decode-and-code/` é staging
-**gitignorado**: `empacotar.construir()` o escreve do zero a cada build, e nada dali é commitado. O
-que se distribui é o **zip** que `empacotar.empacotar_zip()` produz a partir dessa mesma árvore,
-publicado como asset de um GitHub Release e referenciado por `source: archive` (`url` + `sha256`) no
-`marketplace.json`.
-
-```bash
-python3 -c "import sys; sys.path.insert(0, '.claude/skills/decode-and-code/scripts'); import empacotar; empacotar.construir()"
+```
+entradas novas no huddle: 1 (H-03)
 ```
 
-### Procedimento de release
+Quando vocês conversam, cada entrada termina numa decisão, numa regra nova proposta pelas portas
+certas ou num descarte com motivo. O que se aprende sai do huddle e vai para o lugar certo.
+[Como o huddle funciona →](docs/guide/huddle.md)
 
-Desenvolvimento acontece em **`dev`** (staging, branch default). O release promove `dev` → `main`
-(produção) e publica dali — a instalação por comando fixa `@main` (ver *Instalação*). O repositório
-precisa estar **público**: `source: archive` baixa o asset por URL anônima, e um repo privado
-devolve `404` para qualquer cliente sem token.
+## Começo rápido
 
-1. Em `dev`: bump de `version` em **`.claude/plugin.json` e na entrada do plugin no
-   `marketplace.json`** — os dois têm que concordar (`claude plugin tag` valida isso)
-2. Em `dev`: `empacotar_zip()` — constrói, roda `verificar()`/`validar()` sobre o staging, zipa e
-   imprime o caminho do zip e o SHA-256
-3. Em `dev`: preencher no `marketplace.json` a `url` (determinística —
-   `…/releases/download/v<versão>/decode-and-code-<versão>.zip`) e o `sha256` do passo 2; commit
-4. Promover `dev` → `main` (merge, sem force) e push
-5. Em `main`: `gh release create v<versão> decode-and-code-<versão>.zip --target main --title "Decode and Code <versão>" --notes "…"`
-6. `/plugin marketplace update future-ride-today` — e os usuários rodam a *Atualização* acima
+1. **Instale**, no Claude Code:
 
-## Desenvolvimento
+   ```
+   /plugin marketplace add futureridetoday/DecodeAndCode@main
+   ```
 
-```bash
-bash scripts/test-python.sh
-```
+   ```
+   /plugin install decode-and-code@future-ride-today
+   ```
 
-O harness aceita Python ≥ 3.10, prefere o 3.10 e avisa quando roda em outra versão; o CI roda em
-3.10 fixo e é a prova de compatibilidade com o Cowork. Ver
-[`language-policy.md`](docs/plan/system/language-policy.md) para a medição de ambientes que fixou o
-alvo.
+2. **Prepare o projeto** com `/decode-and-code:setup`. Ele inicia o seu huddle e monta, com você, os
+   princípios, a foundation, as guidelines e os guardrails.
+3. **Traga um pedido** com `/decode-and-code:decode <pedido>`.
 
-A norma completa fica em [`modelo-dev-units.md`](docs/plan/system/modelo-dev-units.md).
+[Instalação completa, escopo de projeto e atualização →](docs/guide/install.md)
+
+## Comandos (8)
+
+| Comando | Quando usar |
+|---|---|
+| `/decode-and-code:setup` | Primeiro uso no projeto, ou quando o aviso de abertura pede |
+| `/decode-and-code:decode <pedido>` | Para começar qualquer trabalho: vira proposta para a sua aprovação |
+| `/decode-and-code:review-plan <plano>` | Proposta aprovada: vira plano técnico, com histórias e critérios |
+| `/decode-and-code:derive <plano>` | Plano médio ou grande aprovado: prepara as unidades |
+| `/decode-and-code:code <unidade ou plano>` | Executa uma unidade, ou as tarefas de um plano pequeno |
+| `/decode-and-code:code aprovar <unidade ou plano>` | Você testou a entrega e a aprova |
+| `/decode-and-code:diagnose <defeito>` | Algo que deveria funcionar não funciona |
+| `/decode-and-code:huddle [registrar <texto>]` | Conversar sobre as entradas abertas, ou registrar uma |
+| `/decode-and-code:rethink [o que mudou]` | O projeto mudou de rumo, e as regras precisam acompanhar |
+
+O `code aprovar` é um modo do `code`; por isso são 8 comandos e 9 linhas.
+[Cada comando em detalhe →](docs/guide/commands.md)
+
+## Quero…
+
+| Quero… | Vá para |
+|---|---|
+| entender o caminho do pedido à entrega | [Como funciona](docs/guide/workflow.md) |
+| saber o que cada comando faz e grava | [Comandos](docs/guide/commands.md) |
+| criar um princípio, uma guideline ou um guardrail | [Personalização](docs/guide/customization.md) |
+| entender o huddle | [Huddle](docs/guide/huddle.md) |
+| instalar, atualizar ou migrar da 2.x | [Instalação](docs/guide/install.md) |
+| uma resposta rápida | [FAQ](docs/guide/faq.md) |
+
+## Quando usar e quando não usar
+
+**Use** para qualquer mudança que você revisaria antes de ir para o repositório: uma feature, uma
+correção, uma limpeza ou uma regra nova do projeto. O tamanho do plano acompanha o pedido. Um pedido
+pequeno vira uma lista de tarefas, sem cerimônia.
+
+**Não use** para uma pergunta sobre o código, para uma mudança de uma linha que você já sabe qual é,
+ou para um experimento que não vai para o repositório. Nesses casos, fale direto com o Claude.
+
+## Como saber que está funcionando
+
+- Ao abrir a sessão, um aviso lembra o que está pendente: o setup, o huddle atrasado ou uma migração.
+- Antes de qualquer código, aparece uma proposta em `docs/plan/_inbox/` esperando o seu sim.
+- Claude para e pergunta nas aprovações, e não segue sem você.
+- Um guardrail barra a ação e diz qual regra a barrou.
+- Cada etapa termina com `entradas novas no huddle: N`.
+
+## Evidência
+
+- O método nasceu de uma skill medida em uso: 15 de 15 unidades executadas em sessões novas, sem
+  uma pergunta sobre o conteúdo da unidade.
+- Antes da 3.0, o plugin rodou numa cópia de um projeto real que já usava o método, da migração ao
+  code. Os erros que esse teste achou foram corrigidos antes da release.
+
+## Licença e contribuição
+
+[MIT](LICENSE). Para rodar os testes e manter o plugin, veja [Contribuir](CONTRIBUTING.md).

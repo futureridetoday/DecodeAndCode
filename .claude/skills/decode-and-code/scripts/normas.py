@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Conteúdo das normas que uma unidade cita — `L-08` do plano `apply-plugin-review`.
 
-A tabela `## Normas aplicáveis` é referência, nunca cópia, e mandar o `implement` abri-las não
+A tabela `## Normas aplicáveis` é referência, nunca cópia, e mandar o executor (hoje o `code`) abri-las não
 bastou: medido, o subagent abriu 0 de 3 seções numa rodada e um `grep` de 23 linhas nas outras. A
 instrução em markdown não estabiliza; o script entrega o trecho, e a skill só o roda.
 
@@ -12,26 +12,30 @@ resolvem — as que as unidades reais usam —, e o resto vai para as não resol
 - `[texto](caminho), seção de mesmo nome` — *X* é o texto da primeira coluna;
 - `mesma seção …` — repete arquivo e seção da linha anterior, se ela resolveu.
 
-A seção é o primeiro título, de qualquer nível, cujo texto **começa** com *X*. O `3. ` que a norma
-põe diante de alguns títulos não conta — as unidades citam *Camada normativa*, não *3. Camada
+A seção é o primeiro título, de qualquer nível, cujo texto **começa** com *X*. O `3. ` que a norma de antes do
+redesign punha diante de alguns títulos não conta — as unidades citam *Camada normativa*, não *3. Camada
 normativa*. O trecho vai do título até o próximo de nível igual ou maior, e os subtítulos entram.
 
 Não chegam ao executor, e vão para as não resolvidas: linha sem link, link sem seção reconhecida
 (`[texto](caminho)` solto, ou só o id de uma decisão, que é linha de tabela e não título), arquivo
-ausente e seção inexistente. É ele que as relata como insuficiência da unidade.
+ausente e seção inexistente. É ele que as relata como insuficiência da unidade. Quando o alvo
+ausente está em `.claude/archive/` (plano 0020), o motivo passa a ser "arquivada em <data> por
+<quem>: <motivo>", para o arquivamento não parecer link quebrado.
 
 Reaproveita `lint_unidade._corpo` e `_secao`: o frontmatter fora, e `## Normas aplicáveis` lida do mesmo
-jeito que o gate de entrada a lê. Título dentro de cerca de código não conta — a norma exemplifica
-cabeçalhos em blocos de código, e um `###` de exemplo encerraria a seção antes da hora.
+jeito que o gate de entrada a lê. Título dentro de cerca de código não conta — documento de regras
+exemplifica cabeçalhos em blocos de código, e um `###` de exemplo encerraria a seção antes da hora.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from pathlib import Path
 from typing import NamedTuple
 
+import lib
 import lint_unidade
 import regioes
 import registry
@@ -62,16 +66,20 @@ class NaoResolvida(NamedTuple):
 
 
 def resolver(unidade: Path) -> tuple[list[Entrada], list[NaoResolvida]]:
-    """Entradas resolvidas e não resolvidas de `## Normas aplicáveis`, na ordem da tabela.
+    """Entradas resolvidas e não resolvidas da tabela de guidelines, na ordem dela.
+
+    A tabela é `## Normas aplicáveis` no formato 1 e `## Guidelines` no formato 2
+    (`lint_unidade.SECAO_DE_GUIDELINES`); as linhas têm a mesma forma nos dois.
 
     Levanta `FileNotFoundError` se `unidade` não existir (propagado de `Path.read_text`) e
     `ValueError` se ela não tem a seção. Uma linha ruim nunca levanta: entra nas não resolvidas.
     """
     unidade = Path(unidade).resolve()
     corpo = lint_unidade._corpo(unidade.read_text(encoding="utf-8"))
-    secao = lint_unidade._secao(corpo, "Normas aplicáveis")
+    nome = lint_unidade.SECAO_DE_GUIDELINES[lib.formato(unidade)]
+    secao = lint_unidade._secao(corpo, nome)
     if secao is None:
-        raise ValueError(f"{unidade} não tem a seção '## Normas aplicáveis'")
+        raise ValueError(f"{unidade} não tem a seção '## {nome}'")
 
     resolvidas: list[Entrada] = []
     nao_resolvidas: list[NaoResolvida] = []
@@ -79,6 +87,8 @@ def resolver(unidade: Path) -> tuple[list[Entrada], list[NaoResolvida]]:
     for linha in _linhas_de_dados(secao):
         alvo = _alvo(linha, unidade.parent, anterior)
         achado = _buscar(*alvo) if isinstance(alvo, tuple) else alvo
+        if isinstance(achado, str) and isinstance(alvo, tuple):
+            achado = _arquivada(*alvo) or achado
         if isinstance(achado, str):
             nao_resolvidas.append(NaoResolvida(linha, achado))
             anterior = None
@@ -86,6 +96,41 @@ def resolver(unidade: Path) -> tuple[list[Entrada], list[NaoResolvida]]:
             resolvidas.append(Entrada(alvo[0], *achado))
             anterior = alvo
     return resolvidas, nao_resolvidas
+
+
+_CAMPOS_ARQUIVADO = ("archived_at", "archived_by", "reason")
+_CAMPO_DE_SECAO_RE = r"(?m)^\*\*{}:\*\* (.+)$"
+
+
+def _arquivada(arquivo: Path, nome: str) -> str | None:
+    """Motivo "arquivada em <data> por <quem>: <motivo>" quando o alvo ausente está no arquivo.
+
+    Plano 0020, tarefa 5. Só para o que vive em `.claude/rules/`: a contraparte é
+    `.claude/archive/rules/<mesmo nome>`. Guideline arquivada é o arquivo inteiro, com os três campos
+    no frontmatter; princípio arquivado é uma seção de `principles.md`, com os três campos em linhas
+    `**campo:**`. None quando não há contraparte arquivada — o motivo de antes fica.
+    """
+    if arquivo.parent.name != "rules" or arquivo.parent.parent.name != ".claude":
+        return None
+    arquivado = arquivo.parent.parent / "archive" / "rules" / arquivo.name
+    if not arquivado.is_file():
+        return None
+
+    if not arquivo.is_file() and registry._e_guideline(arquivado):
+        try:
+            campos = [json.loads(regioes.ler_campo(arquivado, c) or "null") for c in _CAMPOS_ARQUIVADO]
+        except (ValueError, json.JSONDecodeError):
+            return None
+    else:
+        achado = _buscar(arquivado, nome)
+        if not isinstance(achado, tuple):
+            return None
+        casados = [re.search(_CAMPO_DE_SECAO_RE.format(c), achado[1]) for c in _CAMPOS_ARQUIVADO]
+        campos = [m[1].strip() if m else None for m in casados]
+    if not all(campos):
+        return None
+    data, autor, motivo = campos
+    return f"arquivada em {data} por {autor}: {motivo}"
 
 
 def _linhas_de_dados(secao: str) -> list[str]:
@@ -145,6 +190,42 @@ def secoes(arquivo: Path, nomes: tuple[str, ...]) -> list[tuple[str, str]]:
     if faltam:
         raise ValueError(f"seções ausentes em {arquivo}: {', '.join(faltam)}")
     return achados
+
+
+def codex_dir() -> Path:
+    """A pasta do codex, na pasta compartilhada das skills — a mesma no checkout e no pacote."""
+    return Path(__file__).resolve().parent.parent / "codex"
+
+
+def procedimentos_dir() -> Path:
+    """A pasta dos procedimentos compartilhados entre skills, ao lado do codex e fora dele."""
+    return Path(__file__).resolve().parent.parent / "procedures"
+
+
+def pastas_do_codex() -> list[Path]:
+    """O núcleo do codex e o capítulo de cada módulo presente (`lib.modulos`)."""
+    import lib
+
+    return [codex_dir()] + [m["path"] / "codex" for m in lib.modulos() if (m["path"] / "codex").is_dir()]
+
+
+def secao_do_codex(titulo: str, pasta: Path | None = None) -> tuple[Path, str]:
+    """`(arquivo, trecho)` da seção `## <titulo>` do codex — título exato, que no codex é único.
+
+    O trecho vai do título até a próxima seção de mesmo nível. Levanta `ValueError` nomeando o
+    título quando nenhum capítulo o tem: o codex nunca é copiado ao projeto (codex, *Restrição
+    fundamental*), e quem lê é o pacote, então a falta é defeito do pacote, não do projeto.
+    """
+    pastas = [pasta] if pasta else pastas_do_codex()
+    for capitulo in sorted(c for p in pastas for c in p.glob("*.md")):
+        linhas = capitulo.read_text(encoding="utf-8").split("\n")
+        for i, linha in enumerate(linhas):
+            if linha.rstrip() == f"## {titulo}":
+                fim = next(
+                    (j for j in range(i + 1, len(linhas)) if linhas[j].startswith("## ")), len(linhas)
+                )
+                return capitulo, "\n".join(linhas[i:fim]).rstrip()
+    raise ValueError(f"seção ausente no codex ({', '.join(map(str, pastas))}): {titulo}")
 
 
 class Aplicavel(NamedTuple):

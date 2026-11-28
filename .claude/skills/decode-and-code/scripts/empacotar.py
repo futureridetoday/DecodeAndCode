@@ -7,9 +7,13 @@ que a unidade fecha. `materializar` é a exceção — recebe a origem porque co
 específica, não a árvore inteira.
 
 Invariante 2 do `CLAUDE.md`: nada específico de projeto viaja no plugin. `construir` decide isso
-por **exclusão de caminho** (`scripts/tests/`, `__pycache__`, `docs/`, `guardrails.json` — nenhum
-dos quatro é fonte copiada); `verificar` decide por **busca de conteúdo** na árvore já construída —
-o par que fecha o invariante nos dois sentidos.
+por **exclusão de caminho** (`scripts/tests/`, `__pycache__`, `guardrails.json` e todo o `docs/`
+menos `docs/guide/` — nada disso é fonte copiada); `verificar` decide por **busca de conteúdo** na
+árvore já construída — o par que fecha o invariante nos dois sentidos.
+
+**O README e as abas de `docs/guide/` viajam.** São a documentação de uso, para a pessoa e para o
+agente no projeto que instala: o hook `SessionStart` aponta o README a ele. Ficam na raiz do pacote
+nos mesmos caminhos relativos do repositório, para que os links valham nos dois lugares.
 
 **Pacote enxuto — `P-05` e `D-02` do plano `apply-plugin-review`.** O que só serve a quem
 desenvolve o método fica no repositório: `empacotar.py`, `reconciliar.py` (compara contra o
@@ -17,7 +21,7 @@ AmFlow) e `lint_skill.py` não são importados por script de runtime nem por hoo
 (`_SCRIPTS_DE_DESENVOLVIMENTO`). Dos quatro hooks do `settings.json` viajam três,
 `PreToolUse`, `InstructionsLoaded` e `SessionStart` (`_EVENTOS_DO_PACOTE`): `SubagentStart` e
 `InstructionsLoaded` são hooks de anúncio, e nenhum chega ao modelo; não há registro de projeto que
-instala o plugin usando o controle de três estados da norma (*Validar a ativação*). O
+instala o plugin usando o controle de três estados (`docs/maintenance/activation.md`). O
 `InstructionsLoaded` fica por ser o log desse controle, e o `SubagentStart` continua no
 `settings.json` deste repositório. O `PreToolUse` fica porque é o guardrail, e o `SessionStart` porque é o lembrete do huddle
 (plano 0008).
@@ -55,7 +59,9 @@ _SCRIPTS_DE_DESENVOLVIMENTO = ("empacotar.py", "reconciliar.py", "lint_skill.py"
 
 _SCRIPT_DO_HOOK_RE = re.compile(re.escape(_ANCORA_PROJETO) + r"/([\w.-]+\.py)")
 
-_PROJECT_RE = re.compile(r"(?m)^project:.*$")
+
+# Link markdown `[texto](alvo)`; o grupo 1 é o alvo. Fonte única: `test_normas_system` a importa daqui.
+_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 
 # Os campos de frontmatter de skill que a documentação oficial lista (`code.claude.com/docs/en/skills`,
 # conferida em 2026-10-16) — a **única** lista (`P-10`). O que a fonte declara fora dela não viaja.
@@ -87,13 +93,16 @@ _CAMPOS_OFICIAIS = frozenset(
 _CHAVE_DE_TOPO_RE = re.compile(r"^([\w-]+):")
 
 _DESTINO_DEFAULT = "dist/decode-and-code"
+# As abas de documentação de uso, que viajam com o README.
+_GUIA_RELATIVO = Path("docs") / "guide"
 
 _MANIFESTO_RELATIVO = Path(".claude-plugin") / "plugin.json"
 
-# As skills que viajam são as de `lib.SKILLS` — lista explícita, nunca `.claude/skills/*`: uma skill
+# As skills que viajam são as de `lib.skills_do_pacote()` — as do núcleo e as que cada módulo presente
+# declara; lista explícita, nunca `.claude/skills/*`: uma skill
 # de desenvolvimento deste repositório não pode vazar para quem instala (`P-03`, `D-01`). A pasta
-# compartilhada não é skill (não tem `SKILL.md`): guarda `scripts/`, `config.json` e, no pacote,
-# `reference/`, e as quatro a citam por `${CLAUDE_SKILL_DIR}/../decode-and-code/`.
+# compartilhada não é skill (não tem `SKILL.md`): guarda o codex, os procedimentos, os módulos,
+# `scripts/` e `config.json`, e as skills a citam por `${CLAUDE_SKILL_DIR}/../decode-and-code/`.
 _PASTA_COMPARTILHADA = "decode-and-code"
 
 
@@ -103,16 +112,22 @@ def _resolver_destino(destino: Path | str) -> Path:
     return destino if destino.is_absolute() else (lib.repo_root() / destino)
 
 
+def _skills_do_pacote(skills: Path) -> tuple[str, ...]:
+    """As skills do núcleo e as dos módulos presentes na pasta compartilhada da fonte."""
+    return lib.skills_do_pacote(skills / _PASTA_COMPARTILHADA / "modules")
+
+
 def _fontes() -> dict[str, Path]:
     raiz = lib.repo_root()
     skills = raiz / ".claude" / "skills"
     return {
         "manifesto": raiz / ".claude" / "plugin.json",
         "compartilhada": skills / _PASTA_COMPARTILHADA,
-        **{f"skill {nome}": skills / nome for nome in lib.SKILLS},
+        **{f"skill {nome}": skills / nome for nome in _skills_do_pacote(skills)},
         "hooks": raiz / ".claude" / "hooks",
         "settings": raiz / ".claude" / "settings.json",
-        "norma": raiz / "docs" / "plan" / "system" / "modelo-dev-units.md",
+        "readme": raiz / "README.md",
+        "guia": raiz / _GUIA_RELATIVO,
     }
 
 
@@ -138,15 +153,25 @@ def construir(destino: Path | str = _DESTINO_DEFAULT) -> list[Path]:
         shutil.rmtree(destino)
     destino.mkdir(parents=True)
 
-    nome_plugin = json.loads(fontes["manifesto"].read_text(encoding="utf-8"))["name"]
-
     escritos: list[Path] = [_copiar_manifesto(fontes["manifesto"], destino)]
     escritos.extend(_copiar_skill(fontes["compartilhada"], destino))
-    for nome in lib.SKILLS:
+    for nome in _skills_do_pacote(fontes["compartilhada"].parent):
         escritos.extend(_copiar_skill(fontes[f"skill {nome}"], destino))
-    escritos.append(_copiar_norma(fontes["norma"], destino, nome_plugin))
     escritos.extend(_copiar_hooks(fontes["hooks"], destino, scripts_dos_hooks))
     escritos.append(_escrever_hooks_json(hooks, destino))
+    escritos.extend(_copiar_documentacao(fontes["readme"], fontes["guia"], destino))
+    return escritos
+
+
+def _copiar_documentacao(readme: Path, guia: Path, destino: Path) -> list[Path]:
+    """O README na raiz do pacote e os `.md` de `docs/guide/`, nos mesmos caminhos relativos."""
+    escritos = [destino / "README.md"]
+    shutil.copy2(readme, escritos[0])
+    for origem in sorted(guia.glob("*.md")):
+        alvo = destino / _GUIA_RELATIVO / origem.name
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(origem, alvo)
+        escritos.append(alvo)
     return escritos
 
 
@@ -216,38 +241,26 @@ def _so_campos_oficiais(texto: str) -> str:
     return "".join(saida)
 
 
-def _declarar_o_plugin(arquivo: Path, nome_plugin: str) -> None:
-    """`project:` do frontmatter da norma passa a declarar o **plugin**, não o repositório que o produziu.
+def _linhas_com_marca_de_codigo(texto: str) -> list[tuple[str, bool]]:
+    """Cada linha de `texto` com `True` quando é cerca ```...``` ou está dentro de uma.
 
-    A fonte continua declarando o repositório que a produziu, que é o correto para um artefato
-    deste projeto (padrão de frontmatter, `CLAUDE.md` global). O que não pode é a cópia distribuída
-    chegar em outro projeto declarando o nosso — é o defeito que o `huddle.md` teve, e a reescrita
-    aqui é a mesma classe da âncora de hook: derivado se corrige no build, fonte permanece honesta. Os
-    `SKILL.md` não passam por aqui desde o `P-10`: perdem o bloco inteiro, `project:` incluído.
+    Fonte única da regra "bloco de código é exemplo, não link a resolver": `_sem_blocos_de_codigo` a
+    usa, e `test_normas_system` a importa (plano `0021`).
     """
-    texto = arquivo.read_text(encoding="utf-8")
-    arquivo.write_text(_PROJECT_RE.sub(f"project: {nome_plugin}", texto, count=1), encoding="utf-8")
+    marcadas = []
+    dentro = False
+    for linha in texto.splitlines(keepends=True):
+        if linha.lstrip().startswith("```"):
+            dentro = not dentro
+            marcadas.append((linha, True))
+            continue
+        marcadas.append((linha, dentro))
+    return marcadas
 
 
-def _copiar_norma(origem: Path, destino: Path, nome_plugin: str) -> Path:
-    """Leva a norma-mecanismo para `reference/`, ao lado da skill — unidade `0004-04`.
-
-    `bootstrap.iniciar` materializa de lá quando o método roda de um pacote instalado (as skills já
-    citam `<plan_root>/system/modelo-dev-units.md`, e sem isto o projeto que instala não tem a fonte
-    que elas citam — `L-31` do plano `0001`). Fica fora de `docs/`, que `construir` nunca
-    copia (invariante 2): é **um** arquivo nomeado, o operativo que a `0004-03` já separou do
-    registro deste projeto, não a árvore inteira de `docs/plan`.
-
-    `project:` do frontmatter passa por `_declarar_o_plugin` — sem essa reescrita, a cópia distribuída
-    declara no próprio frontmatter o nome do repositório que a produziu, e `verificar` acusa: a mesma
-    classe de vazamento da `L-31`, medida nesta unidade num arquivo que ainda não existia quando
-    aquela lacuna foi escrita.
-    """
-    alvo = destino / "skills" / "decode-and-code" / "reference" / origem.name
-    alvo.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(origem, alvo)
-    _declarar_o_plugin(alvo, nome_plugin)
-    return alvo
+def _sem_blocos_de_codigo(texto: str) -> str:
+    """Remove o miolo de blocos ```...``` — exemplo/template não é link a resolver."""
+    return "\n".join(linha.rstrip("\r\n") for linha, codigo in _linhas_com_marca_de_codigo(texto) if not codigo)
 
 
 def _hooks_do_pacote(settings: Path) -> dict:
@@ -304,6 +317,26 @@ def _marcadores_instancia() -> tuple[str, ...]:
     return (lib.repo_root().name,)
 
 
+# Nomes de outros projetos onde o método foi medido ou de onde veio (K-15 do mapa da migração;
+# `redesign-brief.md`, restrição "Nada específico de projeto viaja"). Mora aqui, num script que não
+# viaja, e não no `config.json`, que viaja: a lista no pacote seria o próprio vazamento que ela
+# procura. Comparação sem caixa, porque o nome aparece também em minúsculas.
+_MARCAS_DE_OUTROS_PROJETOS = ("AmFlow", "CortexMachine")
+
+
+def _marcas_de_outros_projetos(destino: Path) -> list[str]:
+    """Um problema por arquivo do pacote que cita um nome de `_MARCAS_DE_OUTROS_PROJETOS`."""
+    problemas = []
+    for arquivo in sorted(destino.rglob("*")):
+        if not arquivo.is_file():
+            continue
+        texto = _texto(arquivo).lower()
+        for marca in _MARCAS_DE_OUTROS_PROJETOS:
+            if marca.lower() in texto:
+                problemas.append(f"{arquivo.relative_to(destino)}: dado de outro projeto, {marca!r}")
+    return problemas
+
+
 def _ancora_de_projeto(destino: Path) -> list[str]:
     """`${CLAUDE_PROJECT_DIR}` (forma de placeholder, com `${...}`) dentro de `hooks/` — onde a
     âncora errada quebra de verdade: um hook cujo comando não passou pela troca de
@@ -345,8 +378,8 @@ def verificar(destino: Path | str = _DESTINO_DEFAULT) -> list[str]:
     método — texto fixo e autoral, correto em qualquer checkout —, e por isso carrega o nome do
     repositório de origem sempre que o diretório local se chamar como o repositório real (o caso
     comum: quem clona não costuma renomear). Não é o vazamento que o marcador persegue — esse é a
-    cópia dos `SKILL.md`/norma citando o checkout que os construiu, e `_copiar_manifesto`
-    nunca passa pela reescrita que eles recebem (`_so_campos_oficiais`, `_declarar_o_plugin`): o
+    cópia dos `SKILL.md` citando o checkout que os construiu, e `_copiar_manifesto`
+    nunca passa pela reescrita que eles recebem (`_so_campos_oficiais`): o
     manifesto é copiado verbatim porque sua função é justamente declarar essa identidade, e ela não
     muda com o nome do diretório de quem constrói.
     """
@@ -365,6 +398,7 @@ def verificar(destino: Path | str = _DESTINO_DEFAULT) -> list[str]:
         for marcador in marcadores:
             if marcador in texto:
                 problemas.append(f"{arquivo.relative_to(destino)}: ocorrência de {marcador!r}")
+    problemas.extend(_marcas_de_outros_projetos(destino))
     problemas.extend(_ancora_de_projeto(destino))
     return problemas
 
@@ -428,8 +462,8 @@ def empacotar_zip(staging: Path | str | None = None) -> tuple[Path, str]:
     contra um asset real de Release é ato humano; se recusar, o conserto é trocar para o segundo
     layout aqui, não noutro lugar.
 
-    **`date_time` fixo, não o mtime do disco.** `_so_campos_oficiais` e `_declarar_o_plugin` reescrevem
-    alguns arquivos a cada `construir` (os `SKILL.md`, a norma copiada), o que muda o mtime a cada
+    **`date_time` fixo, não o mtime do disco.** `_so_campos_oficiais` reescreve
+    alguns arquivos a cada `construir` (os `SKILL.md`), o que muda o mtime a cada
     build mesmo com o conteúdo idêntico. Um zip que varia byte a byte entre duas construções da
     mesma fonte não serve de artefato reprodutível — por isso todo `ZipInfo` nasce com a mesma
     data, e só o conteúdo decide o hash.

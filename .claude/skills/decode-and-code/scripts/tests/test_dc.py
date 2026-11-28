@@ -16,8 +16,8 @@ comando que a liberação de permissão casa, e o caminho dele não leva `..` qu
 `TestAtalhoDeSkill` confere que os quatro são idênticos e que repassam argumentos, stdin e código de
 saída — sempre a partir do pacote.
 
-`scaffold.concorrentes` tem a classe própria `TestConcorrentes`, chamada direto com `plan_root`
-trocado por mock — como `test_scaffold.py`.
+A concorrência entre planos saiu do script (K-07): o codex a define por comportamento, e a revisão
+a confere por julgamento.
 """
 
 from __future__ import annotations
@@ -45,7 +45,17 @@ import verificacao
 
 SUBCOMANDOS = (
     "validar-nome",
-    "concorrencia",
+    "codex",
+    "raiz",
+    "modulos",
+    "foundation",
+    "foundation-padrao",
+    "foundation-recurso",
+    "foundation-retirar",
+    "planos-que-citam",
+    "migrar",
+    "entrada-code",
+    "aprovar-entrega",
     "bootstrap",
     "aprovar",
     "proxima-unidade",
@@ -59,6 +69,10 @@ SUBCOMANDOS = (
     "criar-guideline",
     "criar-principio",
     "adicionar-guardrail",
+    "archive",
+    "restore",
+    "rethink-start",
+    "rethink-record",
     "lint-guardrails",
     "huddle-iniciar",
     "huddle-abrir",
@@ -151,11 +165,6 @@ approved_at: 2026-10-15
 """
 
 _RUNNER_STUB = "#!/bin/sh\necho 'Ran 1 test stub'\necho OK\nexit {codigo}\n"
-
-_LINHA_BUILDER = (
-    "| 0001 | [outro](builder/0001-outro/0001-outro.md) | builder | outro"
-    " | — | em desenvolvimento | 2026-07-01 |\n"
-)
 
 
 class _ProjetoCase(unittest.TestCase):
@@ -280,7 +289,7 @@ class TestAtalhoDeSkill(_ProjetoCase):
                 self.assertNotIn("Traceback", uso.stderr)
 
     def test_erro_de_excecao_sai_com_2_e_mensagem_sem_traceback(self):
-        r = self._atalho("implement", "lint-unidade", str(self.projeto / "nao-existe.md"))
+        r = self._atalho("code", "lint-unidade", str(self.projeto / "nao-existe.md"))
         self.assertEqual(r.returncode, 2)
         self.assertIn("nao-existe.md", r.stderr)
         self.assertNotIn("Traceback", r.stderr)
@@ -290,7 +299,7 @@ class TestAtalhoDeSkill(_ProjetoCase):
         r = self._atalho("review-plan", "bootstrap")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn(str(self.raiz_planos / "_planos.md"), r.stdout.splitlines())
-        self.assertTrue((self.raiz_planos / "system" / "modelo-dev-units.md").is_file())
+        self.assertTrue((self.raiz_planos / "_inbox").is_dir())
 
     def test_repassa_o_stdin(self):
         dir_plano = self.aprovar()
@@ -337,7 +346,7 @@ class TestBootstrap(_ProjetoCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         criados = r.stdout.splitlines()
         self.assertIn(str(self.raiz_planos / "_planos.md"), criados)
-        self.assertIn(str(self.raiz_planos / "system" / "modelo-dev-units.md"), criados)
+        self.assertIn(str(self.raiz_planos / "_inbox"), criados)
         for caminho in criados:
             self.assertTrue(Path(caminho).exists(), caminho)
 
@@ -355,35 +364,6 @@ class TestBootstrap(_ProjetoCase):
         r = self.dc("bootstrap", str(self.projeto / "nao-existe"))
         self.assertEqual(r.returncode, 2)
         self.assertIn("projeto não existe", r.stderr)
-        self.assertSemTraceback(r)
-
-
-class TestConcorrencia(_ProjetoCase):
-    def _planos_md(self, *linhas: str) -> None:
-        fixtures.planos_md(self.raiz_planos, linhas=list(linhas))
-
-    def test_conflito_e_codigo_1_com_a_linha_inteira(self):
-        self.bootstrap()
-        self._planos_md(_LINHA_BUILDER)
-        plano = self.plano_no_inbox(core="builder", module="outro-modulo")
-        r = self.dc("concorrencia", str(plano))
-        self.assertEqual(r.returncode, 1, r.stderr)
-        self.assertEqual(r.stdout.splitlines(), [_LINHA_BUILDER.strip()])
-
-    def test_sem_conflito_e_codigo_0(self):
-        self.bootstrap()
-        self._planos_md(_LINHA_BUILDER)
-        plano = self.plano_no_inbox(core="hub", module="outro-modulo")
-        r = self.dc("concorrencia", str(plano))
-        self.assertEqual((r.returncode, r.stdout), (0, "sem conflito\n"), r.stderr)
-
-    def test_plano_sem_core_e_nao_verificavel_com_codigo_1(self):
-        self.bootstrap()
-        self._planos_md(_LINHA_BUILDER)
-        plano = self.plano_no_inbox(core=None)
-        r = self.dc("concorrencia", str(plano))
-        self.assertEqual(r.returncode, 1, r.stderr)
-        self.assertIn("não verificável", r.stdout)
         self.assertSemTraceback(r)
 
 
@@ -469,8 +449,61 @@ class TestLintUnidade(_ProjetoCase):
         self.assertSemTraceback(r)
 
 
+class TestIdDeUnidade(_ProjetoCase):
+    """E-10 do teste final do DC 3.0: o `code` recebe `NNNN-nn` e achava o arquivo por Glob, que a
+    sessão não tinha. O `dc.py` resolve o id."""
+
+    def test_id_vira_o_caminho_da_unidade(self):
+        dir_plano = self.aprovar()
+        unidade = self.unidade(dir_plano)
+        pelo_caminho = self.dc("verificar", str(unidade), "--dry-run")
+        pelo_id = self.dc("verificar", f"{dir_plano.name[:4]}-01", "--dry-run")
+        self.assertEqual((pelo_id.returncode, pelo_id.stdout), (pelo_caminho.returncode, pelo_caminho.stdout))
+
+    def test_id_sem_unidade_e_codigo_2_sem_traceback(self):
+        self.bootstrap()
+        r = self.dc("entrada-code", "9999-01")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("9999-01", r.stderr)
+        self.assertSemTraceback(r)
+
+
+class TestAprovarEntregaSemPor(_ProjetoCase):
+    """E-09: sem `--por`, quem aprova é o `user.name` do git do projeto."""
+
+    def test_usa_o_nome_do_git(self):
+        import re as _re
+
+        from test_formato_derive import UNIDADE
+
+        self.bootstrap()
+        for args in (["init", "-q"], ["config", "user.name", "Ana Lima"]):
+            subprocess.run(["git", *args], cwd=self.projeto, check=True, capture_output=True)
+        dir_plano = self.raiz_planos / "0001-add-algo"
+        dir_plano.mkdir()
+        (dir_plano / "0001-add-algo.md").write_text(
+            "---\nplan_id: \"0001\"\nstatus: approved\nplan_size: grande\nplan_type: feature\n"
+            "format_version: 2\n---\n\n# add-algo\n\n## Backlog\n\n<!-- backlog:start -->\n<!-- backlog:end -->\n",
+            encoding="utf-8",
+        )
+        planos = self.raiz_planos / "_planos.md"
+        planos.write_text(
+            "<!-- planos:start -->\n| # | Plano | Core | Módulo | Origem | Situação | Aprovado |\n"
+            "|---|---|---|---|---|---|---|\n| 0001 | [add-algo](0001-add-algo/0001-add-algo.md) | — | | — "
+            "| em desenvolvimento | 2026-11-27 |\n<!-- planos:end -->\n",
+            encoding="utf-8",
+        )
+        texto = _re.sub(r"(?m)^unit_type: .*$", "unit_type: rule", UNIDADE)
+        texto = _re.sub(r"(?m)^test: .*$", 'test: ""', texto)
+        unidade = dir_plano / "01-algo.md"
+        unidade.write_text(texto, encoding="utf-8")
+        r = self.dc("aprovar-entrega", "0001-01")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("approved_by: Ana Lima", unidade.read_text(encoding="utf-8"))
+
+
 class TestLintPlano(_ProjetoCase):
-    """`lint-plano` — o que o `intake` roda sobre o esboço que grava no `_inbox` (`P-06`)."""
+    """`lint-plano` — o que o `decode` roda sobre a proposta que grava no `_inbox` (`P-06`)."""
 
     def _plano(self, nome: str = "plano-bom", **kwargs) -> Path:
         """Plano sintético em `docs/plan/<core>/` — `pequeno` e sem backlog é o formato que aprova."""
@@ -504,7 +537,7 @@ class TestLintPlano(_ProjetoCase):
         self.assertTrue(any(linha.startswith(f"{ruim}: ") and linha != f"{ruim}: ok" for linha in linhas), linhas)
 
     def test_esboco_no_inbox_sem_numero_e_lido_pelo_mesmo_comando(self):
-        """O destino real do `intake`: `_inbox/<nome>.md`, que ainda não tem número."""
+        """O destino real do `decode`: `_inbox/<nome>.md`, que ainda não tem número."""
         self.bootstrap()
         esboco = self.plano_no_inbox()  # `grande` sem `## Independência` nem backlog
         r = self.dc("lint-plano", str(esboco.relative_to(self.projeto)))
@@ -898,6 +931,147 @@ class TestAdicionarGuardrail(_ProjetoCase):
         self.assertSemTraceback(r)
 
 
+class TestEditarArquivar(_ProjetoCase):
+    """Plano 0020, tarefa 7 — `--replace`, `archive`, `restore`, `rethink-start` e `rethink-record`."""
+
+    REGRA = TestAdicionarGuardrail.REGRA
+    PROIBIDO = {"tool_name": "Write", "tool_input": {"content": '<a className="x"/>'}}
+    PERMITIDO = {"tool_name": "Write", "tool_input": {"content": "<A/>"}}
+
+    def setUp(self):
+        super().setUp()
+        self.bootstrap()
+        for args in (["init", "-q"], ["config", "user.name", "Ana Lima"], ["config", "user.email", "a@a"]):
+            subprocess.run(["git", *args], cwd=self.projeto, check=True)
+        (self.projeto / "src").mkdir()
+        (self.projeto / "src" / "a.ts").write_text("x", encoding="utf-8")
+        self.rules = self.projeto / ".claude" / "rules"
+        self.arquivo = self.projeto / ".claude" / "archive"
+
+    def ok(self, *args: str, entrada: str | None = None) -> subprocess.CompletedProcess:
+        r = self.dc(*args, entrada=entrada)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r
+
+    def principio(self, enunciado="Ajudar a economizar.", *flags):
+        dados = {"nome": "North star", "enunciado": enunciado, "teste": "Mostra o que poupou."}
+        return self.dc("criar-principio", *flags, entrada=json.dumps(dados))
+
+    def guideline(self, corpo="# Paleta\n\nAzul.", *flags):
+        dados = {"nome": "paleta", "descricao": "Vale no src.", "paths": ["src/**/*"], "corpo": corpo}
+        return self.dc("criar-guideline", *flags, entrada=json.dumps(dados))
+
+    def guardrail(self, *flags, **regra):
+        dados = {"regra": {**self.REGRA, **regra}, "proibido": self.PROIBIDO, "permitido": self.PERMITIDO}
+        return self.dc("adicionar-guardrail", *flags, entrada=json.dumps(dados))
+
+    def test_replace_nos_tres_escritores(self):
+        self.assertEqual(self.principio().returncode, 0)
+        self.assertEqual(self.guideline().returncode, 0)
+        self.assertEqual(self.guardrail().returncode, 0)
+
+        self.assertEqual(self.principio("Consciência das compras.", "--replace").returncode, 0)
+        self.assertEqual(self.guideline("# Paleta\n\nLaranja.", "--replace").returncode, 0)
+        self.assertEqual(self.guardrail("--replace", mensagem="Estilo no tema.").returncode, 0)
+
+        self.assertIn("Consciência das compras.", (self.rules / "principles.md").read_text(encoding="utf-8"))
+        self.assertIn("Laranja.", (self.rules / "paleta.md").read_text(encoding="utf-8"))
+        regras = json.loads((self.projeto / ".claude" / "guardrails.json").read_text(encoding="utf-8"))["regras"]
+        self.assertEqual([r["mensagem"] for r in regras], ["Estilo no tema."])
+
+    def test_replace_de_item_inexistente_e_codigo_1(self):
+        for r in (self.principio("x", "--replace"), self.guideline("# P\n\nx", "--replace"),
+                  self.guardrail("--replace")):
+            with self.subTest(saida=r.stdout):
+                self.assertEqual(r.returncode, 1, r.stderr)
+
+    def test_archive_das_tres_camadas_com_o_user_name(self):
+        self.principio()
+        self.guideline()
+        self.guardrail()
+        for camada, nome in (("principle", "North star"), ("guideline", "paleta"), ("guardrail", "sem-classname")):
+            with self.subTest(camada=camada):
+                self.ok("archive", camada, nome, entrada="Rumo novo.\n")
+        self.assertIn("**archived_by:** Ana Lima", (self.arquivo / "rules" / "principles.md").read_text(encoding="utf-8"))
+        self.assertIn('archived_by: "Ana Lima"', (self.arquivo / "rules" / "paleta.md").read_text(encoding="utf-8"))
+        morta = json.loads((self.arquivo / "guardrails.json").read_text(encoding="utf-8"))["regras"][0]
+        self.assertEqual((morta["archived_by"], morta["reason"]), ("Ana Lima", "Rumo novo."))
+
+    def test_archive_sem_motivo_e_codigo_1(self):
+        self.guideline()
+        r = self.dc("archive", "guideline", "paleta", entrada="  \n")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertTrue((self.rules / "paleta.md").exists())
+
+    def test_archive_com_nome_desconhecido_e_codigo_1(self):
+        r = self.dc("archive", "guardrail", "nao-existe", entrada="Motivo.")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertSemTraceback(r)
+
+    def test_archive_sem_user_name_e_codigo_1(self):
+        self.guideline()
+        subprocess.run(["git", "config", "--unset", "user.name"], cwd=self.projeto, check=True)
+        ambiente = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+        with mock.patch.dict(os.environ, ambiente):
+            r = self.dc("archive", "guideline", "paleta", entrada="Motivo.")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("git config user.name", r.stdout)
+        self.assertTrue((self.rules / "paleta.md").exists())
+
+    def test_camada_fora_da_lista_e_erro_de_uso(self):
+        self.assertEqual(self.dc("archive", "regra", "x", entrada="Motivo.").returncode, 2)
+
+    def test_restore_das_tres_camadas(self):
+        self.principio()
+        self.guideline()
+        self.guardrail()
+        for camada, nome in (("principle", "North star"), ("guideline", "paleta"), ("guardrail", "sem-classname")):
+            self.ok("archive", camada, nome, entrada="Rumo novo.")
+        self.ok("restore", "principle", "North star")
+        self.ok("restore", "guideline", "paleta")
+        self.ok("restore", "guardrail", "sem-classname",
+                entrada=json.dumps({"proibido": self.PROIBIDO, "permitido": self.PERMITIDO}))
+        self.assertIn("## North star", (self.rules / "principles.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.rules / "paleta.md").exists())
+        regras = json.loads((self.projeto / ".claude" / "guardrails.json").read_text(encoding="utf-8"))["regras"]
+        self.assertEqual([r["nome"] for r in regras], ["sem-classname"])
+
+    def test_restore_do_que_nao_esta_arquivado_ou_nao_passa_e_codigo_1(self):
+        self.assertEqual(self.dc("restore", "guideline", "paleta").returncode, 1)
+        self.guardrail()
+        self.ok("archive", "guardrail", "sem-classname", entrada="Motivo.")
+        par_invertido = json.dumps({"proibido": self.PERMITIDO, "permitido": self.PROIBIDO})
+        self.assertEqual(self.dc("restore", "guardrail", "sem-classname", entrada=par_invertido).returncode, 1)
+
+    def test_restore_de_guardrail_sem_par_e_codigo_2(self):
+        r = self.dc("restore", "guardrail", "sem-classname", entrada="")
+        self.assertEqual(r.returncode, 2)
+        self.assertSemTraceback(r)
+
+    def test_rethink_start_e_record(self):
+        self.ok("rethink-start", entrada=json.dumps({"mudanca": "Marca laranja."}))
+        self.ok("rethink-record", entrada=json.dumps(
+            {"camada": "guideline", "nome": "paleta", "decisao": "arquivado", "motivo": "Marca laranja."}
+        ))
+        texto = (self.raiz_planos / "system" / "rethink.md").read_text(encoding="utf-8")
+        self.assertRegex(texto, r"## \d{4}-\d{2}-\d{2} · Ana Lima\n\n\*\*O que mudou:\*\* Marca laranja\.")
+        self.assertTrue(texto.endswith("| guideline | paleta | arquivado | Marca laranja. |\n"))
+
+    def test_rethink_record_fora_do_vocabulario_e_codigo_1(self):
+        self.ok("rethink-start", entrada=json.dumps({"mudanca": "Marca laranja."}))
+        r = self.dc("rethink-record", entrada=json.dumps(
+            {"camada": "guideline", "nome": "paleta", "decisao": "editada", "motivo": ""}
+        ))
+        self.assertEqual(r.returncode, 1, r.stderr)
+
+    def test_rethink_json_incompleto_e_codigo_2(self):
+        for comando in ("rethink-start", "rethink-record"):
+            with self.subTest(comando=comando):
+                r = self.dc(comando, entrada=json.dumps({}))
+                self.assertEqual(r.returncode, 2)
+                self.assertSemTraceback(r)
+
+
 class TestLintGuardrails(_ProjetoCase):
     def setUp(self):
         super().setUp()
@@ -1010,7 +1184,7 @@ class TestSetupEscopo(_ProjetoCase):
     def test_sem_aplicar_mostra_o_estado_e_nao_escreve(self):
         r = self.dc("setup-escopo")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("habilitado: false", r.stdout)
+        self.assertIn("habilitado: ausente", r.stdout)
         self.assertIn("marketplace: false", r.stdout)
         self.assertFalse(self.settings.exists())
 
@@ -1106,28 +1280,22 @@ class TestHuddle(_ProjetoCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("H-01", r.stdout)
 
-    def test_fecho_imprime_despejo_e_momento_da_norma(self):
-        r = self.dc("huddle-fecho")
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("Despejo", r.stdout)
-        self.assertIn("Momento", r.stdout)
-        self.assertIn("entradas novas no huddle", r.stdout)
-
-    def test_fecho_cai_para_a_norma_do_pacote_quando_a_do_projeto_e_anterior(self):
-        """L-05: a norma materializada antes do 0008 não tem os títulos — vale a do pacote."""
+    def test_fecho_imprime_o_huddle_do_codex_mesmo_com_a_norma_antiga_no_projeto(self):
+        """K-12: a fonte é o codex do pacote; a norma copiada ao projeto não é lida."""
         norma = self.raiz_planos / "system" / "modelo-dev-units.md"
+        norma.parent.mkdir(parents=True, exist_ok=True)
         norma.write_text("# Norma antiga\n\n## Huddle\n\nSem as subseções.\n", encoding="utf-8")
         r = self.dc("huddle-fecho")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("Despejo", r.stdout)
-        self.assertNotIn(os.path.relpath(norma, self.projeto), r.stdout)
+        self.assertIn("§ Huddle", r.stdout)
+        self.assertNotIn("Sem as subseções", r.stdout)
 
-    def test_explicar_imprime_os_quatro_titulos_da_norma(self):
+    def test_explicar_imprime_as_secoes_do_metodo_do_codex(self):
         r = self.dc("explicar")
         self.assertEqual(r.returncode, 0, r.stderr)
-        for titulo in ("Antes do plano", "O que cada porte carrega", "Cold-start é o critério", "Skills `review-plan`"):
+        for titulo in ("Workflow", "Decode", "Porte", "Cold-start"):
             with self.subTest(titulo=titulo):
-                self.assertIn(titulo, r.stdout)
+                self.assertIn(f"§ {titulo}", r.stdout)
 
     def test_lint_do_arquivo_da_pessoa(self):
         self.dc("huddle-iniciar")
@@ -1263,7 +1431,7 @@ class TestVerificar(_ProjetoCase):
 
 
 class TestNormas(_ProjetoCase):
-    """`normas` — o que o `implement` roda para receber o conteúdo das normas que a unidade cita (`L-08`)."""
+    """`normas` — o que o `code` roda para receber o conteúdo das normas que a unidade cita (`L-08`)."""
 
     def _documento(self) -> Path:
         alvo = self.projeto / "docs" / "norma.md"
@@ -1337,7 +1505,7 @@ class TestNormas(_ProjetoCase):
     def test_o_atalho_da_skill_implement_repassa_o_comando(self):
         unidade = self._unidade("| Alfa | [`norma.md`](../norma.md), seção *Alfa* |")
         r = _executar(
-            self.projeto, "normas", str(unidade), script=_PACOTE / "skills" / "implement" / "dc.py"
+            self.projeto, "normas", str(unidade), script=_PACOTE / "skills" / "code" / "dc.py"
         )
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("### docs/norma.md § Alfa", r.stdout)
@@ -1422,91 +1590,6 @@ class TestVerificarComSaida(unittest.TestCase):
             estado, _, saida = verificacao.verificar_com_saida(self.unidade, dry_run=True)
         self.assertEqual(estado, "spec")
         self.assertIn("timeout", saida)
-
-
-class TestConcorrentes(unittest.TestCase):
-    """`scaffold.concorrentes` direto — a regra do `review-plan`, passo 1."""
-
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.raiz = Path(self._tmp.name).resolve()
-        patcher = mock.patch.object(lib, "plan_root", return_value=self.raiz)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def _planos_md(self, *linhas: str) -> None:
-        fixtures.planos_md(self.raiz, linhas=list(linhas))
-
-    def _plano(self, *, core: str | None, module: str | None) -> Path:
-        texto = "---\n"
-        if core is not None:
-            texto += f"core: {core}\n"
-        if module is not None:
-            texto += f"module: {module}\n"
-        texto += "---\n\n# plano\n"
-        alvo = self.raiz / "plano.md"
-        alvo.write_text(texto, encoding="utf-8")
-        return alvo
-
-    @staticmethod
-    def _linha(numero: str, core: str, modulo: str, situacao: str = "em desenvolvimento") -> str:
-        return (
-            f"| {numero} | [x](x/{numero}-x.md) | {core} | {modulo} | — | {situacao} | 2026-07-01 |\n"
-        )
-
-    def test_conflito_no_core(self):
-        linha = self._linha("0001", "builder", "outro")
-        self._planos_md(linha, self._linha("0002", "hub", "mcp"))
-        achadas = scaffold.concorrentes(self._plano(core="builder", module="novo"))
-        self.assertEqual(achadas, [linha.strip()])
-
-    def test_conflito_no_modulo_de_outro_core(self):
-        linha = self._linha("0002", "hub", "mcp")
-        self._planos_md(self._linha("0001", "builder", "outro"), linha)
-        achadas = scaffold.concorrentes(self._plano(core="cortex", module="mcp"))
-        self.assertEqual(achadas, [linha.strip()])
-
-    def test_conflito_nos_dois_devolve_cada_linha_uma_vez(self):
-        a = self._linha("0001", "builder", "mcp")
-        b = self._linha("0002", "hub", "mcp")
-        self._planos_md(a, b)
-        achadas = scaffold.concorrentes(self._plano(core="builder", module="mcp"))
-        self.assertEqual(achadas, [a.strip(), b.strip()])
-
-    def test_sem_conflito_devolve_lista_vazia(self):
-        self._planos_md(self._linha("0001", "hub", "mcp"))
-        achadas = scaffold.concorrentes(self._plano(core="builder", module="novo"))
-        self.assertEqual(achadas, [])
-
-    def test_plano_ja_concluido_no_mesmo_core_nao_conta(self):
-        self._planos_md(self._linha("0001", "builder", "mcp", situacao="concluído"))
-        achadas = scaffold.concorrentes(self._plano(core="builder", module="mcp"))
-        self.assertEqual(achadas, [])
-
-    def test_modulo_vazio_nao_casa_com_modulo_vazio(self):
-        self._planos_md(self._linha("0001", "hub", ""))
-        achadas = scaffold.concorrentes(self._plano(core="builder", module=None))
-        self.assertEqual(achadas, [])
-
-    def test_plano_sem_core_e_nao_verificavel(self):
-        self._planos_md(self._linha("0001", "builder", "mcp"))
-        self.assertIsNone(scaffold.concorrentes(self._plano(core=None, module="mcp")))
-
-    def test_core_vazio_com_aspas_e_nao_verificavel(self):
-        self._planos_md(self._linha("0001", "builder", "mcp"))
-        self.assertIsNone(scaffold.concorrentes(self._plano(core='""', module="mcp")))
-
-    def test_core_com_aspas_casa_com_o_core_sem_aspas(self):
-        linha = self._linha("0001", "builder", "outro")
-        self._planos_md(linha)
-        achadas = scaffold.concorrentes(self._plano(core='"builder"', module="novo"))
-        self.assertEqual(achadas, [linha.strip()])
-
-    def test_regiao_planos_ausente_levanta_value_error(self):
-        (self.raiz / "_planos.md").write_text("# sem região\n", encoding="utf-8")
-        with self.assertRaises(ValueError):
-            scaffold.concorrentes(self._plano(core="builder", module="mcp"))
 
 
 if __name__ == "__main__":

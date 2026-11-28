@@ -12,16 +12,16 @@
       "displayName": "Decode and Code",
       "source": {
         "source": "archive",
-        "url": "https://github.com/futureridetoday/DecodeAndCode/releases/download/v2.4.0/decode-and-code-2.4.0.zip",
-        "sha256": "8847a7ac97f771bdf4e3a86d0903141084a695a5bda2b7bd6e64bd1562f5ea6d"
+        "url": "https://github.com/futureridetoday/DecodeAndCode/releases/download/v3.0.0/decode-and-code-3.0.0.zip",
+        "sha256": "19c110bdaef961cbcb59b7cda171aa405c85362294aad0a00ca730c3efd27210"
       },
-      "description": "A norma em camadas (princípio, guideline, guardrail), o porte de plano, e o ciclo plano → unidade → cold-start do método decode-and-code",
-      "version": "2.4.0",
+      "description": "O método decode-and-code: o codex, o workflow decode → revisão → derive → code, e os princípios, guidelines e guardrails de cada projeto",
+      "version": "3.0.0",
       "author": {
         "name": "Future Ride Today"
       },
       "repository": "https://github.com/futureridetoday/DecodeAndCode",
-      "keywords": ["metodo", "planejamento", "dev-units", "cold-start"]
+      "keywords": ["metodo", "planejamento", "codex", "cold-start"]
     }
   ]
 }

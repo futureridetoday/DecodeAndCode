@@ -15,18 +15,16 @@ exige `verificar() == []`. A primeira entrega tinha só a sintética, e ela resp
 no `SKILL.md` e dentro do `_CONTEUDO_INICIAL` de `porte.py`. Fixture prova o mecanismo, nunca a
 instância; é a `L-28` num lugar novo, e a guideline `scripts.md` já normatiza a regra.
 
-O `P-03` troca a skill única por três (`review-plan`, `derive`, `implement`) mais a pasta
+O `P-03` troca a skill única por três (`review-plan`, `derive`, `implement`, hoje `code`) mais a pasta
 compartilhada `decode-and-code/`, que guarda os scripts e não tem `SKILL.md`; os comandos saem do
-pacote. O `P-06` converte o único agent na skill `intake` (`D-03`): o pacote passa a ter quatro
+pacote. O `P-06` converte o único agent na skill `intake`, hoje `decode` (`D-03`): o pacote passa a ter quatro
 skills e nenhum `agents/`.
 
-A `0004-04` acrescenta a norma-mecanismo e o `move-md` ao que `construir` leva. O `move-md` viaja
-de graça — mora dentro da skill desde a `0004-04`, e `_copiar_skill` já copia a árvore inteira —,
-então o caso que prova isso é contra o **repositório real** (`TestPacoteRealEstaLimpo`), não
-fixture: é exatamente o arquivo que faltava quando `scaffold` morria no import. A norma tem fonte e
-destino próprios (`docs/plan/system/modelo-dev-units.md` → `reference/`, dentro da skill do
-pacote), e por isso `_montar_fonte` ganha o arquivo no caminho real que `empacotar._fontes` agora
-declara.
+A `0004-04` acrescentou o `move-md` ao que `construir` leva. Ele viaja de graça — mora dentro da
+skill, e `_copiar_skill` já copia a árvore inteira —, então o caso que prova isso é contra o
+**repositório real** (`TestPacoteRealEstaLimpo`), não fixture. A norma, que a `0004-04` também
+levava para `reference/`, saiu do pacote na parte 2.3 do redesign: o método é o codex, que viaja na
+pasta compartilhada e nunca é copiado ao projeto.
 
 O `P-05` enxuga o pacote: os scripts de desenvolvimento (`empacotar`, `reconciliar` e `lint_skill`;
 o lint de agent saiu com o agent, no `P-06`) e o hook `SubagentStart` ficam só neste repositório
@@ -108,6 +106,14 @@ def _montar_fonte(raiz: Path) -> None:
     testes.mkdir(parents=True, exist_ok=True)
     (testes / "test_lib.py").write_text("# prova daqui, não do método\n", encoding="utf-8")
 
+    (raiz / "README.md").write_text("# exemplo\n\n[FAQ](docs/guide/faq.md)\n", encoding="utf-8")
+    guia = raiz / "docs" / "guide"
+    guia.mkdir(parents=True, exist_ok=True)
+    (guia / "faq.md").write_text("# FAQ\n\n[Início](../../README.md)\n", encoding="utf-8")
+    plano = raiz / "docs" / "plan"
+    plano.mkdir(parents=True, exist_ok=True)
+    (plano / "0001-x.md").write_text("# plano do projeto, não viaja\n", encoding="utf-8")
+
     hooks = raiz / ".claude" / "hooks"
     hooks.mkdir(parents=True, exist_ok=True)
     for nome in _HOOKS_DA_FONTE.values():
@@ -138,10 +144,6 @@ def _montar_fonte(raiz: Path) -> None:
 
     guardrails = raiz / ".claude" / "guardrails.json"
     guardrails.write_text(json.dumps({"rules": []}), encoding="utf-8")
-
-    docs = raiz / "docs" / "plan" / "system"
-    docs.mkdir(parents=True, exist_ok=True)
-    (docs / "modelo-dev-units.md").write_text("# norma — mecanismo sintético\n", encoding="utf-8")
 
 
 def _chaves_de_topo(skill_md: str) -> set[str]:
@@ -257,7 +259,24 @@ class TestConstruir(_BaseComFonteSintetica):
         )
         self.assertFalse((self.destino / ".claude" / "guardrails.json").exists())
         self.assertFalse((self.destino / "guardrails.json").exists())
-        self.assertFalse((self.destino / "docs").exists())
+        self.assertEqual(
+            sorted(p.relative_to(self.destino).as_posix() for p in (self.destino / "docs").rglob("*") if p.is_file()),
+            ["docs/guide/faq.md"],
+        )
+
+    def test_readme_e_guia_viajam_nos_mesmos_caminhos(self):
+        empacotar.construir(self.destino)
+        self.assertEqual(
+            (self.destino / "README.md").read_text(encoding="utf-8"),
+            (self.raiz / "README.md").read_text(encoding="utf-8"),
+        )
+        self.assertTrue((self.destino / "docs" / "guide" / "faq.md").is_file())
+
+    def test_readme_ausente_levanta_antes_de_escrever(self):
+        (self.raiz / "README.md").unlink()
+        with self.assertRaises(FileNotFoundError):
+            empacotar.construir(self.destino)
+        self.assertFalse(self.destino.exists())
 
     def test_ds_store_da_maquina_nao_entra_no_pacote(self):
         """`L-32` — a reconciliação da `0001-17` achou um dentro da skill, e o pacote o levava."""
@@ -298,7 +317,7 @@ class TestConstruir(_BaseComFonteSintetica):
         self.assertFalse(self.destino.exists())
 
     def test_pacote_nao_tem_agents_nem_quando_a_fonte_tem(self):
-        """`P-06` — o único agent virou a skill `intake`; o pacote não copia agent de lugar nenhum."""
+        """`P-06` — o único agent virou a skill `intake`, hoje `decode`; o pacote não copia agent de lugar nenhum."""
         agents = self.raiz / ".claude" / "agents"
         agents.mkdir()
         (agents / "qualquer.md").write_text("# agent que não viaja\n", encoding="utf-8")
@@ -344,26 +363,17 @@ class TestConstruir(_BaseComFonteSintetica):
             empacotar.construir(self.destino)
         self.assertFalse(self.destino.exists())
 
-    def test_norma_entra_em_reference_dentro_da_skill(self):
-        """`0004-04` — `construir` leva a norma-mecanismo para `reference/`, ao lado da skill."""
+    def test_pacote_nao_tem_reference_nem_norma(self):
+        """Parte 2.3 do redesign: a norma saiu do pacote; nada vai para `reference/`."""
         empacotar.construir(self.destino)
-        alvo = self.destino / "skills" / "decode-and-code" / "reference" / "modelo-dev-units.md"
-        self.assertTrue(alvo.is_file())
-        self.assertEqual(alvo.read_text(encoding="utf-8"), "# norma — mecanismo sintético\n")
+        self.assertFalse((self.destino / "skills" / "decode-and-code" / "reference").exists())
+        self.assertEqual(list(self.destino.rglob("modelo-dev-units.md")), [])
 
     def test_move_md_viaja_dentro_do_scripts_da_skill(self):
         """`0004-04` — o `move-md` mora na skill e `_copiar_skill` já o leva, sem função própria."""
         empacotar.construir(self.destino)
         alvo = self.destino / "skills" / "decode-and-code" / "scripts" / "move-md.py"
         self.assertTrue(alvo.is_file())
-
-    def test_fonte_norma_ausente_levanta_antes_de_escrever(self):
-        (self.raiz / "docs" / "plan" / "system" / "modelo-dev-units.md").unlink()
-
-        with self.assertRaises(FileNotFoundError):
-            empacotar.construir(self.destino)
-        self.assertFalse(self.destino.exists())
-
 
 class TestSoCamposOficiais(unittest.TestCase):
     """`P-10` — o mecanismo que tira do frontmatter o que a documentação oficial não lista."""
@@ -563,32 +573,70 @@ class TestPacoteRealEstaLimpo(unittest.TestCase):
             self.assertTrue((compartilhada / "scripts").is_dir())
             self.assertTrue((compartilhada / "config.json").is_file())
             self.assertEqual(
-                {p.name for p in (destino / "skills").iterdir()}, {"decode-and-code", *NOMES_DAS_SKILLS}
+                {p.name for p in (destino / "skills").iterdir()}, {"decode-and-code", *lib.skills_do_pacote()}
             )
 
-    def test_pacote_real_tem_o_intake_e_nenhum_agent(self):
-        """`P-06` e `D-03` — o `intake` viaja como skill, com o atalho `dc.py`; não há `agents/`."""
+    def test_pacote_real_tem_o_decode_e_nenhum_agent(self):
+        """`P-06` e `D-03` — o `decode` viaja como skill, com o atalho `dc.py`; não há `agents/`."""
         with tempfile.TemporaryDirectory() as tmp:
             destino = Path(tmp) / "pkg"
             empacotar.construir(destino)
 
-            self.assertTrue((destino / "skills" / "intake" / "SKILL.md").is_file())
-            self.assertTrue((destino / "skills" / "intake" / "dc.py").is_file())
+            self.assertTrue((destino / "skills" / "decode" / "SKILL.md").is_file())
+            self.assertTrue((destino / "skills" / "decode" / "dc.py").is_file())
             self.assertFalse((destino / "agents").exists())
             self.assertEqual(empacotar.verificar(destino), [])
 
-    def test_norma_e_move_md_presentes_no_pacote_real_e_verificar_continua_limpo(self):
-        """Critério de aceite da `0004-04` — contra o repositório real, não fixture (`L-31`)."""
+    def test_codex_e_move_md_presentes_no_pacote_real_e_verificar_continua_limpo(self):
+        """Contra o repositório real (`L-31`): o codex e o `move-md` viajam, e a norma não."""
         with tempfile.TemporaryDirectory() as tmp:
             destino = Path(tmp) / "pkg"
             empacotar.construir(destino)
 
-            norma = destino / "skills" / "decode-and-code" / "reference" / "modelo-dev-units.md"
-            move_md = destino / "skills" / "decode-and-code" / "scripts" / "move-md.py"
-            self.assertTrue(norma.is_file())
-            self.assertTrue(move_md.is_file())
-            self.assertIn("Modelo dev-units", norma.read_text(encoding="utf-8"))
+            compartilhada = destino / "skills" / "decode-and-code"
+            self.assertTrue((compartilhada / "codex" / "stages.md").is_file())
+            self.assertTrue((compartilhada / "scripts" / "move-md.py").is_file())
+            self.assertFalse((compartilhada / "reference").exists())
             self.assertEqual(empacotar.verificar(destino), [])
+
+    def test_texto_do_metodo_no_pacote_nao_tem_link_relativo(self):
+        """Plano `0021`, agora sobre o que o pacote leva de texto do método: codex, procedimentos e
+        módulos. Link relativo para fora da pasta compartilhada não resolve em quem instala."""
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "pkg"
+            empacotar.construir(destino)
+
+            compartilhada = destino / "skills" / "decode-and-code"
+            textos = [p for d in ("codex", "procedures", "modules") for p in (compartilhada / d).rglob("*.md")]
+            self.assertTrue(textos)
+            for arquivo in textos:
+                fora_de_bloco = empacotar._sem_blocos_de_codigo(arquivo.read_text(encoding="utf-8"))
+                relativos = [
+                    alvo
+                    for alvo in empacotar._LINK_RE.findall(fora_de_bloco)
+                    if not alvo.startswith(("http://", "https://", "mailto:", "#"))
+                ]
+                with self.subTest(arquivo=arquivo.name):
+                    self.assertEqual(relativos, [])
+
+    def test_links_do_readme_e_do_guia_resolvem_dentro_do_pacote(self):
+        """O README e as abas viajam para o agente consultar no projeto que instala: todo link
+        relativo deles precisa existir no pacote. `LICENSE` e `CONTRIBUTING.md` são do repositório."""
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "pkg"
+            empacotar.construir(destino)
+            textos = [destino / "README.md", *sorted((destino / "docs" / "guide").glob("*.md"))]
+            self.assertGreater(len(textos), 1)
+            for arquivo in textos:
+                fora_de_bloco = empacotar._sem_blocos_de_codigo(arquivo.read_text(encoding="utf-8"))
+                for alvo in empacotar._LINK_RE.findall(fora_de_bloco):
+                    caminho = alvo.split("#", 1)[0]
+                    if not caminho or alvo.startswith(("http://", "https://", "mailto:")):
+                        continue
+                    if caminho in ("LICENSE", "CONTRIBUTING.md"):
+                        continue
+                    with self.subTest(arquivo=arquivo.name, alvo=alvo):
+                        self.assertTrue((arquivo.parent / caminho).exists())
 
     def test_hooks_json_gerado_cita_o_plugin_root_entre_aspas(self):
         """`P-08` — contra o `settings.json` real (`L-31`), sem precisar do `claude`.
@@ -949,3 +997,28 @@ class TestMaterializar(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMarcasDeOutrosProjetos(unittest.TestCase):
+    """K-15: o pacote não leva dado de outro projeto, nem em minúsculas; a lista não viaja."""
+
+    def test_marca_plantada_reprova_e_o_pacote_real_aprova(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "pkg"
+            empacotar.construir(destino)
+            self.assertEqual(empacotar._marcas_de_outros_projetos(destino), [])
+            plantado = destino / "skills" / "decode-and-code" / "scripts" / "plantado.py"
+            plantado.write_text("# medido no amflow\n", encoding="utf-8")
+            problemas = empacotar.verificar(destino)
+        self.assertEqual(
+            problemas, ["skills/decode-and-code/scripts/plantado.py: dado de outro projeto, 'AmFlow'"]
+        )
+
+    def test_a_lista_nao_viaja(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "pkg"
+            empacotar.construir(destino)
+            self.assertFalse((destino / "skills" / "decode-and-code" / "scripts" / "empacotar.py").exists())
+            config = (destino / "skills" / "decode-and-code" / "config.json").read_text(encoding="utf-8")
+        for marca in empacotar._MARCAS_DE_OUTROS_PROJETOS:
+            self.assertNotIn(marca.lower(), config.lower())

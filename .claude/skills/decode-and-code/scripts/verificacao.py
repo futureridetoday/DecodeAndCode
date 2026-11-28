@@ -10,13 +10,13 @@ A escolha do runner vem do mapa `runners` do config — cada extensão de teste
 aponta para o script que a roda, caminho relativo à raiz do repositório. O
 caminho do teste declarado é passado por inteiro ao runner, sem reduzir ao
 diretório-pacote — granularidade de arquivo, não de pacote (unidade 0005-02; a
-redução a pacote era a imprecisão aceita pela norma, lacuna L-05 do plano 0002).
+redução a pacote era a imprecisão aceita antes, lacuna L-05 do plano 0002).
 
 Timeout conta como falha (`spec`), nunca como exceção: o objetivo do timeout
 é só impedir que um teste interativo trave a verificação, não distinguir
 esse caso de qualquer outro jeito de o teste não provar que passa.
 
-`unit_type: norma` (unidade 0001-13) ramifica antes de qualquer coisa acima: markdown normativo não
+`unit_type: rule` — `norma` no formato anterior ao redesign (unidade 0001-13) — ramifica antes de qualquer coisa acima: markdown normativo não
 tem `test` — o campo é exigido **vazio** — então o oráculo não pode ser "rodar o teste declarado".
 `_verificar_norma` fecha por `lint_unidade` limpo somado à aprovação humana registrada
 (`approved_by`/`approved_at`), sem executar `subprocess` nenhum, e copia `approved_at` para
@@ -24,7 +24,7 @@ tem `test` — o campo é exigido **vazio** — então o oráculo não pode ser 
 de um fato que não mudou.
 
 `verificar_com_saida` devolve, além do estado, o **motivo** em texto — a saída do teste, ou a falta
-dele. Existe porque o executor do `implement` só chega ao teste pelo `dc.py` (`P-14`): sem o motivo,
+dele. Existe porque o executor do `code` só chega ao teste pelo `dc.py` (`P-14`): sem o motivo,
 `spec` é um veredito sem diagnóstico. `verificar` segue com o retorno de sempre, `(estado, escreveu)`,
 para todos os chamadores que já existem.
 """
@@ -81,7 +81,7 @@ def verificar_com_saida(unidade: Path, dry_run: bool = False) -> tuple[str, bool
     não distingue "passou" de "não rodou" (plano 0005, F1-F3).
     """
     unit_type = regioes.ler_campo(unidade, "unit_type")
-    if unit_type and unit_type.strip() == "norma":
+    if unit_type and unit_type.strip() in lib.TIPOS_DE_APROVACAO:
         return _verificar_norma(unidade, dry_run)
 
     test_declarado = regioes.ler_campo(unidade, "test")
@@ -112,7 +112,7 @@ def _verificar_norma(unidade: Path, dry_run: bool) -> tuple[str, bool, str]:
     """Oráculo de `unit_type: norma` — estrutura válida somada a aprovação humana, sem rodar nada.
 
     A aprovação é conferida **aqui**, não em `lint_unidade.lint`: aquele é também o gate de
-    entrada da `implement`, e o humano só declara `approved_by`/`approved_at` depois de revisar a
+    entrada do `code`, e o humano só declara `approved_by`/`approved_at` depois de revisar a
     entrega — exigi-los lá recusava toda `norma` antes de ela existir. `verified_at` copia
     `approved_at` — nunca `date.today()` — porque o fato verificado é a aprovação do humano, não a
     data em que o script rodou.
@@ -134,7 +134,7 @@ def _verificar_norma(unidade: Path, dry_run: bool) -> tuple[str, bool, str]:
 def _aprovacao_ausente(unidade: Path) -> list[str]:
     """Um problema por campo de aprovação vazio — o oráculo da `L-01`, declarado pelo humano."""
     return [
-        f"unit_type 'norma' exige '{campo}' preenchido"
+        f"unit_type de aprovação exige '{campo}' preenchido"
         for campo in ("approved_by", "approved_at")
         if lint_unidade._campo_vazio(regioes.ler_campo(unidade, campo))
     ]

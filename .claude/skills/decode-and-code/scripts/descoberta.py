@@ -2,8 +2,8 @@
 """Inventário do projeto para o setup — unidade 0009-02.
 
 Lista, por uma tupla literal de globs, os arquivos que dizem a stack, o objetivo e as convenções do
-projeto, com as primeiras 60 linhas de cada um, e à parte a norma que o projeto já tem. Só lê, e não
-classifica nada: classificar é da skill `setup`.
+projeto, com as primeiras 60 linhas de cada um, e à parte os princípios, guidelines e guardrails que
+o projeto já tem. Só lê, e não classifica nada: classificar é da skill `setup`.
 """
 
 from __future__ import annotations
@@ -137,7 +137,7 @@ def _recursos(projeto: Path) -> list[dict]:
     achados = [
         _recurso("skill", arquivo, arquivo.parent.name)
         for arquivo in sorted(claude.glob("skills/*/SKILL.md"))
-        if arquivo.parent.name not in lib.SKILLS
+        if arquivo.parent.name not in lib.skills_do_pacote()
     ]
     dir_commands = claude / "commands"
     achados += [
@@ -191,7 +191,7 @@ def formatar(resultado: dict) -> str:
         recursos.append("(nenhum)")
     e = resultado["existentes"]
     fim = recursos + ["", "## Já existe"]
-    for rotulo, chave in (("Guidelines", "guidelines"), ("Princípios", "principios"), ("Guardrails", "guardrails")):
+    for rotulo, chave in (("Guidelines", "guidelines"), ("Rules que carregam sempre", "principios"), ("Guardrails", "guardrails")):
         fim.append(f"{rotulo}: {', '.join(e[chave]) if e[chave] else '(nenhum)'}")
     if e["aviso"]:
         fim.append(f"Aviso: {e['aviso']}")

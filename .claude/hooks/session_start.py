@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Hook `SessionStart` (matcher `startup`) — propõe o setup pendente e lembra do huddle atrasado.
+"""Hook `SessionStart` (matcher `startup`) — propõe o setup pendente, a migração para o codex e o huddle atrasado.
 
 Planos 0008, T6, e 0009-05. Sem `setup.md` concluído (ausente, ou `completed_at` vazio), propõe
 `/decode-and-code:setup` e só isso — um aviso por vez, e a checagem vem antes de `huddle.usuario`,
 porque projeto recém-aberto pode não ter `docs/`, `.claude/` nem `user.name`. Com o setup
 concluído, lê o arquivo de huddle de quem abre a sessão e, com entrada aberta e `reminder_days`
 dias ou mais desde `last_huddle` (ou `created`), avisa do huddle. Em ambos devolve `systemMessage`
-para a pessoa e `additionalContext` para o modelo. Nunca escreve, e fica em silêncio em qualquer outro caso e em qualquer erro: um
+para a pessoa e `additionalContext` para o modelo. Com o setup concluído e algo do método anterior
+ainda no projeto (`migracao.pendencias`, parte 2.4 do redesign), avisa também da migração. Nunca escreve, e fica em silêncio em qualquer outro caso e em qualquer erro: um
 lembrete que trava a abertura da sessão é pior que nenhum.
 
 O projeto vem de `CLAUDE_PROJECT_DIR`, nunca de `lib.repo_root()` — a mesma razão do
@@ -27,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills" / "decode-and-code" / "scripts"))
 import eventos  # noqa: E402
 import huddle  # noqa: E402
+import migracao  # noqa: E402
 import setup  # noqa: E402
 
 LEMBRETE_PADRAO = 7
@@ -39,7 +41,27 @@ def _setup_pendente(projeto: Path) -> bool:
     return not huddle._campo_sem_aspas(arquivo, "completed_at")
 
 
-def _aviso_setup() -> dict:
+def _aviso_setup(projeto: Path) -> dict:
+    try:
+        anterior = migracao.aviso_pendente(projeto)
+    except Exception:
+        anterior = False
+    if anterior:
+        # Projeto que já usava o método antes do setup existir (E-01 do teste final do DC 3.0).
+        return {
+            "systemMessage": (
+                "Este projeto usa o método anterior do decode-and-code, que trocou a norma pelo codex. "
+                "Rode /decode-and-code:setup: ele começa pela migração, item por item, com o seu sim."
+            ),
+            "hookSpecificOutput": {
+                "hookEventName": "SessionStart",
+                "additionalContext": (
+                    "O projeto tem o que o método anterior gravou (dc.py migrar lista) e ainda não fez o "
+                    "setup. Proponha /decode-and-code:setup, que começa pela migração; nada se apaga "
+                    "sem o sim da pessoa."
+                ),
+            },
+        }
     return {
         "systemMessage": "Setup do decode-and-code pendente neste projeto. Rode /decode-and-code:setup.",
         "hookSpecificOutput": {
@@ -81,6 +103,19 @@ def _aviso_huddle(projeto: Path, hoje: date) -> tuple[str, str] | None:
     )
 
 
+def _aviso_migracao(projeto: Path) -> tuple[str, str] | None:
+    """O que o projeto ainda tem do método anterior ao codex (parte 2.4 do redesign), ou `None`."""
+    if not migracao.aviso_pendente(projeto):
+        return None
+    return (
+        "O decode-and-code trocou a norma pelo codex, e este projeto ainda tem o que o método anterior "
+        "gravou. Rode /decode-and-code:setup para migrar, item por item, com o seu sim.",
+        "O projeto tem pendências da migração para o codex (dc.py migrar as lista): a cópia da norma ou "
+        "um huddle que ainda a cita. Proponha /decode-and-code:setup, "
+        "que conduz a migração; nada se apaga sem o sim da pessoa.",
+    )
+
+
 def _aviso_erros(projeto: Path, hoje: date) -> tuple[str, str] | None:
     """Os `E-XX` do log sem resolução há `eventos.ALARME_DIAS` dias ou mais (plano 0018, `D-08`)."""
     ids = eventos.atrasados(projeto, hoje)
@@ -101,12 +136,16 @@ def aviso(projeto: Path, hoje: date) -> dict | None:
     do log saem juntos, cada um quando há o que dizer.
     """
     if _setup_pendente(projeto):
-        return _aviso_setup()
+        return _aviso_setup(projeto)
     try:
         parte_huddle = _aviso_huddle(projeto, hoje)
     except Exception:
         parte_huddle = None  # sem `user.name` ou huddle ilegível: o alarme do log ainda sai
-    partes = [parte for parte in (parte_huddle, _aviso_erros(projeto, hoje)) if parte]
+    try:
+        parte_migracao = _aviso_migracao(projeto)
+    except Exception:
+        parte_migracao = None  # aviso que falha não trava a abertura
+    partes = [parte for parte in (parte_migracao, parte_huddle, _aviso_erros(projeto, hoje)) if parte]
     if not partes:
         return None
     return {
@@ -118,11 +157,36 @@ def aviso(projeto: Path, hoje: date) -> dict | None:
     }
 
 
+def _readme_do_plugin() -> Path | None:
+    """O README na raiz do pacote, ao lado de `hooks/`. `None` fora do pacote: neste repositório o
+    hook mora em `.claude/hooks/`, e o README não está em `.claude/`."""
+    readme = Path(__file__).resolve().parent.parent / "README.md"
+    return readme if readme.is_file() else None
+
+
+def com_ajuda(saida: dict | None, readme: Path | None) -> dict | None:
+    """Acrescenta ao contexto do modelo onde está a documentação de uso do plugin.
+
+    É só `additionalContext`: a pessoa não vê nada a mais. Sem README, a saída volta igual.
+    """
+    if readme is None:
+        return saida
+    linha = (
+        "Dúvida sobre o decode-and-code (comandos, workflow, personalização, huddle, instalação, "
+        f"FAQ): leia {readme} e as abas em {readme.parent / 'docs' / 'guide'}."
+    )
+    if saida is None:
+        return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": linha}}
+    especifico = saida.setdefault("hookSpecificOutput", {"hookEventName": "SessionStart"})
+    especifico["additionalContext"] = f"{especifico.get('additionalContext', '')} {linha}".strip()
+    return saida
+
+
 def main() -> int:
     try:
         projeto = os.environ.get("CLAUDE_PROJECT_DIR")
         if projeto:
-            saida = aviso(Path(projeto), date.today())
+            saida = com_ajuda(aviso(Path(projeto), date.today()), _readme_do_plugin())
             if saida:
                 json.dump(saida, sys.stdout, ensure_ascii=False)
     except Exception:

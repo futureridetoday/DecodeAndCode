@@ -197,7 +197,7 @@ class TestLintUnidadeAceitaTipoNorma(unittest.TestCase):
         """A aprovação é do humano **depois** da entrega — exigi-la na entrada recusava toda `norma`.
 
         Medido no AmFlow (plano 0028, plugin 2.0.0): `lint-unidade` reprovava as três unidades
-        `norma` recém-derivadas só pela ausência de `approved_by`/`approved_at`, e a `implement`
+        `norma` recém-derivadas só pela ausência de `approved_by`/`approved_at`, e o `code`
         encerrava antes de escrever qualquer coisa.
         """
         with tempfile.TemporaryDirectory() as tmp:
@@ -349,7 +349,7 @@ class TestPlanType(unittest.TestCase):
         problemas = self._lint("perf")
         self.assertEqual(len(problemas), 1, problemas)
         self.assertIn("plan_type fora do vocabulário", problemas[0])
-        self.assertIn(str(lib.PLAN_TYPES_VALIDOS), problemas[0])
+        self.assertIn(str(lib.PLAN_TYPES_POR_FORMATO[lib.FORMATO_ANTERIOR]), problemas[0])
 
     def test_plan_type_invalido_nao_encerra_as_demais_checagens(self):
         with tempfile.TemporaryDirectory() as tmp:
