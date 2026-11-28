@@ -157,11 +157,36 @@ def aviso(projeto: Path, hoje: date) -> dict | None:
     }
 
 
+def _readme_do_plugin() -> Path | None:
+    """O README na raiz do pacote, ao lado de `hooks/`. `None` fora do pacote: neste repositório o
+    hook mora em `.claude/hooks/`, e o README não está em `.claude/`."""
+    readme = Path(__file__).resolve().parent.parent / "README.md"
+    return readme if readme.is_file() else None
+
+
+def com_ajuda(saida: dict | None, readme: Path | None) -> dict | None:
+    """Acrescenta ao contexto do modelo onde está a documentação de uso do plugin.
+
+    É só `additionalContext`: a pessoa não vê nada a mais. Sem README, a saída volta igual.
+    """
+    if readme is None:
+        return saida
+    linha = (
+        "Dúvida sobre o decode-and-code (comandos, workflow, personalização, huddle, instalação, "
+        f"FAQ): leia {readme} e as abas em {readme.parent / 'docs' / 'guide'}."
+    )
+    if saida is None:
+        return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": linha}}
+    especifico = saida.setdefault("hookSpecificOutput", {"hookEventName": "SessionStart"})
+    especifico["additionalContext"] = f"{especifico.get('additionalContext', '')} {linha}".strip()
+    return saida
+
+
 def main() -> int:
     try:
         projeto = os.environ.get("CLAUDE_PROJECT_DIR")
         if projeto:
-            saida = aviso(Path(projeto), date.today())
+            saida = com_ajuda(aviso(Path(projeto), date.today()), _readme_do_plugin())
             if saida:
                 json.dump(saida, sys.stdout, ensure_ascii=False)
     except Exception:

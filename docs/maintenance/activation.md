@@ -72,5 +72,5 @@ depois de ela passar em `lint_guideline` e a registra; `paths` sai no subconjunt
 Claude Code concordam, e caminho que ainda não existe leva `paths_pending: true`, que dispensa só o
 casamento no disco. `dc.py adicionar-guardrail` acrescenta a regra só depois de ela, avaliada
 sozinha, negar o caso proibido e liberar o permitido; `dc.py lint-guardrails` valida o arquivo
-inteiro. Os guias [`create-guideline.md`](../../recursos/create-guideline.md) e
-[`create-guardrail.md`](../../recursos/create-guardrail.md) dão o passo a passo.
+inteiro. A aba [Personalização](../guide/customization.md) explica a guideline e o guardrail para
+quem usa o plugin.

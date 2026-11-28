@@ -50,7 +50,9 @@ método nasce aqui, sem as premissas do AmFlow.
   raiz; `docs/plan/system/` — política de linguagem, `huddle/`, registro do método
 - `docs/codex/` — registro do redesign que criou o codex; `docs/maintenance/` — o que só serve a
   quem mantém o plugin: o guia do codex, empacotamento, release, módulos, skills e scripts
-- `docs/recursos/` — uma descrição por recurso do plugin
+- `README.md` e `docs/guide/` — a documentação de uso, em abas (como funciona, comandos,
+  personalização, huddle, instalação e FAQ); viajam no pacote, e o hook `SessionStart` aponta o
+  README ao agente. `CONTRIBUTING.md` — testes e manutenção
 - Fontes do plugin: `_fontes()` em `empacotar.py`, manifesto em `.claude/plugin.json`. A raiz
   carrega só o marketplace (`.claude-plugin/marketplace.json`, `source: archive`: zip em GitHub
   Release — `D-10` e `D-11` do plano `0004`)
