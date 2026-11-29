@@ -32,6 +32,9 @@ turno em que ela carrega, e o seu sim roda comandos.
 O primeiro uso do método no projeto. Uma sugestão por vez, cada uma com **Aprovar**, **Editar** ou
 **Rejeitar**, e nada é gravado antes do seu sim.
 
+Nas etapas de princípios, guidelines e guardrails, você escolhe entre receber as sugestões e escrever
+o item você mesma: diz a regra com as suas palavras, e o Claude a formula no formato do tipo.
+
 1. **Pré-condições:** prepara as pastas e propõe habilitar o plugin no escopo do projeto. Num projeto
    que usava a 2.x, conduz a migração antes de tudo.
 2. **Perfil:** o objetivo, o escopo e a stack do projeto.
@@ -172,7 +175,7 @@ setup concluído. Só roda quando você o chama.
 2. Revisa cada princípio, guideline e guardrail existente: **Manter**, **Editar** ou **Arquivar**,
    com o motivo.
 3. Revisa a foundation: o padrão de código e o mapa de recursos.
-4. Sugere os itens novos.
+4. Sugere os itens novos, ou deixa você escrevê-los com a ajuda do Claude.
 5. Lista os planos abertos que citam um item retirado.
 6. Aponta as instruções do time que contradizem a mudança, para você editar.
 

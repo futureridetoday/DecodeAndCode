@@ -42,6 +42,30 @@ novo tem três opções: **Aprovar**, **Editar** e **Rejeitar**. Item existente,
 - Nada se grava antes do sim, e comando que sai `1` volta para a pessoa com o motivo; a conversa
   continua da sugestão em que parou.
 
+## Escrever o item
+
+No começo das etapas de princípios, guidelines e guardrails (setup 3, 5 e 6) e dos itens novos
+(rethink 4), antes da primeira sugestão, pergunte pela ferramenta de perguntas: **Receber sugestões**,
+como acima, ou **Escrever eu mesma**. A escolha vale para a etapa, não para o item.
+
+Na escrita, a pessoa diz a regra com as próprias palavras, pelo texto livre, e a skill:
+
+1. Formula no formato do tipo: princípio, `{nome, enunciado, teste}`; guideline,
+   `{nome, descricao, paths, corpo}`; guardrail, `{regra, proibido, permitido}`. A pessoa nunca
+   escreve regex: o `detector` e o par proibido e permitido saem da descrição dela.
+2. Aplica o teste do tipo, como nas próprias sugestões. Se o item não passa, diz por quê e propõe o
+   tipo certo: o que não passa no teste de equipe competente vira guideline, e o que não se checa por
+   regex vira guideline.
+3. Pergunta o que falta, como os caminhos ou o caso permitido, uma coisa por vez, como na
+   **Edição guiada**.
+4. Devolve a versão formulada com as três opções de item novo e grava só depois do **Aprovar**, pelos
+   mesmos comandos de criação.
+5. Depois do item gravado ou rejeitado, pergunta pela ferramenta de perguntas: **Escrever outro**,
+   **Ver sugestões** ou **Próxima etapa**. **Ver sugestões** passa o resto da etapa ao modo de
+   sugestões, como acima.
+
+Registro: no setup, o item escrito pela pessoa tem origem `pessoa`; no rethink, a decisão é `criado`.
+
 ## JSON pelo stdin, por arquivo
 
 O Claude Code recusa heredoc com JSON ("Contains brace with quote character"). Para os comandos que

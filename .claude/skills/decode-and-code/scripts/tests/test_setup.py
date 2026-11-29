@@ -99,6 +99,13 @@ class TestRecusas(_Case):
         self.registrar(chave="north-star", tipo="princípio", origem="proposto", detalhe="principles.md")
         self.assertIn("| north-star | princípio | proposto |", self.texto())
 
+    def test_origem_pessoa_aceita_e_passa_no_lint(self):
+        """Plano 0026: item que a pessoa escreveu; o sinal da hipótese é medido por esta origem."""
+        self.registrar(chave="north-star", tipo="princípio", origem="pessoa", detalhe="principles.md")
+        self.assertIn("| north-star | princípio | pessoa |", self.texto())
+        self.assertEqual(setup.lint(self.arquivo), [])
+        self.assertRecusa(chave="outro", origem="pessoal")
+
     def test_resultado_fora_do_vocabulario(self):
         self.assertRecusa(resultado="talvez")
 

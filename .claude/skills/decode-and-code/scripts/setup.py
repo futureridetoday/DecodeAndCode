@@ -20,7 +20,7 @@ import lib
 import regioes
 
 TIPOS = ("guideline", "guardrail", "princípio", "padrão de código", "recurso")
-ORIGENS = ("stack", "decisão do time", "existente", "proposto")
+ORIGENS = ("stack", "decisão do time", "existente", "proposto", "pessoa")
 RESULTADOS = ("aceita", "rejeitada", "existente")
 
 _SECAO_RE = r"(?ms)^##\s+{}[ \t]*$\n(.*?)(?=^##\s+|\Z)"
