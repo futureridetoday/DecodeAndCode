@@ -96,7 +96,8 @@ para `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation-recurso`; sai por
 `planos-que-citam <nome>` devolve.
 
 **4 — Os novos.** Leia os arquivos do projeto e o que o `descobrir` trouxe, considere o que foi
-mantido, editado e arquivado, e sugira itens novos para as três camadas, com o critério do setup e
+mantido, editado e arquivado, e, antes, ofereça a escolha de *Escrever o item* — o item escrito pela pessoa se registra como
+`criado`. Para receber sugestões, sugira itens novos para as três camadas, com o critério do setup e
 as opções **Aprovar**, **Editar** e **Rejeitar**, uma sugestão por vez. Princípio respeita o teto,
 contando os que ficaram. Grave o aprovado pelo comando da criação, sem `--replace`.
 

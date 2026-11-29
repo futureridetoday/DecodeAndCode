@@ -54,7 +54,7 @@ Este arquivo é a **fonte da numeração**: o script lê o maior número em uso 
 | 0023 | [persona-ablation-spike](model/0023-persona-ablation-spike.md) | model | persona-ablation-spike | — | concluído | 2026-11-23 |
 | 0024 | [add-prd-large-proposal](0024-add-prd-large-proposal.md) | — |  | — | concluído | 2026-11-28 |
 | 0025 | [fix-empty-resource-notice](0025-fix-empty-resource-notice.md) | — |  | — | concluído | 2026-11-29 |
-| 0026 | [add-guided-norm-writing](0026-add-guided-norm-writing.md) | — |  | — | em desenvolvimento | 2026-11-29 |
+| 0026 | [add-guided-norm-writing](0026-add-guided-norm-writing.md) | — |  | — | concluído | 2026-11-29 |
 <!-- planos:end -->
 
 > A **situação** é projetada a partir do estado das unidades — `em desenvolvimento` enquanto houver

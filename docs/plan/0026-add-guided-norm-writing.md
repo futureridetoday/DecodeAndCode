@@ -1,14 +1,14 @@
 ---
 plan_id: "0026"
-status: approved
+status: done
 plan_type: feature
 format_version: 2
 plan_size: pequeno
 approved_by: "Bortoli Rafael"
 approved_at: "2026-11-29"
 test: .claude/skills/decode-and-code/scripts/tests/test_setup.py
-state: spec
-verified_at: ""
+state: verified
+verified_at: 2026-11-29
 ---
 
 # A pessoa escreve a própria norma, com a ajuda do Claude, no setup e no rethink
@@ -157,15 +157,21 @@ cuidado é de execução: quem executar o segundo parte do arquivo como o primei
   escreve o detector e o par proibido e permitido, e o `adicionar-guardrail` já recusa a regra que
   não nega o proibido. Fica para o teste da entrega conferir que a conversa não pede regex à pessoa.
 
+## Lacunas
+
+| # | Lacuna | Destino |
+|---|---|---|
+| L-01 | **Medido** no teste da entrega, em 2026-11-29. O ambiente foi uma cópia descartável do Brand Boost, com o pacote local carregado por `--plugin-dir` numa sessão headless nova, e Claude fez o papel da pessoa. Foram escritos e gravados como `criado` um guardrail, um princípio e uma guideline, e em nenhum momento se pediu regex à pessoa. Depois de cada item escrito, porém, a skill ofereceu só "o próximo item" ou "concluir": **Ver sugestões** nunca apareceu (D-03). No procedimento, as três saídas estão numa frase solta depois de *Registro* (`suggestion-conversation.md:65`), fora da lista numerada que a skill seguiu passo a passo | **Resolvida em 2026-11-29**, com o ajuste aprovado pelo humano: as três saídas viram o passo 5 da lista de *Escrever o item*, e **Ver sugestões** passa o resto da etapa ao modo de sugestões. **Remedido** com o mesmo harness, numa cópia nova, até o primeiro item: depois do guardrail gravado, a skill ofereceu **Escrever outro**, **Ver sugestões** e **Concluir**, que é a *Próxima etapa* no passo 4, o último do rethink. `scripts/test-python.sh` verde, com 1.130 testes |
+
 ## Tarefas
 
-- [ ] Acrescentar a `test_setup.py` o caso de `registrar` com a origem `pessoa`, gravando e passando
+- [x] Acrescentar a `test_setup.py` o caso de `registrar` com a origem `pessoa`, gravando e passando
   no lint do `setup.md`, e rodá-lo vermelho (`dc.py verificar <plano> --dry-run`).
-- [ ] Acrescentar `pessoa` a `ORIGENS` em `setup.py` e rodar o teste verde.
-- [ ] Escrever em `procedures/suggestion-conversation.md` a escolha e o caminho da escrita (H1, D-01,
+- [x] Acrescentar `pessoa` a `ORIGENS` em `setup.py` e rodar o teste verde.
+- [x] Escrever em `procedures/suggestion-conversation.md` a escolha e o caminho da escrita (H1, D-01,
   D-03).
-- [ ] Ajustar as etapas 3, 5 e 6 de `.claude/skills/setup/SKILL.md`, com `pessoa` no vocabulário de
+- [x] Ajustar as etapas 3, 5 e 6 de `.claude/skills/setup/SKILL.md`, com `pessoa` no vocabulário de
   origem, e o passo 4 de `.claude/skills/rethink/SKILL.md` (H1, H2).
-- [ ] Conferir se `docs/guide/` e o `README.md` descrevem a conversa do setup e do rethink; atualizar
+- [x] Conferir se `docs/guide/` e o `README.md` descrevem a conversa do setup e do rethink; atualizar
   só o que descrevem.
-- [ ] Rodar `scripts/test-python.sh` inteiro, verde, e o `dc.py verificar <plano>`.
+- [x] Rodar `scripts/test-python.sh` inteiro, verde, e o `dc.py verificar <plano>`.

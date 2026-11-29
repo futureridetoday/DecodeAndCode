@@ -91,7 +91,9 @@ Explique o huddle a partir da seção do codex, em poucas frases, e diga que as 
 daqui em diante vão para ele.
 
 **3 — Princípios.** Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-decididas` e conte os princípios que
-já existem; o teto da seção `Princípio` conta com eles. Sugira, uma por vez, com as opções de item novo:
+já existem; o teto da seção `Princípio` conta com eles, os escritos pela pessoa também. Ofereça a
+escolha de *Escrever o item* e, se ela quiser receber sugestões, sugira, uma por vez, com as opções de
+item novo:
 
 1. O **primeiro**, do objetivo declarado no perfil: enunciado curto e um teste que só este objetivo
    produz, como "adicionar uma marca muda só tokens". Origem `proposto`.
@@ -117,7 +119,8 @@ leve-a à etapa 5 como guideline. Grave o aprovado com o JSON `{nome, enunciado,
 
 **5 e 6 — Guidelines, depois guardrails.** O que já está em `setup-decididas` não volta, e o que está em
 `existentes` no `descobrir` se registra como `existente`. Todas as guidelines antes dos guardrails, uma
-por vez, com as opções de item novo.
+por vez, com as opções de item novo. No começo de cada uma das duas etapas, ofereça a escolha de
+*Escrever o item*.
 
 Guideline nasce da stack e do objetivo do projeto, escopada pelos caminhos onde vale; o que o `CLAUDE.md`
 ou um linter já impõe não vira guideline. Um recurso do mapa ligado a caminhos pode ser nomeado pela
@@ -136,7 +139,7 @@ texto que ela viu.
 Cada resultado das etapas 3 a 6 vai para `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-registrar`, com o
 JSON `{chave, tipo, origem, resultado, detalhe}`, em vocabulário fechado — valor fora dele sai `1`:
 `tipo` é `guideline`, `guardrail`, `princípio`, `padrão de código` ou `recurso`; `origem` é `stack`,
-`decisão do time`, `existente`, `proposto` ou `arquivo <caminho>`; `resultado` é `aceita`, `rejeitada`
+`decisão do time`, `existente`, `proposto`, `pessoa` ou `arquivo <caminho>`; `resultado` é `aceita`, `rejeitada`
 ou `existente`. Sugestão editada e depois aprovada é `aceita`.
 
 **7 — Concluir.** Explique o método em poucas frases a partir de
