@@ -87,7 +87,8 @@ cada um, o que o rumo novo muda nele, ou por que não muda.
   Antes, rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" planos-que-citam <nome>` e mostre os planos abertos
   que o citam: eles precisam de ajuste, que a pessoa decide.
 
-**3 — A foundation.** Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation`. Proponha, uma coisa por
+**3 — A foundation.** Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation`. Se o `descobrir` não listou
+nenhum recurso, mostre à pessoa o aviso que ele imprime sob *Recursos do projeto*. Proponha, uma coisa por
 vez, o padrão de código novo, se o rumo o muda (`foundation-padrao`, texto no stdin), e cada recurso
 que entra, muda ou sai do mapa: entra e muda pelo JSON `{nome, tipo, etapa, so_usuario, escopo, permissao}`
 para `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation-recurso`; sai por

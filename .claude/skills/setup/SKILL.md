@@ -107,7 +107,8 @@ leve-a à etapa 5 como guideline. Grave o aprovado com o JSON `{nome, enunciado,
 - o **padrão de código**: tirado dos linters e da configuração que o `descobrir` mostrou, em poucas
   linhas; quando um recurso do projeto já o guarda, a frase que nomeia esse recurso. Texto no stdin de
   `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation-padrao`; registre com `tipo: padrão de código`.
-- cada **recurso** de *Recursos do projeto* do `descobrir`, com a etapa em que entra, se só a pessoa o
+- cada **recurso** de *Recursos do projeto* do `descobrir` — se a seção vem `(nenhum)`, mostre à pessoa o
+  aviso que o `descobrir` imprime ali, antes de seguir para a etapa 5 —, com a etapa em que entra, se só a pessoa o
   chama, o escopo (projeto ou pessoal) e se Claude pode chamá-lo sem perguntar (a permissão de uso, que
   só a pessoa dá). O JSON `{nome, tipo, etapa, so_usuario, escopo, permissao}` vai para
   `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation-recurso`; `tipo` é `skill`, `command`, `agent`,

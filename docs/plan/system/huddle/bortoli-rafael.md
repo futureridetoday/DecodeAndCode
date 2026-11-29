@@ -303,6 +303,18 @@ A `H-10` do huddle do AmFlow (2026-10-01) registra um defeito do método, "o `ba
 
 Evidência: revisão: 0017
 
+### H-26 · `divergência` · 2026-11-28 · Claude
+
+O codex (Passagem para o workflow de produto) manda trocar de fix para o workflow de produto quando o ajuste não é pequeno. O diagnóstico do B-11 propôs a troca, porque a leitura completa e a descoberta em duas fases mudam o desenho do setup, e o humano manteve fix (plano fix-setup-discovery, 2026-11-28). Vale conversar se o critério de "ajuste pequeno" do módulo fix precisa de exemplo, ou se a decisão do humano basta como exceção registrada.
+
+Evidência: revisão: fix-setup-discovery
+
+### H-27 · `observação` · 2026-11-28 · Claude
+
+No plano fix-setup-discovery, Claude decidiu sozinho três pontos que mudam o que a pessoa vê no setup: plugin habilitado no settings.json do projeto entra na fase 1, como recurso do projeto; os recursos do usuário rejeitados se registram uma vez por tipo, e não um por um; e a lista da fase 2 mostra tudo de uma vez. Com 16 plugins habilitados, essa lista pode passar de uma centena de itens. Conferir na aprovação e no primeiro setup real.
+
+Evidência: revisão: fix-setup-discovery
+
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |
