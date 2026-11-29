@@ -53,3 +53,4 @@ dependencies: []
 | [0022-persona-spike](../model/0022-persona-spike.md) | pequeno | — | não declarado | — | 2026-11-23 |
 | [0023-persona-ablation-spike](../model/0023-persona-ablation-spike.md) | pequeno | — | não declarado | — | 2026-11-24 |
 | [0024-add-prd-large-proposal](../0024-add-prd-large-proposal.md) | pequeno | 8 | não declarado | — | 2026-11-28 |
+| [0025-fix-empty-resource-notice](../0025-fix-empty-resource-notice.md) | pequeno | 1 | não declarado | — | 2026-11-29 |
