@@ -43,7 +43,9 @@ camada tem um teste que diz onde uma regra mora:
 | **Guideline** | Uma diretriz técnica que vale para os arquivos de um caminho | Ela vale só para parte do código? Então é guideline, carregada quando Claude toca naqueles arquivos | "Em `src/api/**`, toda rota valida a entrada com o schema" |
 | **Guardrail** | Uma regra que não pode depender de Claude lembrar | Se Claude esquecer, o dano é inaceitável? Então é guardrail, e um hook bloqueia a ação | "Nunca escrever em `.env`" |
 
-Além das três, a **foundation** registra o padrão de código e o mapa dos recursos do projeto. O
+Além das três, a **foundation** registra o padrão de código e o mapa dos recursos do projeto: só
+entra o que está instalado no projeto, em `.claude/skills/`, `.claude/commands/`, `.claude/agents/` ou
+`.mcp.json`; o que está só no seu `~/.claude/` ou num plugin do usuário fica de fora. O
 `setup` monta tudo isso com você, uma sugestão por vez, e só grava com o seu sim.
 [Como personalizar →](docs/guide/customization.md)
 

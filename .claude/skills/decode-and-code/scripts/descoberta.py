@@ -172,6 +172,14 @@ def descobrir(projeto: Path) -> dict:
     }
 
 
+AVISO_SEM_RECURSOS = (
+    "O projeto não tem skill, command, agent nem servidor MCP instalado. Para o DC identificar um "
+    "recurso, ele precisa estar instalado no projeto: em `.claude/skills/`, `.claude/commands/`, "
+    "`.claude/agents/` ou `.mcp.json`. O que está instalado só para o usuário, em `~/.claude/` ou "
+    "num plugin do usuário, não entra no mapa."
+)
+
+
 def formatar(resultado: dict) -> str:
     """O texto do `dc.py descobrir`: um bloco `### <caminho>` por fonte, `## Recursos do projeto` e
     `## Já existe` no fim.
@@ -189,6 +197,7 @@ def formatar(resultado: dict) -> str:
         recursos.append(f"- {r['tipo']} `{r['nome']}`" + (f" — {r['descricao']}" if r["descricao"] else ""))
     if len(recursos) == 1:
         recursos.append("(nenhum)")
+        recursos.append(AVISO_SEM_RECURSOS)
     e = resultado["existentes"]
     fim = recursos + ["", "## Já existe"]
     for rotulo, chave in (("Guidelines", "guidelines"), ("Rules que carregam sempre", "principios"), ("Guardrails", "guardrails")):
