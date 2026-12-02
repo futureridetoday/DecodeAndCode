@@ -10,8 +10,8 @@ tags: [setup, onboarding, norma, presets, facetas, estudo]
 author: "Bortoli e Claude"
 created: 2026-12-01
 status: draft
-version: 0.1.0
-updated: ""
+version: 0.2.0
+updated: 2026-12-02
 
 # system
 scope: project
@@ -179,9 +179,7 @@ onde veio. Regra sem resposta que a sustente não entra. É o que barra a sugest
 
 Duas peças tornam essa entrevista útil para quem não é técnico:
 
-- **Facetas universais**, que valem para qualquer software e não dependem de catálogo: o estágio
-  (protótipo, MVP, produção), o tempo de vida, os dados sensíveis (pessoais, pagamento, saúde), quem
-  mantém e as qualidades que mais importam.
+- **Facetas universais**, que valem para qualquer software e não dependem de catálogo.
 - **Perguntas de troca, não de importância.** "Segurança é importante?" tem sempre a mesma resposta.
   "Carregar em 1,5 s com animação simples ou em 4 s com vídeo de fundo?" revela a prioridade, e a
   pessoa responde sobre o comportamento do produto, não sobre código. A resposta já vira princípio
@@ -189,6 +187,8 @@ Duas peças tornam essa entrevista útil para quem não é técnico:
   **O bench contestou essa forma em parte (V3):** pergunta hipotética gera resposta inflada, e o
   ponto de partida melhor é o fato concreto do passado, com a troca só como confirmação. **[humano]**
   O candidato que mudava a técnica de entrevista nesse sentido (`C-08`) foi descartado em 2026-12-02.
+
+O desenho das duas está em *A entrevista universal*, adiante.
 
 Com isso, a regra tem três origens, que se misturam numa sessão só:
 
@@ -219,6 +219,97 @@ confirmada pelo humano.
 Descartados: o lint do catálogo (`C-01`), o princípio na forma de cenário (`C-06`) e a pergunta
 ancorada no passado (`C-08`). Foram para o backlog, por valerem sem o onboarding, `B-12` a `B-15`.
 
+## A entrevista universal
+
+**[Claude]** Desenho de 2026-12-02 para a parte que funciona sem catálogo de domínio: as facetas
+universais e as perguntas de troca. Segue a ordem do `C-09` e o formato do `C-07`.
+
+### A forma da resposta
+
+**[humano]** Toda pergunta tem até quatro opções, de **a** a **d**, e a **e** é sempre **Outro**, que
+libera a pessoa para escrever a própria resposta.
+
+**[Claude]** É o limite da ferramenta de perguntas, que aceita quatro opções e acrescenta o Outro
+sozinha; o formato da faceta limita `opcoes` a quatro. A resposta em Outro que cabe numa opção
+existente se enquadra nela, com a confirmação da pessoa. A que não cabe vira um valor novo, e as
+regras que saem dele têm origem **gerada** e citam a resposta. É também o caminho da pergunta em
+aberto 5, a do catálogo que cresce pelo uso.
+
+### Os quatro blocos
+
+| Bloco | O que pergunta | O que produz |
+|---|---|---|
+| 0. Objetivo | Para que o projeto existe e como se sabe que deu certo | O primeiro princípio, como o codex pede (*Princípio*), e a âncora que toda regra gerada cita |
+| 1. Contexto | As facetas universais | As regras do catálogo universal: guidelines e guardrails |
+| 2. Qualidades | O worksheet do `C-07` | As 3 qualidades que guiam e as implícitas |
+| 3. Trocas | Um par entre as 3 que guiam por pergunta | A ordem entre elas e os princípios com teste |
+
+### Bloco 0: objetivo
+
+Duas perguntas. **Para que existe:** validar uma ideia com usuários reais; vender ou captar contato;
+automatizar trabalho interno; ser um produto que se opera e cobra; Outro. **Como se sabe que deu
+certo:** as opções dependem da resposta anterior. Para "vender ou captar contato", por exemplo: taxa
+de conversão, vendas por mês, custo por cliente, contatos captados, Outro.
+
+### Bloco 1: facetas universais
+
+| Faceta | Opções | O que decide, por exemplo | O código responde? |
+|---|---|---|---|
+| Estágio | exploração; MVP com usuários reais; produção | Na exploração, desliga a exigência de teste em todo PR; em produção, liga a migração reversível | Em parte: deploy, CI, releases |
+| Horizonte | semanas; meses; anos | Em anos, versão de dependência fixa e registro de decisão | Não |
+| Quem mantém | só eu; eu e agentes; time; vários times | Em time, PR com revisão e descrição | Sim: autores no `git log` |
+| Dados, várias escolhas | nenhum; pessoais ou sensíveis, saúde e biometria incluídas, como na LGPD; pagamento; credenciais de terceiros | Log sem dado pessoal; guardrail contra segredo literal no código | Em parte: dependências e schema |
+| Exposição | uso interno; usuários conhecidos; público na internet | Validação de toda entrada externa | Em parte: configuração de deploy |
+| Custo do erro | corrige no próximo deploy; custa dinheiro ou reputação; dano irreversível | No irreversível, ação destrutiva com confirmação e caminho de volta | Não |
+
+Toda faceta tem também a opção Outro. O horizonte só se pergunta fora de produção, porque produção
+já implica anos.
+
+- **O que o código não mostra é o que a pessoa precisa dizer.** É a resposta ao problema 2: em
+  projeto em andamento, o código responde parte das facetas e a entrevista pergunta o resto, que só
+  a pessoa sabe. O horizonte e o custo do erro sempre se perguntam.
+- **Faceta também tira regra.** Na exploração, várias regras ficam desligadas: é a subtração
+  aplicada à norma.
+
+### Bloco 2: qualidades
+
+A lista fica em linguagem de produto, não nos termos da ISO/IEC 25010: rapidez percebida, ficar no
+ar, segurança, privacidade, facilidade de mudar, facilidade de usar, custo de operação, tempo até
+lançar, dados corretos e aguentar crescimento.
+
+- **Implícitas são piso, não direção.** Saem das facetas, não da pessoa: dados de pagamento tornam
+  segurança e dados corretos implícitas. Viram guideline e guardrail do catálogo, nunca princípio.
+- **Candidatas saem do objetivo.** O Claude mostra até quatro, cada uma citando a resposta de onde
+  veio, e a pessoa marca até três. No Outro, ela cita qualquer qualidade da lista ou uma de fora. As
+  não marcadas vão para "outras consideradas". Fica dentro do `C-07`, que pede até sete.
+
+### Bloco 3: trocas
+
+As 3 qualidades que guiam formam 3 pares, um por pergunta, e as três respostas dão a ordem completa.
+Se as respostas formarem um ciclo, A antes de B, B antes de C e C antes de A, o Claude mostra o ciclo
+e pede que a pessoa o quebre: é sinal de qualidade mal entendida.
+
+A pergunta se constrói por três regras, que atacam a resposta inflada do V3 sem voltar ao `C-08`:
+
+1. **Toda opção diz o preço que paga, com número.** Nenhuma sai de graça.
+2. **A pergunta é sobre o que o produto faz**, não sobre o código.
+3. **São duas opções e o Outro.** Um "depende de X" no Outro faz de X uma condição, e o que sai pode
+   ser uma guideline com caminhos em vez de princípio.
+
+Exemplo, ficar no ar contra custo de operação: "Fora do ar até 4 h por mês, com servidor de uns
+R$ 50, ou até 5 min por mês, com uns R$ 500?" A primeira dá o princípio **custo antes de
+disponibilidade**, com o teste: nenhuma mudança acrescenta infraestrutura redundante sem uma queda
+medida que a justifique.
+
+O resultado são 4 princípios, 1 do objetivo e 3 das trocas, dentro do teto de 5 do codex.
+
+### Contagem e premissas
+
+- **Até 11 perguntas** num projeto novo em produção: 2 de objetivo, 5 facetas, 1 de qualidades e 3
+  trocas. Em projeto em andamento, o código responde parte das facetas, e ficam umas 8.
+- **Reavaliação por premissa (`C-12`).** Sai do desenho: cada regra guarda a faceta ou a resposta
+  que a justificou, e o rethink sabe o que reavaliar quando ela muda.
+
 ## Decisões que o desenho força
 
 **[Claude]**
@@ -232,14 +323,18 @@ ancorada no passado (`C-08`). Foram para o backlog, por valerem sem o onboarding
 
 ## Perguntas em aberto
 
-1. **O tamanho do catálogo da v1.** **[Claude]** Um domínio só, recurso para o Claude: é o único
-   com norma escrita por gente para comparar, a do DecodeAndCode e a do AmFlow, e a do Brand Boost
-   depois que ele a escrever pela rota 1.
+1. **O tamanho do catálogo da v1.** **[Claude]** O catálogo universal: regras que dependem só das
+   facetas do bloco 1, que servem a qualquer projeto, o Brand Boost incluído. O primeiro domínio
+   entra depois, e o candidato continua sendo recurso para o Claude, o único com norma escrita por
+   gente para comparar, a do DecodeAndCode e a do AmFlow. Substitui a recomendação de 2026-12-01, que
+   começava pelo domínio.
 2. **A linguagem de condição.** **[Claude]** A mais simples que cubra os casos. O bench mostrou que
    igualdade e lista não bastam (V8): precisa ao menos de "não", "e" e "ou".
-3. **O teto de perguntas até o primeiro rascunho.** **[Claude]** Por exemplo, 10.
+3. **O teto de perguntas até o primeiro rascunho.** **[Claude]** 11, a contagem da entrevista
+   universal, em vez de cortar faceta para caber em 10.
 4. **Se o Claude pode gerar guardrail**, ou se guardrail vem só do catálogo e da pessoa. Guardrail
-   bloqueia ação, e o erro sai caro.
+   bloqueia ação, e o erro sai caro. **[Claude]** Só do catálogo e da pessoa: com o catálogo
+   universal, os guardrails do piso já vêm curados.
 5. **Se as regras escritas ou geradas em domínios não mapeados voltam ao catálogo** como
    candidatas, com o consentimento da pessoa. É o caminho para o catálogo crescer pelo uso.
 
@@ -267,8 +362,7 @@ pesquisa, por decisão do humano.
 
 **[Claude]**
 
-1. Aprofundar as facetas universais e as perguntas de troca, a parte que funciona mesmo sem
-   catálogo.
-2. Decidir quais candidatos do bench entram no backlog.
-3. Fechar as perguntas em aberto e levar a proposta ao `decode`, como feature. É decisão
+1. Fechar as perguntas em aberto e levar a proposta ao `decode`, como feature. É decisão
    arquitetural, e pede a aprovação do humano antes.
+
+Feitos em 2026-12-02: a triagem dos candidatos do bench e o desenho da entrevista universal.
