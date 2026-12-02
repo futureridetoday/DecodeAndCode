@@ -10,7 +10,7 @@ tags: [setup, onboarding, norma, presets, facetas, estudo]
 author: "Bortoli e Claude"
 created: 2026-12-01
 status: draft
-version: 0.2.0
+version: 0.3.0
 updated: 2026-12-02
 
 # system
@@ -134,21 +134,26 @@ Cada regra declara em que condição vale, e a árvore sai daí:
 ```yaml
 facetas:
   dominio:       {pergunta: "O que você vai construir?", opcoes: [web, recurso-claude, ios]}
-  tipo_web:      {quando: "dominio = web", opcoes: [saas, ecommerce, website, landing-page]}
-  prioridade:    {quando: "dominio = web", opcoes: [experiencia, conversao]}
-  design_system: {quando: "dominio in [web, ios]", opcoes: [proprio, marca, nenhum]}
+  tipo_web:      {quando: {dominio: [web]}, opcoes: [saas, ecommerce, website, landing-page]}
+  prioridade:    {quando: {dominio: [web]}, opcoes: [experiencia, conversao]}
+  design_system: {quando: {dominio: [web, ios]}, opcoes: [proprio, marca, nenhum]}
 
 regras:
   - nome: imagem-com-dimensao
     tipo: guideline
-    vale_quando: "prioridade = conversao"
+    vale_quando:
+      todos:
+        - prioridade: [conversao]
+        - nao: {estagio: [exploracao]}
     evita: "Imagem sem dimensão desloca o layout e derruba a conversão."
     como_conferir: "<img> sem width e height"
   - nome: componente-pelo-design-system
     tipo: guideline
-    vale_quando: "design_system = proprio"
+    vale_quando: {design_system: [proprio]}
     pede: [link_design_system]
 ```
+
+A forma da condição é a decidida na pergunta 2, em *Perguntas decididas*.
 
 **[Claude] O motor.** Um script escolhe como próxima pergunta a faceta que mais decide regras ainda
 em aberto, e as perguntas param quando nenhuma resposta muda mais o resultado. Casar resposta com
@@ -232,8 +237,8 @@ libera a pessoa para escrever a própria resposta.
 **[Claude]** É o limite da ferramenta de perguntas, que aceita quatro opções e acrescenta o Outro
 sozinha; o formato da faceta limita `opcoes` a quatro. A resposta em Outro que cabe numa opção
 existente se enquadra nela, com a confirmação da pessoa. A que não cabe vira um valor novo, e as
-regras que saem dele têm origem **gerada** e citam a resposta. É também o caminho da pergunta em
-aberto 5, a do catálogo que cresce pelo uso.
+regras que saem dele têm origem **gerada** e citam a resposta. O valor novo fica no projeto e não
+volta ao catálogo (pergunta 5).
 
 ### Os quatro blocos
 
@@ -321,22 +326,25 @@ O resultado são 4 princípios, 1 do objetivo e 3 das trocas, dentro do teto de 
 - **Versão.** O `setup.md` do projeto registra o preset e as facetas escolhidas. Quando o preset
   evoluir, o rethink oferece as regras novas.
 
-## Perguntas em aberto
+## Perguntas decididas
 
-1. **O tamanho do catálogo da v1.** **[Claude]** O catálogo universal: regras que dependem só das
-   facetas do bloco 1, que servem a qualquer projeto, o Brand Boost incluído. O primeiro domínio
-   entra depois, e o candidato continua sendo recurso para o Claude, o único com norma escrita por
-   gente para comparar, a do DecodeAndCode e a do AmFlow. Substitui a recomendação de 2026-12-01, que
-   começava pelo domínio.
-2. **A linguagem de condição.** **[Claude]** A mais simples que cubra os casos. O bench mostrou que
-   igualdade e lista não bastam (V8): precisa ao menos de "não", "e" e "ou".
-3. **O teto de perguntas até o primeiro rascunho.** **[Claude]** 11, a contagem da entrevista
-   universal, em vez de cortar faceta para caber em 10.
-4. **Se o Claude pode gerar guardrail**, ou se guardrail vem só do catálogo e da pessoa. Guardrail
-   bloqueia ação, e o erro sai caro. **[Claude]** Só do catálogo e da pessoa: com o catálogo
-   universal, os guardrails do piso já vêm curados.
-5. **Se as regras escritas ou geradas em domínios não mapeados voltam ao catálogo** como
-   candidatas, com o consentimento da pessoa. É o caminho para o catálogo crescer pelo uso.
+**[humano]** Fechadas em 2026-12-02.
+
+1. **O tamanho do catálogo da v1.** O catálogo universal: regras que dependem só das facetas do
+   bloco 1, que servem a qualquer projeto, o Brand Boost incluído. O primeiro domínio entra depois,
+   e o candidato é recurso para o Claude, o único com norma escrita por gente para comparar, a do
+   DecodeAndCode e a do AmFlow.
+2. **A forma da condição.** Estrutura em YAML, não expressão em texto. A folha `{faceta: [valores]}`
+   é verdadeira quando a resposta, ou uma delas em faceta de várias escolhas, está na lista; as folhas
+   se combinam por `todos`, `algum` e `nao`, que cobrem o "e", o "ou" e o "não" que o bench pediu
+   (V8). O script só percorre a estrutura, sem parser, e o formato se valida por schema. Vale para o
+   `quando` da faceta e o `vale_quando` da regra.
+3. **O teto de perguntas até o primeiro rascunho.** 11, a contagem da entrevista universal, em vez
+   de cortar faceta para caber em 10.
+4. **Quem escreve guardrail.** Só o catálogo e a pessoa; o Claude não gera guardrail. Guardrail
+   bloqueia ação e o erro sai caro, e com o catálogo universal os guardrails do piso já vêm curados.
+5. **Se a regra escrita ou gerada num projeto volta ao catálogo.** Nunca. O catálogo cresce só por
+   curadoria de quem mantém o plugin, sem passar por regra de projeto.
 
 ## Referências
 
@@ -362,7 +370,8 @@ pesquisa, por decisão do humano.
 
 **[Claude]**
 
-1. Fechar as perguntas em aberto e levar a proposta ao `decode`, como feature. É decisão
-   arquitetural, e pede a aprovação do humano antes.
+1. Levar a proposta ao `decode`, como feature. É decisão arquitetural, e pede a aprovação do humano
+   antes.
 
-Feitos em 2026-12-02: a triagem dos candidatos do bench e o desenho da entrevista universal.
+Feitos em 2026-12-02: a triagem dos candidatos do bench, o desenho da entrevista universal e as
+perguntas decididas.
