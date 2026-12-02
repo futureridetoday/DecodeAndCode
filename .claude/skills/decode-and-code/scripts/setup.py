@@ -20,7 +20,9 @@ import lib
 import regioes
 
 TIPOS = ("guideline", "guardrail", "princípio", "padrão de código", "recurso")
-ORIGENS = ("stack", "decisão do time", "existente", "proposto", "pessoa")
+ORIGENS = ("stack", "decisão do time", "existente", "proposto", "pessoa", "catálogo", "gerada")
+ORIGENS_COM_PREMISSA = ("catálogo", "gerada")  # R-06: citam a resposta que as justifica
+ORIGENS_RESPOSTA = ("pessoa", "código")
 RESULTADOS = ("aceita", "rejeitada", "existente")
 
 _SECAO_RE = r"(?ms)^##\s+{}[ \t]*$\n(.*?)(?=^##\s+|\Z)"
@@ -28,6 +30,9 @@ _CHAVE_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 _DATA_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _LINHA_TABELA_RE = re.compile(r"(?m)^\|.*\|[ \t]*$\n?")
 _CABECALHO_TABELA = "| chave | tipo | origem | resultado | destino ou motivo | data |"
+_CABECALHO_RESPOSTAS = "| chave | valores | origem | data |\n|---|---|---|---|\n"
+_CABECALHO_PREMISSAS = "| chave | respostas |\n|---|---|\n"
+_VERSAO_RE = re.compile(r"(?m)^Catálogo: versão (\d+)[ \t]*$")
 _ROTULOS_PERFIL = ("Objetivo", "Escopo", "Stack", "Confirmado")
 
 _CONTEUDO_INICIAL = """\
@@ -92,15 +97,19 @@ def _secao_limites(texto: str, nome: str) -> tuple[int, int]:
     return m.start(1), m.end(1)
 
 
-def _linhas_da_tabela(texto: str) -> list[list[str]]:
-    """Células de cada linha de dados de `## Decisões` — sem cabeçalho nem separador."""
-    inicio, fim = _secao_limites(texto, "Decisões")
+def _linhas_da_tabela(texto: str, secao: str = "Decisões") -> list[list[str]]:
+    """Células de cada linha de dados de `## <secao>` — sem cabeçalho nem separador."""
+    inicio, fim = _secao_limites(texto, secao)
     linhas = [m.group(0).strip() for m in _LINHA_TABELA_RE.finditer(texto[inicio:fim])]
     dados = []
     for linha in linhas[2:]:
         celulas = [c.strip() for c in re.split(r"(?<!\\)\|", linha.strip("|"))]
         dados.append(celulas)
     return dados
+
+
+def _tem_secao(texto: str, nome: str) -> bool:
+    return re.compile(_SECAO_RE.format(re.escape(nome))).search(texto) is not None
 
 
 def _limpo(valor: str) -> str:
@@ -126,11 +135,16 @@ def _origem_valida(origem: str) -> bool:
     return origem in ORIGENS or (origem.startswith("arquivo ") and bool(origem[len("arquivo "):].strip()))
 
 
-def registrar(arquivo: Path, chave: str, tipo: str, origem: str, resultado: str, detalhe: str) -> None:
+def registrar(
+    arquivo: Path, chave: str, tipo: str, origem: str, resultado: str, detalhe: str,
+    premissas: list[str] | None = None,
+) -> None:
     """Acrescenta uma linha no fim da tabela de `## Decisões`, com a data de hoje.
 
     Recusa com `ValueError`, sem escrever, valor fora do vocabulário, chave que não é kebab-case
-    ASCII, chave já registrada ou detalhe vazio.
+    ASCII, chave já registrada ou detalhe vazio. Origem `catálogo` ou `gerada` exige `premissas`, as
+    chaves de `## Respostas` que justificam o item (`R-06`); `gerada` não vale para guardrail (`R-05`).
+    Com `premissas`, a linha também entra em `## Premissas`.
     """
     arquivo = Path(arquivo)
     if not _CHAVE_RE.match(chave):
@@ -143,6 +157,14 @@ def registrar(arquivo: Path, chave: str, tipo: str, origem: str, resultado: str,
         raise ValueError(f"resultado fora do vocabulário fechado {RESULTADOS}: {resultado!r}")
     if not str(detalhe).strip():
         raise ValueError("detalhe vazio — diga o destino ou o motivo")
+    premissas = [str(p).strip() for p in (premissas or [])]
+    if origem in ORIGENS_COM_PREMISSA and not premissas:
+        raise ValueError(f"origem {origem!r} exige premissas: as respostas que justificam o item")
+    if origem == "gerada" and tipo == "guardrail":
+        raise ValueError("guardrail não pode ser gerado: vem só do catálogo e da pessoa")
+    for premissa in premissas:
+        if not _CHAVE_RE.match(premissa):
+            raise ValueError(f"premissa fora de kebab-case ASCII: {premissa!r}")
 
     atual = arquivo.read_text(encoding="utf-8")
     if chave in decididas(arquivo):
@@ -159,6 +181,63 @@ def registrar(arquivo: Path, chave: str, tipo: str, origem: str, resultado: str,
     if not atual[:ponto].endswith("\n"):
         linha = "\n" + linha
     arquivo.write_text(atual[:ponto] + linha + atual[ponto:], encoding="utf-8")
+    if premissas:
+        _acrescentar_premissas(arquivo, chave, premissas)
+
+
+def _acrescentar_premissas(arquivo: Path, chave: str, premissas: list[str]) -> None:
+    """Acrescenta `| chave | premissas |` a `## Premissas`, criada no fim do arquivo se faltar."""
+    texto = arquivo.read_text(encoding="utf-8")
+    if not _tem_secao(texto, "Premissas"):
+        texto = texto.rstrip("\n") + "\n\n## Premissas\n\n" + _CABECALHO_PREMISSAS
+    inicio, fim = _secao_limites(texto, "Premissas")
+    tabela = list(_LINHA_TABELA_RE.finditer(texto[inicio:fim]))
+    ponto = inicio + tabela[-1].end()
+    linha = f"| {chave} | {'; '.join(premissas)} |\n"
+    if not texto[:ponto].endswith("\n"):
+        linha = "\n" + linha
+    arquivo.write_text(texto[:ponto] + linha + texto[ponto:], encoding="utf-8")
+
+
+def premissas_de(arquivo: Path) -> dict[str, list[str]]:
+    """`{chave de ## Decisões: chaves de ## Respostas}`; vazio sem a seção."""
+    texto = Path(arquivo).read_text(encoding="utf-8")
+    if not _tem_secao(texto, "Premissas"):
+        return {}
+    return {
+        c[0]: [p.strip() for p in c[1].split(";") if p.strip()]
+        for c in _linhas_da_tabela(texto, "Premissas") if len(c) == 2
+    }
+
+
+def respostas(arquivo: Path) -> tuple[int | None, list[list[str]]]:
+    """`(versão do catálogo, linhas [chave, valores, origem, data])` de `## Respostas`; vazio sem a seção."""
+    texto = Path(arquivo).read_text(encoding="utf-8")
+    if not _tem_secao(texto, "Respostas"):
+        return None, []
+    inicio, fim = _secao_limites(texto, "Respostas")
+    versao = _VERSAO_RE.search(texto[inicio:fim])
+    linhas = [[c.replace("\\|", "|") for c in celulas] for celulas in _linhas_da_tabela(texto, "Respostas")]
+    return (int(versao.group(1)) if versao else None), linhas
+
+
+def gravar_respostas(arquivo: Path, versao: int, linhas: list[tuple[str, list[str], str, str]]) -> None:
+    """Reescreve `## Respostas` com `linhas` `(chave, valores, origem, data)`, criada antes de `## Decisões`."""
+    arquivo = Path(arquivo)
+    texto = arquivo.read_text(encoding="utf-8")
+    corpo = f"\nCatálogo: versão {int(versao)}\n\n" + _CABECALHO_RESPOSTAS + "".join(
+        f"| {chave} | {_limpo('; '.join(valores))} | {origem} | {data} |\n"
+        for chave, valores, origem, data in linhas
+    ) + "\n"
+    if _tem_secao(texto, "Respostas"):
+        inicio, fim = _secao_limites(texto, "Respostas")
+        texto = texto[:inicio] + corpo + texto[fim:]
+    else:
+        ancora = re.search(r"(?m)^##\s+Decisões[ \t]*$", texto)
+        if ancora is None:
+            raise ValueError("seção '## Decisões' ausente")
+        texto = texto[:ancora.start()] + "## Respostas\n" + corpo + texto[ancora.start():]
+    arquivo.write_text(texto, encoding="utf-8")
 
 
 def decididas(arquivo: Path) -> list[str]:
@@ -217,4 +296,55 @@ def lint(arquivo: Path) -> list[str]:
                 problemas.append(f"{chave}: resultado fora do vocabulário: {resultado!r}")
             if not _DATA_RE.match(data):
                 problemas.append(f"{chave}: data fora de AAAA-MM-DD: {data!r}")
+    problemas.extend(_lint_respostas(texto))
+    problemas.extend(_lint_premissas(texto))
+    return problemas
+
+
+def _lint_respostas(texto: str) -> list[str]:
+    """Só confere `## Respostas` quando ela existe — o `setup.md` antigo segue válido (`R-11`)."""
+    if not _tem_secao(texto, "Respostas"):
+        return []
+    problemas = []
+    inicio, fim = _secao_limites(texto, "Respostas")
+    if _VERSAO_RE.search(texto[inicio:fim]) is None:
+        problemas.append("Respostas: linha 'Catálogo: versão N' ausente")
+    vistas: set[str] = set()
+    for celulas in _linhas_da_tabela(texto, "Respostas"):
+        if len(celulas) != 4:
+            problemas.append(f"linha de resposta com {len(celulas)} células em vez de 4: {celulas}")
+            continue
+        chave, valores, origem, data = celulas
+        if not _CHAVE_RE.match(chave):
+            problemas.append(f"resposta com chave fora de kebab-case ASCII: {chave!r}")
+        if chave in vistas:
+            problemas.append(f"resposta com chave repetida: {chave!r}")
+        vistas.add(chave)
+        if not valores.strip():
+            problemas.append(f"{chave}: resposta sem valores")
+        if origem not in ORIGENS_RESPOSTA:
+            problemas.append(f"{chave}: origem de resposta fora do vocabulário {ORIGENS_RESPOSTA}: {origem!r}")
+        if not _DATA_RE.match(data):
+            problemas.append(f"{chave}: data fora de AAAA-MM-DD: {data!r}")
+    return problemas
+
+
+def _lint_premissas(texto: str) -> list[str]:
+    if not _tem_secao(texto, "Premissas"):
+        return []
+    problemas = []
+    vistas: set[str] = set()
+    for celulas in _linhas_da_tabela(texto, "Premissas"):
+        if len(celulas) != 2:
+            problemas.append(f"linha de premissa com {len(celulas)} células em vez de 2: {celulas}")
+            continue
+        chave, valores = celulas
+        if not _CHAVE_RE.match(chave):
+            problemas.append(f"premissa com chave fora de kebab-case ASCII: {chave!r}")
+        if chave in vistas:
+            problemas.append(f"premissa com chave repetida: {chave!r}")
+        vistas.add(chave)
+        itens = [v.strip() for v in valores.split(";")]
+        if not all(_CHAVE_RE.match(v) for v in itens):
+            problemas.append(f"{chave}: premissas devem ser chaves de '## Respostas' separadas por '; ': {valores!r}")
     return problemas

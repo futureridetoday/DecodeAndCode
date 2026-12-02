@@ -1,0 +1,205 @@
+{
+  "versao": 1,
+  "perguntas": [
+    {
+      "chave": "objetivo",
+      "pergunta": "Para que o projeto existe?",
+      "opcoes": [
+        {
+          "id": "validar-ideia",
+          "texto": "Validar uma ideia com usuários reais"
+        },
+        {
+          "id": "vender-ou-captar",
+          "texto": "Vender ou captar contato"
+        },
+        {
+          "id": "automatizar-interno",
+          "texto": "Automatizar trabalho interno"
+        },
+        {
+          "id": "produto-operado",
+          "texto": "Ser um produto que se opera e cobra"
+        }
+      ]
+    },
+    {
+      "chave": "medida-de-sucesso",
+      "pergunta": "Como se sabe que deu certo?",
+      "opcoes_por": {
+        "objetivo": {
+          "validar-ideia": [
+            {
+              "id": "usuarios-ativos-na-semana",
+              "texto": "Usuários ativos na semana"
+            },
+            {
+              "id": "usuarios-que-voltam",
+              "texto": "Usuários que voltam"
+            },
+            {
+              "id": "inscricao-ou-pagamento",
+              "texto": "Pessoas que se inscrevem ou pagam"
+            },
+            {
+              "id": "resposta-a-hipotese-ate-uma-data",
+              "texto": "Resposta à hipótese até uma data"
+            }
+          ],
+          "vender-ou-captar": [
+            {
+              "id": "taxa-de-conversao",
+              "texto": "Taxa de conversão"
+            },
+            {
+              "id": "vendas-por-mes",
+              "texto": "Vendas por mês"
+            },
+            {
+              "id": "custo-por-cliente",
+              "texto": "Custo por cliente"
+            },
+            {
+              "id": "contatos-captados",
+              "texto": "Contatos captados"
+            }
+          ],
+          "automatizar-interno": [
+            {
+              "id": "horas-poupadas-por-semana",
+              "texto": "Horas poupadas por semana"
+            },
+            {
+              "id": "erros-evitados",
+              "texto": "Erros evitados"
+            },
+            {
+              "id": "tempo-ponta-a-ponta",
+              "texto": "Tempo do processo de ponta a ponta"
+            },
+            {
+              "id": "pessoas-que-adotaram",
+              "texto": "Pessoas que adotaram"
+            }
+          ],
+          "produto-operado": [
+            {
+              "id": "receita-recorrente",
+              "texto": "Receita recorrente"
+            },
+            {
+              "id": "clientes-que-ficam",
+              "texto": "Clientes que ficam"
+            },
+            {
+              "id": "chamados-por-cliente",
+              "texto": "Chamados por cliente"
+            },
+            {
+              "id": "custo-por-cliente-atendido",
+              "texto": "Custo por cliente atendido"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "chave": "qualidades",
+      "pergunta": "Que qualidades guiam o projeto? Até três.",
+      "opcoes": []
+    },
+    {
+      "chave": "troca",
+      "pergunta": "Entre {a} e {b}, qual pesa mais quando não dá para ter as duas?",
+      "opcoes": []
+    }
+  ],
+  "facetas": [],
+  "qualidades": [
+    {
+      "id": "rapidez-percebida",
+      "texto": "Rapidez percebida",
+      "objetivos": {
+        "validar-ideia": 5,
+        "vender-ou-captar": 1,
+        "automatizar-interno": 6
+      }
+    },
+    {
+      "id": "ficar-no-ar",
+      "texto": "Ficar no ar",
+      "objetivos": {
+        "vender-ou-captar": 3,
+        "produto-operado": 1
+      }
+    },
+    {
+      "id": "seguranca",
+      "texto": "Segurança",
+      "objetivos": {
+        "produto-operado": 2
+      }
+    },
+    {
+      "id": "privacidade",
+      "texto": "Privacidade",
+      "objetivos": {}
+    },
+    {
+      "id": "facilidade-de-mudar",
+      "texto": "Facilidade de mudar",
+      "objetivos": {
+        "validar-ideia": 2,
+        "vender-ou-captar": 6,
+        "automatizar-interno": 2,
+        "produto-operado": 4
+      }
+    },
+    {
+      "id": "facilidade-de-usar",
+      "texto": "Facilidade de usar",
+      "objetivos": {
+        "validar-ideia": 3,
+        "vender-ou-captar": 2,
+        "automatizar-interno": 4,
+        "produto-operado": 6
+      }
+    },
+    {
+      "id": "custo-de-operacao",
+      "texto": "Custo de operação",
+      "objetivos": {
+        "validar-ideia": 4,
+        "vender-ou-captar": 5,
+        "automatizar-interno": 3,
+        "produto-operado": 5
+      }
+    },
+    {
+      "id": "tempo-ate-lancar",
+      "texto": "Tempo até lançar",
+      "objetivos": {
+        "validar-ideia": 1,
+        "vender-ou-captar": 4,
+        "automatizar-interno": 5
+      }
+    },
+    {
+      "id": "dados-corretos",
+      "texto": "Dados corretos",
+      "objetivos": {
+        "validar-ideia": 6,
+        "automatizar-interno": 1
+      }
+    },
+    {
+      "id": "aguentar-crescimento",
+      "texto": "Aguentar crescimento",
+      "objetivos": {
+        "produto-operado": 3
+      }
+    }
+  ],
+  "implica": [],
+  "regras": []
+}

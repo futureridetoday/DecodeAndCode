@@ -940,13 +940,53 @@ def _setup_registrar(args: argparse.Namespace) -> int:
     arquivo = _setup_existente("setup-registrar")
     try:
         setup.registrar(
-            arquivo, dados["chave"], dados["tipo"], dados["origem"], dados["resultado"], dados["detalhe"]
+            arquivo, dados["chave"], dados["tipo"], dados["origem"], dados["resultado"], dados["detalhe"],
+            premissas=dados.get("premissas"),
         )
     except ValueError as erro:
         print(erro)
         return REPROVADO
     print(f"registrada: {dados['chave']}")
     return OK
+
+
+def _interview_next(args: argparse.Namespace) -> int:
+    import interview
+
+    arquivo = _setup_existente("interview-next")
+    print(json.dumps(interview.proxima(arquivo, so_objetivo=args.only_goal), ensure_ascii=False))
+    return OK
+
+
+def _interview_answer(args: argparse.Namespace) -> int:
+    import interview
+
+    dados = _ler_json_do_stdin("interview-answer", ("chave", "valores", "origem"))
+    arquivo = _setup_existente("interview-answer")
+    try:
+        ciclo = interview.responder(
+            arquivo, dados["chave"], dados["valores"], dados["origem"], consideradas=dados.get("consideradas")
+        )
+    except ValueError as erro:
+        print(erro)
+        return REPROVADO
+    print(f"gravada: {dados['chave']}")
+    if ciclo:
+        print("trocas em ciclo: " + " > ".join(ciclo))
+    return OK
+
+
+def _interview_review(args: argparse.Namespace) -> int:
+    import interview
+    import lib
+
+    dados = _ler_json_do_stdin("interview-review", ("itens",))
+    if not isinstance(dados["itens"], list) or not all(isinstance(i, dict) for i in dados["itens"]):
+        raise ValueError("interview-review: 'itens' precisa ser uma lista de objetos")
+    arquivo = _setup_existente("interview-review")
+    texto, problemas = interview.revisar(arquivo, dados["itens"], lib.repo_root())
+    print(texto, end="")
+    return REPROVADO if problemas else OK
 
 
 def _setup_decididas(args: argparse.Namespace) -> int:
@@ -1242,7 +1282,7 @@ def _parser() -> argparse.ArgumentParser:
 
     comando(
         "setup-registrar",
-        "registra uma decisão no setup.md; lê do stdin JSON {chave, tipo, origem, resultado, detalhe} "
+        "registra uma decisão no setup.md; lê do stdin JSON {chave, tipo, origem, resultado, detalhe[, premissas]} "
         "(1 se recusada)",
         _setup_registrar,
     )
@@ -1253,6 +1293,27 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--data", help="padrão: hoje")
 
     comando("setup-lint", "valida o setup.md do projeto (1 se tem problema)", _setup_lint)
+
+    p = comando(
+        "interview-next",
+        "imprime em JSON a próxima pergunta da entrevista, {ciclo} ou {fim: true}",
+        _interview_next,
+    )
+    p.add_argument("--only-goal", action="store_true", help="só o objetivo e a medida de sucesso")
+
+    comando(
+        "interview-answer",
+        "grava uma resposta em ## Respostas; lê do stdin JSON {chave, valores, origem[, consideradas]} "
+        "(1 se recusada)",
+        _interview_answer,
+    )
+
+    comando(
+        "interview-review",
+        "mostra respostas e itens antes de gravar; lê do stdin JSON {itens: [{nome, tipo, origem, premissas, "
+        "evita, proposta}]} (1 se recusa)",
+        _interview_review,
+    )
 
     p = comando(
         "setup-escopo",

@@ -39,8 +39,8 @@ método nasce aqui, sem as premissas do AmFlow.
 ## Arquitetura
 
 - `.claude/skills/` — `decode-and-code/`, pasta compartilhada sem `SKILL.md` (`codex/`, o método;
-  `procedures/`, o passo a passo que várias skills usam; `modules/`, os módulos; `scripts/`, todo
-  determinismo; e `config.json`), e as skills: `decode`, `review-plan`, `derive` e `code`, o
+  `procedures/`, o passo a passo que várias skills usam; `modules/`, os módulos; `catalog/`, o catálogo do
+  onboarding da norma; `scripts/`, todo determinismo; e `config.json`), e as skills: `decode`, `review-plan`, `derive` e `code`, o
   workflow; `huddle`, sobre o que ficou em aberto; `setup`, primeiro uso; `rethink`, revisão depois
   de uma mudança de rumo; `diagnose`, do módulo de correção. Sem agent
 - `.claude/rules/` — guideline entra com `paths:`; sem `paths:`, carrega sempre
