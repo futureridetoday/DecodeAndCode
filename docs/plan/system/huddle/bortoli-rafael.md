@@ -315,6 +315,16 @@ No plano fix-setup-discovery, Claude decidiu sozinho três pontos que mudam o qu
 
 Evidência: revisão: fix-setup-discovery
 
+### H-28 · `revisitar` · 2026-12-02 · Claude
+
+A proposta add-norm-onboarding cortou no gate B a escolha dinâmica da próxima pergunta, que o estudo e o board desenham. Premissa: com seis facetas universais, a ordem do catálogo basta, e o script só pula a pergunta que não decide regra. Reavaliar quando entrar o primeiro catálogo de domínio. Se a proposta for aprovada, o frame do motor no board precisa acompanhar.
+
+Evidência: revisão: decode de add-norm-onboarding, 2026-12-02
+
+### H-29 · `observação` · 2026-12-02 · Claude
+
+O lint-plano aprovou o plano 0027, grande, sem reconhecer nenhum R-NN: os requisitos estavam entre crases, e `_RESTRICAO_RE` (lint_plano.py) só aceita `- R-NN` ou `- **R-NN`. Com a seção presente e nada declarado, a conferência de dono não tem o que conferir e passa calada. O defeito só apareceu no derive, quando o lint-unidade acusou as citações. Contornei trocando as crases por negrito no plano. Falta decidir se o lint deve reprovar o plano grande cuja seção de requisitos não declara nenhum R-NN.
+
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |

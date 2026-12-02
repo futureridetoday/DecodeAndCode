@@ -10,7 +10,7 @@ tags: [setup, onboarding, norma, presets, facetas, estudo]
 author: "Bortoli e Claude"
 created: 2026-12-01
 status: draft
-version: 0.3.0
+version: 0.7.0
 updated: 2026-12-02
 
 # system
@@ -21,9 +21,11 @@ dependencies: []
 
 # Onboarding da norma: presets, facetas e escrita assistida
 
-> **Proposta em discussão**, registrada em 2026-12-01. Ainda não é a proposta do `decode` (P1): o
-> tipo, o objetivo e o porte não foram confirmados, e nada aqui virou plano. Nasce do setup do Brand
-> Boost, em 2026-11-28, e dos itens `B-09`, `B-10` e `B-11` do [backlog](../_inbox/_backlog.md).
+> **Estudo que sustenta o plano**
+> [0027](../0027-add-norm-onboarding/0027-add-norm-onboarding.md), com a proposta (P2) e o plano
+> técnico (P4) aprovados pelo humano em 2026-12-02. Onde os dois divergem, vale o plano: o gate B
+> cortou da v1 o que está em *Próximos passos*. Nasce do setup do Brand Boost, em 2026-11-28, e dos itens `B-09`, `B-10` e
+> `B-11` do [backlog](../_inbox/_backlog.md).
 >
 > **Autoria.** **[humano]** ideia ou decisão do humano; **[Claude]** recomendação ainda não
 > confirmada; **[medido]** fato medido, com a fonte.
@@ -131,26 +133,30 @@ papel:
 
 Cada regra declara em que condição vale, e a árvore sai daí:
 
-```yaml
-facetas:
-  dominio:       {pergunta: "O que você vai construir?", opcoes: [web, recurso-claude, ios]}
-  tipo_web:      {quando: {dominio: [web]}, opcoes: [saas, ecommerce, website, landing-page]}
-  prioridade:    {quando: {dominio: [web]}, opcoes: [experiencia, conversao]}
-  design_system: {quando: {dominio: [web, ios]}, opcoes: [proprio, marca, nenhum]}
-
-regras:
-  - nome: imagem-com-dimensao
-    tipo: guideline
-    vale_quando:
-      todos:
-        - prioridade: [conversao]
-        - nao: {estagio: [exploracao]}
-    evita: "Imagem sem dimensão desloca o layout e derruba a conversão."
-    como_conferir: "<img> sem width e height"
-  - nome: componente-pelo-design-system
-    tipo: guideline
-    vale_quando: {design_system: [proprio]}
-    pede: [link_design_system]
+```json
+{
+  "facetas": {
+    "dominio": {"pergunta": "O que você vai construir?", "opcoes": ["web", "recurso-claude", "ios"]},
+    "tipo_web": {"quando": {"dominio": ["web"]}, "opcoes": ["saas", "ecommerce", "website", "landing-page"]},
+    "prioridade": {"quando": {"dominio": ["web"]}, "opcoes": ["experiencia", "conversao"]},
+    "design_system": {"quando": {"dominio": ["web", "ios"]}, "opcoes": ["proprio", "marca", "nenhum"]}
+  },
+  "regras": [
+    {
+      "nome": "imagem-com-dimensao",
+      "tipo": "guideline",
+      "vale_quando": {"todos": [{"prioridade": ["conversao"]}, {"nao": {"estagio": ["exploracao"]}}]},
+      "evita": "Imagem sem dimensão desloca o layout e derruba a conversão.",
+      "como_conferir": "<img> sem width e height"
+    },
+    {
+      "nome": "componente-pelo-design-system",
+      "tipo": "guideline",
+      "vale_quando": {"design_system": ["proprio"]},
+      "pede": ["link_design_system"]
+    }
+  ]
+}
 ```
 
 A forma da condição é a decidida na pergunta 2, em *Perguntas decididas*.
@@ -203,9 +209,8 @@ Com isso, a regra tem três origens, que se misturam numa sessão só:
 | Gerada | O Claude, ancorada numa resposta citada | Média, marcada como gerada |
 | Escrita | A pessoa, com a ajuda do Claude (rota 1, plano 0026) | Da pessoa |
 
-**[humano]** As duas rotas ficam, e a escrita está disponível a qualquer momento. **[Claude]** A
-geração ancorada é o que acontece antes da escrita quando nenhum preset serve; ainda não foi
-confirmada pelo humano.
+**[humano]** As duas rotas ficam, e a escrita está disponível a qualquer momento. A geração ancorada
+está confirmada, para princípio e guideline (pergunta 8).
 
 ## Requisitos vindos do bench
 
@@ -251,7 +256,7 @@ volta ao catálogo (pergunta 5).
 
 ### Bloco 0: objetivo
 
-Duas perguntas. **Para que existe:** validar uma ideia com usuários reais; vender ou captar contato;
+Duas perguntas, que substituem a de objetivo do `setup-perfil` (pergunta 6). **Para que existe:** validar uma ideia com usuários reais; vender ou captar contato;
 automatizar trabalho interno; ser um produto que se opera e cobra; Outro. **Como se sabe que deu
 certo:** as opções dependem da resposta anterior. Para "vender ou captar contato", por exemplo: taxa
 de conversão, vendas por mês, custo por cliente, contatos captados, Outro.
@@ -310,8 +315,9 @@ O resultado são 4 princípios, 1 do objetivo e 3 das trocas, dentro do teto de 
 
 ### Contagem e premissas
 
-- **Até 11 perguntas** num projeto novo em produção: 2 de objetivo, 5 facetas, 1 de qualidades e 3
-  trocas. Em projeto em andamento, o código responde parte das facetas, e ficam umas 8.
+- **Até 12 perguntas** num projeto novo: 2 de objetivo, 6 facetas, 1 de qualidades e 3 trocas. Em
+  produção são 11, porque o horizonte não se pergunta. Em projeto em andamento, o código responde
+  parte das facetas, e o total cai.
 - **Reavaliação por premissa (`C-12`).** Sai do desenho: cada regra guarda a faceta ou a resposta
   que a justificou, e o rethink sabe o que reavaliar quando ela muda.
 
@@ -334,17 +340,50 @@ O resultado são 4 princípios, 1 do objetivo e 3 das trocas, dentro do teto de 
    bloco 1, que servem a qualquer projeto, o Brand Boost incluído. O primeiro domínio entra depois,
    e o candidato é recurso para o Claude, o único com norma escrita por gente para comparar, a do
    DecodeAndCode e a do AmFlow.
-2. **A forma da condição.** Estrutura em YAML, não expressão em texto. A folha `{faceta: [valores]}`
-   é verdadeira quando a resposta, ou uma delas em faceta de várias escolhas, está na lista; as folhas
-   se combinam por `todos`, `algum` e `nao`, que cobrem o "e", o "ou" e o "não" que o bench pediu
-   (V8). O script só percorre a estrutura, sem parser, e o formato se valida por schema. Vale para o
-   `quando` da faceta e o `vale_quando` da regra.
-3. **O teto de perguntas até o primeiro rascunho.** 11, a contagem da entrevista universal, em vez
-   de cortar faceta para caber em 10.
+2. **A forma da condição e do catálogo.** Estrutura em JSON, não expressão em texto. A folha
+   `{faceta: [valores]}` é verdadeira quando a resposta, ou uma delas em faceta de várias escolhas,
+   está na lista; as folhas se combinam por `todos`, `algum` e `nao`, que cobrem o "e", o "ou" e o
+   "não" que o bench pediu (V8). O script percorre a estrutura e valida o formato ao ler. Vale para o
+   `quando` da faceta e o `vale_quando` da regra. A primeira decisão dizia YAML sem parser, o que não
+   se sustenta: a stdlib não lê YAML, e o `pyyaml` já foi descartado (`regioes.py`). O humano quer o
+   motor em Python 3.10 e aceitou JSON se fosse a melhor opção. **[medido]** em 2026-12-02, no Python
+   3.10.20: `json` está na stdlib e `tomllib` não; 300 regras (244 KB) leram em 0,47 ms por
+   `json.loads` e em 7,34 ms por `ast.literal_eval`; avaliar as 300 condições levou 0,34 ms. O custo
+   do JSON é não ter comentário e ser menos legível. A pasta é `.claude/skills/decode-and-code/catalog/`,
+   que já entra no pacote.
+3. **O teto de perguntas até o primeiro rascunho.** 12, a contagem da entrevista universal, em vez
+   de cortar faceta. A primeira decisão, 11, usou a conta de um projeto em produção e deixou o
+   horizonte de fora; o humano a corrigiu para 12 no mesmo dia.
 4. **Quem escreve guardrail.** Só o catálogo e a pessoa; o Claude não gera guardrail. Guardrail
    bloqueia ação e o erro sai caro, e com o catálogo universal os guardrails do piso já vêm curados.
 5. **Se a regra escrita ou gerada num projeto volta ao catálogo.** Nunca. O catálogo cresce só por
    curadoria de quem mantém o plugin, sem passar por regra de projeto.
+6. **O objetivo do `setup-perfil`.** Funde-se com o bloco 0 e se pergunta uma vez só. Escopo e stack
+   ficam junto da detecção e só se perguntam quando o código não os mostra: até 2 perguntas a mais em
+   projeto novo, fora do teto de 12, que conta só a entrevista.
+7. **Onde entra a foundation.** Depois das trocas e antes de montar as regras, o que mantém a ordem
+   do codex (*Setup*) e deixa a guideline nomear um recurso do mapa.
+8. **Se o Claude gera regra.** Sim, princípio e guideline, ancorados numa resposta citada, marcados
+   como gerados e gravados só com aprovação.
+9. **O que a rota 1 pula.** Só as facetas, as qualidades e as trocas. As duas rotas passam pelo
+   objetivo e pela foundation. **[medido]** Sem o objetivo, o setup não fecha: `perfil` recusa o
+   perfil a que falte qualquer uma das quatro linhas (`setup.py:116`).
+10. **Quando a foundation se grava.** Na gravação final, com o resto da norma, e não no sim de cada
+    item, como hoje. Nenhuma norma se grava antes da tela de revisão (`C-02`). Na gravação, a ordem é
+    a do codex: princípios, foundation, guidelines e guardrails.
+11. **A aprovação em pacote e o codex.** A aprovação em pacote fica, e o mesmo plano muda o codex,
+    que hoje pede "uma sugestão por vez" (*Setup*, em `stages.md`). Muda também o trecho que tira os
+    demais princípios "do que o usuário diz que nunca pode ser violado": na rota 2, eles saem das
+    trocas.
+
+### Fechadas pelo plano técnico
+
+**[humano]** Aprovadas com o plano `0027`, que traz o texto de cada uma em *Decisões e riscos*:
+
+- onde ficam as qualidades, as implícitas e as outras consideradas (`C-07`): `D-03`;
+- o que cada resposta torna implícita: `D-06`;
+- os nomes dos comandos novos: `D-01`;
+- o campo da força da regra (`C-03`): `D-02`.
 
 ## Referências
 
@@ -370,8 +409,12 @@ pesquisa, por decisão do humano.
 
 **[Claude]**
 
-1. Levar a proposta ao `decode`, como feature. É decisão arquitetural, e pede a aprovação do humano
-   antes.
+1. Executar as unidades do plano `0027` (`code`), uma por sessão, a partir do handoff dele.
 
-Feitos em 2026-12-02: a triagem dos candidatos do bench, o desenho da entrevista universal e as
-perguntas decididas.
+Feitos em 2026-12-02: a triagem dos candidatos do bench, o desenho da entrevista universal, as
+perguntas decididas, a proposta do `decode`, do tipo `feature`, o plano técnico e as unidades derivadas.
+
+**[humano]** Com a aprovação da proposta, ficam fora da v1 o catálogo de domínio, os presets, os
+parâmetros, a recomendação de recurso a instalar e a escolha dinâmica da próxima pergunta, descrita
+em *O motor*. Na v1, o script segue a ordem do catálogo e pula a pergunta cuja condição é falsa ou que
+não decide regra alguma. A entrada `H-28` do huddle revê esse corte no primeiro catálogo de domínio.
