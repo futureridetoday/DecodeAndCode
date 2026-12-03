@@ -26,8 +26,8 @@ project: DecodeAndCode
 author: Claude
 created: 2026-11-16
 status: draft
-version: 1.2.0
-updated: "2026-12-02"
+version: 1.3.0
+updated: "2026-12-03"
 scope: project
 auto_load: false
 tags: [decode-and-code, skill, setup]
@@ -96,9 +96,13 @@ daqui em diante vão para ele.
 ciclo e a revisão estão lá, e esta skill não os repete. A pessoa escolhe **Responder perguntas** ou
 **Escrever eu mesma**; a escrita fica disponível a qualquer momento.
 
-**4 — Qualidades e trocas,** só em quem responde. `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-next` e
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-answer`, uma pergunta por vez, até `fim`. Com `ciclo` no lugar de `fim`, mostre o ciclo
-e peça que a pessoa mude uma das trocas.
+**4 — Contexto, qualidades e trocas,** só em quem responde. `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-next` e
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-answer`, uma pergunta por vez, até `fim`. Primeiro vêm as
+facetas do contexto — estágio, horizonte, quem mantém, dados, exposição e custo do erro —, só as que
+decidem alguma regra ainda em aberto; depois as qualidades e as trocas. A faceta se pergunta como
+qualquer outra: a skill traduz o texto do catálogo, e `dados` aceita mais de uma opção. Resposta que o
+comando recusa volta à pessoa com o motivo. Com `ciclo` no lugar de `fim`, mostre o ciclo e peça que a
+pessoa mude uma das trocas.
 
 **5 — Princípios,** para o pacote, sem gravar. Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-decididas` e conte os princípios que já
 existem; o teto da seção `Princípio` conta com eles. Quem responde recebe um princípio do objetivo e um
@@ -118,14 +122,23 @@ opções de item novo; no começo de guidelines e de guardrails, ofereça a esco
   (projeto ou pessoal) e se Claude pode chamá-lo sem perguntar (a permissão de uso, que só a pessoa dá).
   `tipo` é `skill`, `command`, `agent`, `mcp`, `instrução` ou `outro`; `etapa`, `decode`, `revisão`,
   `derive`, `code` ou `fora do workflow`; `escopo`, `projeto` ou `pessoal`; os outros dois, `sim` ou `não`.
-- as **guidelines**: nascem da stack e do objetivo do projeto, escopadas pelos caminhos onde valem; o que
+- as **guidelines**: rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-rules` e leia o procedimento
+  `norm-interview` (`python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar entrevista`). As regras em `entra` vão
+  ao pacote como estão, com origem `catálogo`, as `premissas` que o comando trouxe e o `evita`, que a
+  pessoa lê na revisão; as `sugerida` se oferecem uma por vez, com **Aprovar** ou **Rejeitar**. A
+  `proposta` do catálogo vale como está; sem `paths`, proponha os caminhos a partir do `descobrir`, e a
+  pessoa os vê na revisão; caminho que ainda não existe se grava `aguardando`. Para o que nenhuma regra
+  do catálogo alcança, proponha uma guideline `gerada`, que cita a resposta da pessoa, inclusive a do
+  Outro, nas `premissas`; ela fica só no projeto. Regra que já está em `setup-decididas` não volta. O que
   o `CLAUDE.md` ou um linter já impõe não vira guideline. Um recurso do mapa ligado a caminhos pode ser
   nomeado pela guideline daqueles caminhos: `paths` onde ele vale, e corpo que começa por um título e
   diz qual recurso usar, como `# Interface` e "Componente novo em `src/components/` passa pela skill
   `ui-builder` do projeto". O título é o que o `derive` cita na unidade. Agent não entra: o `code` roda
   em subagente, que não cria outro.
 - os **guardrails**: nascem de decisão explícita do time que desvia do padrão da stack, e barram o que
-  uma escrita contém, por regex — pergunte pelas decisões e procure-as no inventário. Nunca são gerados.
+  uma escrita contém, por regex — pergunte pelas decisões e procure-as no inventário. Os do catálogo
+  (`tipo: guardrail` no `interview-rules`) entram com origem `catálogo`, na forma do
+  `adicionar-guardrail`, que prova o par proibido e permitido ao gravar. Guardrail nunca é gerado.
 
 O que já está em `setup-decididas` não volta, e o que está em `existentes` no `descobrir` se registra
 como `existente`. Cada item entra no pacote com nome, tipo, origem, premissas e a proposta inteira.
@@ -135,7 +148,8 @@ arquivo no scratchpad, na ordem princípios, foundation, guidelines e guardrails
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-review < <arquivo>`. Ponha a saída inteira no texto da pergunta, sem
 resumir: a pessoa não vê a saída do comando, a mensagem longa no meio do turno pode não chegar a ela, e o
 sim vale para o que ela leu. As opções são **Aprovar tudo**, **Rever item a item** e **Mudar uma resposta**. Mudar uma resposta volta à etapa 4, e os itens que dependiam dela se
-refazem. Saída `1` volta à pessoa com o motivo.
+refazem. Se o objetivo mudou, o `setup-perfil` roda de novo com a frase nova, e o `## Perfil` acompanha o
+`## Respostas`. Saída `1` volta à pessoa com o motivo.
 
 **8 — Gravação,** só depois do sim, nesta ordem, um comando por item e `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-registrar` logo
 depois de cada um, com as premissas:
@@ -146,7 +160,7 @@ depois de cada um, com as premissas:
    JSON `{nome, tipo, etapa, so_usuario, escopo, permissao}` de cada recurso para
    `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation-recurso`, registrado com `tipo: recurso`.
 3. guidelines: o JSON `{nome, descricao, paths, corpo}` para `python3 "${CLAUDE_SKILL_DIR}/dc.py" criar-guideline` (com
-   `aguardando: true` se o caminho ainda não existe).
+   `aguardando: true` se o caminho ainda não existe). Regra do catálogo e gerada, com `premissas`.
 4. guardrails: o JSON `{regra, proibido, permitido}` para `python3 "${CLAUDE_SKILL_DIR}/dc.py" adicionar-guardrail`.
 
 Item que o comando recusa, ou que esbarra num guardrail, volta à pessoa com o motivo antes de mudar: o
@@ -161,7 +175,8 @@ origens `gerada` e `catálogo`, em vocabulário fechado — valor fora dele sai 
 
 **9 — Concluir.** Explique o método em poucas frases a partir de
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar`, sem texto próprio que possa divergir, e rode
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-concluir`. Diga o que vai para o git:
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" catalog-seen`, que grava em `## Respostas` a versão do catálogo que a
+pessoa viu, e `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-concluir`. Diga o que vai para o git:
 `.claude/settings.json`, `.claude/rules/`, `.claude/guardrails.json`, o que o bootstrap criou em
 `<plan_root>/`, a foundation, o `setup.md` e o arquivo de huddle da pessoa. E diga o que é pessoal:
 `.claude/settings.local.json` guarda as permissões que a pessoa concedeu e não vai para o git — o setup
@@ -183,6 +198,6 @@ Composição via `dc.py` — ponto de entrada único, o que o `allowed-tools` li
 projeto. **Rode o comando exatamente como está escrito** — sem variável de shell, sem tirar as aspas e sem
 trocar o caminho —, porque a liberação de permissão casa o texto do comando. Subcomandos: `codex`,
 `migrar`, `bootstrap`, `setup-escopo`, `setup-iniciar`, `descobrir`, `setup-perfil`, `setup-decididas`,
-`interview-next`, `interview-answer`, `interview-review`, `setup-registrar`, `criar-principio`, `foundation-padrao`, `foundation-recurso`, `criar-guideline`,
+`interview-next`, `interview-answer`, `interview-rules`, `interview-review`, `catalog-seen`, `setup-registrar`, `criar-principio`, `foundation-padrao`, `foundation-recurso`, `criar-guideline`,
 `adicionar-guardrail`, `huddle-migrar`, `huddle-iniciar`, `explicar`, `setup-concluir`, `huddle-fecho`,
 `huddle-abrir` e `huddle-lint-relatorio`.

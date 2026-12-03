@@ -96,6 +96,8 @@ SUBCOMANDOS = (
     "interview-next",
     "interview-answer",
     "interview-review",
+    "interview-rules",
+    "catalog-seen",
     "setup-escopo",
     "explicar",
 )

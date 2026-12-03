@@ -58,9 +58,16 @@ class _Case(unittest.TestCase):
     def proxima(self, **kw):
         return interview.proxima(self.arquivo, **kw)
 
+    def facetas(self):
+        """Responde as facetas que a entrevista pergunta, sempre com a primeira opção."""
+        chaves = {f["chave"] for f in catalog.carregar()["facetas"]}
+        while (p := self.proxima()).get("chave") in chaves:
+            self.responder(p["chave"], [p["opcoes"][0]["id"]])
+
     def ate_qualidades(self, objetivo="vender-ou-captar"):
         self.responder("objetivo", [objetivo])
         self.responder("medida-de-sucesso", ["taxa-de-conversao"])
+        self.facetas()
 
     def com_qualidades(self, *qualidades):
         self.ate_qualidades()
@@ -77,6 +84,8 @@ class TestProxima(_Case):
         self.assertEqual(p["chave"], "medida-de-sucesso")
         self.assertEqual([o["id"] for o in p["opcoes"]][0], "taxa-de-conversao")
         self.responder("medida-de-sucesso", ["taxa-de-conversao"])
+        self.assertEqual(self.proxima()["chave"], "estagio")
+        self.facetas()
         p = self.proxima()
         self.assertEqual(p["chave"], "qualidades")
         self.assertTrue(p["varias"])
@@ -113,6 +122,7 @@ class TestProxima(_Case):
         self.responder("objetivo", ["outro: pesquisa acadêmica"])
         self.assertEqual(self.proxima()["opcoes"], [])
         self.responder("medida-de-sucesso", ["outro: artigos citados"])
+        self.facetas()
         p = self.proxima()
         self.assertEqual(p["opcoes"], [])
         self.assertEqual(len(p["lista"]), 10)
@@ -348,7 +358,8 @@ class TestCatalogo(unittest.TestCase):
 
     def test_o_catalogo_real_carrega(self):
         self.assertEqual(self.base["versao"], 1)
-        self.assertEqual(self.base["facetas"] + self.base["implica"] + self.base["regras"], [])
+        self.assertEqual(len(self.base["facetas"]), 6)
+        self.assertEqual(len(self.base["regras"]), 11)
 
     def test_campo_desconhecido_e_campo_que_falta_citam_o_nome(self):
         for campo in ("versao", "regras"):
@@ -399,6 +410,11 @@ class TestComandos(unittest.TestCase):
         return self.dc("interview-answer", entrada=json.dumps(
             {"chave": chave, "valores": valores, "origem": "pessoa"}))
 
+    def facetas(self):
+        while (p := json.loads(self.dc("interview-next").stdout)).get("chave") in (
+                "estagio", "horizonte", "quem-mantem", "dados", "exposicao", "custo-do-erro"):
+            self.assertEqual(self.resposta(p["chave"], [p["opcoes"][0]["id"]]).returncode, 0)
+
     def test_sem_setup_md_sai_2(self):
         for args, entrada in ((("interview-next",), None), (("interview-answer",), '{"chave":"a","valores":["b"],"origem":"pessoa"}'),
                               (("interview-review",), '{"itens": []}')):
@@ -424,6 +440,7 @@ class TestComandos(unittest.TestCase):
         self.assertEqual(self.resposta("objetivo", ["vender-ou-captar"]).returncode, 0)
         self.assertEqual(json.loads(self.dc("interview-next", "--only-goal").stdout)["chave"], "medida-de-sucesso")
         self.assertEqual(self.resposta("medida-de-sucesso", ["taxa-de-conversao"]).returncode, 0)
+        self.facetas()
         self.assertEqual(self.resposta("qualidades", ["dados-corretos", "ficar-no-ar", "seguranca"]).returncode, 0)
         self.resposta("troca-dados-corretos-ficar-no-ar", ["dados-corretos"])
         self.resposta("troca-ficar-no-ar-seguranca", ["ficar-no-ar"])

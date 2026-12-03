@@ -33,8 +33,11 @@ O primeiro uso do método no projeto. Uma sugestão por vez, cada uma com **Apro
 **Rejeitar**. No setup, **Aprovar** põe o item num pacote: nada é gravado antes da revisão e do seu sim.
 
 Depois do huddle, você escolhe a rota: **Responder perguntas** ou **Escrever eu mesma**, e a escrita
-fica disponível a qualquer momento. Respondendo, você diz as qualidades que guiam o projeto e as
-trocas entre elas, e os princípios saem das suas respostas. Escrevendo, diz a regra com as suas
+fica disponível a qualquer momento. Respondendo, você diz o contexto do projeto (estágio, horizonte,
+quem o mantém, que dados trata, quem chega até ele e o que um erro custa), as qualidades que o guiam e
+as trocas entre elas. Os princípios saem das qualidades e das trocas; as guidelines e os guardrails
+universais, do contexto, cada um com a linha do que evita. A entrevista tem até 12 perguntas, e só se
+pergunta o que decide alguma regra. Escrevendo, diz a regra com as suas
 palavras, e o Claude a formula no formato do tipo.
 
 1. **Pré-condições:** prepara as pastas e propõe habilitar o plugin no escopo do projeto. Num projeto
@@ -42,12 +45,13 @@ palavras, e o Claude a formula no formato do tipo.
 2. **Objetivo e perfil:** o objetivo, a medida de sucesso, e o escopo e a stack quando o projeto não
    os mostra.
 3. **Huddle:** inicia o seu.
-4. **Rota e qualidades:** a escolha da rota e, em quem responde, as perguntas.
-5. **Pacote:** os princípios, a foundation, as guidelines e os guardrails, sem gravar.
+4. **Rota e perguntas:** a escolha da rota e, em quem responde, o contexto, as qualidades e as trocas.
+5. **Pacote:** os princípios, a foundation, as guidelines e os guardrails, sem gravar. As regras do catálogo
+   entram ou são sugeridas, uma por vez.
 6. **Revisão:** as respostas e os itens, para **Aprovar tudo**, **Rever item a item** ou **Mudar uma
    resposta**.
 7. **Gravação:** depois do sim, na ordem princípios, foundation, guidelines e guardrails.
-8. **Fecho:** a explicação do método e o encerramento.
+8. **Fecho:** a explicação do método, o registro da versão do catálogo que você viu e o encerramento.
 
 O que já existe no projeto é registrado como existente, e o setup segue só com o que é novo. É
 retomável: o que já foi decidido não volta. O estado fica em `docs/plan/system/setup.md`.

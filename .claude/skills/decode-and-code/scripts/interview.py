@@ -4,6 +4,10 @@
 Não pergunta nada: diz qual é a próxima pergunta (`proxima`), grava a resposta em `## Respostas` do
 `setup.md` com os apagamentos que ela implica (`responder`) e monta a tela de revisão (`revisar`).
 Quem conversa com a pessoa é a skill; aqui fica o que é determinístico.
+
+Unidade 03: o bloco das facetas entre a medida de sucesso e as qualidades, as qualidades implícitas
+(`implicitas`), o apagamento da resposta cuja pergunta deixou de valer e as regras do catálogo que
+valem para as respostas (`regras`).
 """
 
 from __future__ import annotations
@@ -21,7 +25,8 @@ import setup
 MAX_QUALIDADES = 3
 MOSTRADAS = 4  # R-04
 _PREFIXO_OUTRO = "outro:"
-_ORDEM = {"objetivo": 0, "medida-de-sucesso": 1, "qualidades": 2, "outras-consideradas": 3}
+_IMPLICITAS = "implicitas"
+_ORIGEM_CODIGO = "código"
 _ORDEM_REVISAO = (
     ("Princípios", ("princípio",)),
     ("Foundation", ("padrão de código", "recurso")),
@@ -51,8 +56,21 @@ def _ler(arquivo: Path) -> dict[str, dict]:
     }
 
 
-def _gravar(arquivo: Path, dados: dict[str, dict], versao: int) -> None:
-    ordem = sorted(dados, key=lambda k: _ORDEM.get(k, 4))  # estável: trocas na ordem em que entraram
+def _ordem(cat: dict) -> dict[str, int]:
+    """Posição de cada chave em `## Respostas`: objetivo, medida, facetas, implícitas, qualidades."""
+    ordem = {"objetivo": 0, "medida-de-sucesso": 1}
+    for i, faceta in enumerate(cat["facetas"]):
+        ordem[faceta["chave"]] = 2 + i
+    base = 2 + len(cat["facetas"])
+    ordem.update({_IMPLICITAS: base, "qualidades": base + 1, "outras-consideradas": base + 2})
+    return ordem
+
+
+def _gravar(arquivo: Path, dados: dict[str, dict], cat: dict) -> None:
+    versao = cat["versao"]
+    posicoes = _ordem(cat)
+    # estável: trocas na ordem em que entraram
+    ordem = sorted(dados, key=lambda k: posicoes.get(k, len(posicoes)))
     setup.gravar_respostas(
         arquivo, versao, [(k, dados[k]["valores"], dados[k]["origem"], dados[k]["data"]) for k in ordem]
     )
@@ -123,11 +141,41 @@ def _objetivo_do_catalogo(dados: dict[str, dict]) -> str | None:
     return valores[0] if valores and _outro(valores[0]) is None else None
 
 
-def _candidatas(cat: dict, objetivo: str | None) -> list[dict]:
+def _valores(dados: dict[str, dict]) -> dict[str, list[str]]:
+    return {k: d["valores"] for k, d in dados.items()}
+
+
+def _implicitas(dados: dict[str, dict], cat: dict) -> list[str]:
+    """As qualidades que as respostas das facetas já garantem, na ordem do catálogo, sem repetir."""
+    valores = _valores(dados)
+    achadas: list[str] = []
+    for entrada in cat["implica"]:
+        if catalog.avaliar(entrada["quando"], valores, cat) is True:
+            achadas += [q for q in entrada["qualidades"] if q not in achadas]
+    return achadas
+
+
+def _candidatas(cat: dict, objetivo: str | None, implicitas: list[str] = ()) -> list[dict]:
     if objetivo is None:
         return []
-    achadas = [(q["objetivos"][objetivo], q) for q in cat["qualidades"] if objetivo in q["objetivos"]]
+    achadas = [(q["objetivos"][objetivo], q) for q in cat["qualidades"]
+               if objetivo in q["objetivos"] and q["id"] not in implicitas]
     return [q for _, q in sorted(achadas, key=lambda par: par[0])][:MOSTRADAS]
+
+
+def _faceta_a_perguntar(dados: dict[str, dict], cat: dict) -> dict | None:
+    """A primeira faceta sem resposta cuja pergunta vale e que decide alguma regra em aberto."""
+    valores = _valores(dados)
+    abertas = [r for r in cat["regras"] if catalog.avaliar(r["vale_quando"], valores, cat) is None]
+    citadas = {f for r in abertas for f in catalog.citadas(r["vale_quando"])}
+    for faceta in cat["facetas"]:
+        chave = faceta["chave"]
+        if chave in dados or chave not in citadas:
+            continue
+        if "quando" in faceta and catalog.avaliar(faceta["quando"], valores, cat) is not True:
+            continue
+        return faceta
+    return None
 
 
 def proxima(arquivo: Path, so_objetivo: bool = False, cat: dict | None = None) -> dict:
@@ -147,11 +195,17 @@ def proxima(arquivo: Path, so_objetivo: bool = False, cat: dict | None = None) -
                 "opcoes": opcoes}
     if so_objetivo:
         return {"fim": True}
+    faceta = _faceta_a_perguntar(dados, cat)
+    if faceta:
+        return {"chave": faceta["chave"], "pergunta": faceta["pergunta"], "varias": faceta["varias"],
+                "max": len(faceta["opcoes"]) if faceta["varias"] else 1, "opcoes": faceta["opcoes"]}
+    implicitas = _implicitas(dados, cat)
     if "qualidades" not in dados:
         p = _pergunta(cat, "qualidades")
         return {"chave": "qualidades", "pergunta": p["pergunta"], "varias": True, "max": MAX_QUALIDADES,
-                "opcoes": [{"id": q["id"], "texto": q["texto"]} for q in _candidatas(cat, objetivo)],
-                "lista": [{"id": q["id"], "texto": q["texto"]} for q in cat["qualidades"]]}
+                "opcoes": [{"id": q["id"], "texto": q["texto"]} for q in _candidatas(cat, objetivo, implicitas)],
+                "lista": [{"id": q["id"], "texto": q["texto"]} for q in cat["qualidades"]
+                          if q["id"] not in implicitas]}
 
     qualidades = _qualidades(dados, cat)
     ciclo = _ciclo(dados, cat)
@@ -185,6 +239,7 @@ def _validar(chave: str, valores: list[str], dados: dict[str, dict], cat: dict) 
     def ids(opcoes):
         return {o["id"] for o in opcoes}
 
+    facetas = {f["chave"]: f for f in cat["facetas"]}
     if chave == "objetivo":
         validos, limite = ids(_pergunta(cat, "objetivo")["opcoes"]), 1
     elif chave == "medida-de-sucesso":
@@ -193,8 +248,18 @@ def _validar(chave: str, valores: list[str], dados: dict[str, dict], cat: dict) 
             raise ValueError("responda o objetivo antes da medida de sucesso")
         validos = ids(_pergunta(cat, "medida-de-sucesso")["opcoes_por"]["objetivo"].get(objetivo, []))
         limite = 1
+    elif chave in facetas:
+        faceta = facetas[chave]
+        if "quando" in faceta and catalog.avaliar(faceta["quando"], _valores(dados), cat) is not True:
+            raise ValueError(f"{chave}: a pergunta não vale com as respostas atuais")
+        validos = ids(faceta["opcoes"])
+        limite = len(faceta["opcoes"]) if faceta["varias"] else 1
+        if len(valores) > 1 and "nenhum" in valores and "nenhum" in validos:
+            raise ValueError(f"{chave}: 'nenhum' não combina com outro valor")
     elif chave == "qualidades":
-        validos, limite = {q["id"] for q in cat["qualidades"]}, MAX_QUALIDADES
+        implicitas = _implicitas(dados, cat)
+        validos = {q["id"] for q in cat["qualidades"] if q["id"] not in implicitas}
+        limite = MAX_QUALIDADES
     elif chave.startswith("troca-"):
         qualidades = _qualidades(dados, cat)
         if not qualidades:
@@ -252,7 +317,7 @@ def responder(arquivo: Path, chave: str, valores: list[str], origem: str,
         marcadas = {q[0] for q in qualidades}
         if consideradas is None:
             objetivo = _objetivo_do_catalogo(dados)
-            consideradas = [q["id"] for q in _candidatas(cat, objetivo)]
+            consideradas = [q["id"] for q in _candidatas(cat, objetivo, _implicitas(dados, cat))]
         restantes = [c for c in (" ".join(str(c).split()).replace(";", ",") for c in consideradas)
                      if c and c not in marcadas and _slug(c) not in marcadas]
         if restantes:
@@ -260,8 +325,59 @@ def responder(arquivo: Path, chave: str, valores: list[str], origem: str,
         else:
             dados.pop("outras-consideradas", None)
 
-    _gravar(arquivo, dados, cat["versao"])
+    _atualizar_derivados(dados, cat, hoje)
+    _gravar(arquivo, dados, cat)
     return _ciclo(dados, cat)
+
+
+def _atualizar_derivados(dados: dict[str, dict], cat: dict, hoje: str) -> None:
+    """Apaga a resposta de faceta que deixou de valer e regrava as implícitas.
+
+    Se uma qualidade já marcada passou a ser implícita, `qualidades`, `outras-consideradas` e as trocas
+    se apagam, e a pergunta volta (`0027-03`).
+    """
+    for faceta in cat["facetas"]:  # em ordem: a `quando` só cita facetas anteriores
+        if faceta["chave"] in dados and "quando" in faceta \
+                and catalog.avaliar(faceta["quando"], _valores(dados), cat) is False:
+            del dados[faceta["chave"]]
+
+    implicitas = _implicitas(dados, cat)
+    if not implicitas:
+        dados.pop(_IMPLICITAS, None)
+    elif dados.get(_IMPLICITAS, {}).get("valores") != implicitas:
+        dados[_IMPLICITAS] = {"valores": implicitas, "origem": _ORIGEM_CODIGO, "data": hoje}
+
+    marcadas = {q[0] for q in _qualidades(dados, cat)}
+    if marcadas & set(implicitas):
+        for chave in [k for k in dados if k in ("qualidades", "outras-consideradas") or k.startswith("troca-")]:
+            del dados[chave]
+
+
+def regras(arquivo: Path, cat: dict | None = None) -> dict[str, list[dict]]:
+    """`{entra: [...], sugerida: [...]}`: as regras cuja condição vale para as respostas.
+
+    Regra em aberto (falta resposta) e regra falsa ficam de fora. Cada item é a regra sem
+    `vale_quando`, mais `premissas`: as facetas citadas na condição que têm resposta. `## Decisões`
+    não entra na conta.
+    """
+    cat = cat or catalog.carregar()
+    dados = _ler(arquivo)
+    valores = _valores(dados)
+    saida: dict[str, list[dict]] = {forca: [] for forca in catalog.FORCAS}
+    for regra in cat["regras"]:
+        if catalog.avaliar(regra["vale_quando"], valores, cat) is not True:
+            continue
+        item = {k: v for k, v in regra.items() if k != "vale_quando"}
+        item["premissas"] = [f for f in catalog.citadas(regra["vale_quando"]) if f in dados]
+        saida[regra["forca"]].append(item)
+    return saida
+
+
+def visto(arquivo: Path, cat: dict | None = None) -> int:
+    """Grava em `## Respostas` a versão do catálogo vista (`D-13`) e a devolve."""
+    cat = cat or catalog.carregar()
+    _gravar(arquivo, _ler(arquivo), cat)
+    return cat["versao"]
 
 
 def _contar_principios(raiz: Path) -> int:
@@ -270,6 +386,42 @@ def _contar_principios(raiz: Path) -> int:
         len(rules._ENUNCIADO_RE.findall(p.read_text(encoding="utf-8")))
         for p in rules._rules_de_principio(dir_rules)
     )
+
+
+def _rotulo(chave: str, valor: str, dados: dict[str, dict], cat: dict) -> str:
+    """O texto da opção do catálogo; o valor como gravado onde ele não é opção (`L-06`)."""
+    if _outro(valor) is not None:
+        return valor
+    facetas = {f["chave"]: f["opcoes"] for f in cat["facetas"]}
+    if chave == "objetivo":
+        opcoes = _pergunta(cat, "objetivo")["opcoes"]
+    elif chave == "medida-de-sucesso":
+        opcoes = _pergunta(cat, "medida-de-sucesso")["opcoes_por"]["objetivo"].get(
+            _objetivo_do_catalogo(dados), [])
+    elif chave in facetas:
+        opcoes = facetas[chave]
+    elif chave in ("qualidades", "outras-consideradas", _IMPLICITAS) or chave.startswith("troca-"):
+        opcoes = [{"id": i, "texto": t} for i, t in _qualidades(dados, cat)] + cat["qualidades"]
+    else:
+        return valor
+    return next((o["texto"] for o in opcoes if o["id"] == valor), valor)
+
+
+def _campos(proposta: dict, nivel: int) -> list[str]:
+    """A proposta em objeto, um campo por linha da lista, para a pessoa ler (`L-07`)."""
+    recuo = "  " * nivel
+    linhas = []
+    for chave, valor in proposta.items():
+        if isinstance(valor, dict):
+            linhas += [f"{recuo}- **{chave}:**"] + _campos(valor, nivel + 1)
+        elif isinstance(valor, list):
+            linhas.append(f"{recuo}- **{chave}:** " + "; ".join(f"`{v}`" for v in valor))
+        elif isinstance(valor, str) and "\n" in valor:
+            corpo = "\n".join(f"{recuo}  {l}" if l else "" for l in valor.splitlines())
+            linhas.append(f"{recuo}- **{chave}:**\n\n{corpo}")
+        else:
+            linhas.append(f"{recuo}- **{chave}:** {valor}")
+    return linhas
 
 
 def revisar(arquivo: Path, itens: list[dict], raiz: Path, cat: dict | None = None) -> tuple[str, list[str]]:
@@ -314,7 +466,8 @@ def revisar(arquivo: Path, itens: list[dict], raiz: Path, cat: dict | None = Non
         )
 
     saida = ["# Revisão do onboarding", "", "## Respostas", ""]
-    saida += [f"- **{k}:** {'; '.join(d['valores'])} ({d['origem']})" for k, d in dados.items()] or ["- nenhuma"]
+    saida += [f"- **{k}:** {'; '.join(_rotulo(k, v, dados, cat) for v in d['valores'])} ({d['origem']})"
+              for k, d in dados.items()] or ["- nenhuma"]
     for titulo, tipos in _ORDEM_REVISAO:
         do_grupo = [item for item in itens if item["tipo"] in tipos]
         if not do_grupo:
@@ -329,7 +482,9 @@ def revisar(arquivo: Path, itens: list[dict], raiz: Path, cat: dict | None = Non
                     f"{p} = {'; '.join(dados[p]['valores'])}" if p in dados else p for p in premissas))
             if item.get("evita"):
                 saida.append(f"- **Evita:** {item['evita']}")
-            if item.get("proposta"):
+            if isinstance(item.get("proposta"), dict):
+                saida += ["- **Proposta:**"] + _campos(item["proposta"], 1)
+            elif item.get("proposta"):
                 saida.append(f"- **Proposta:** {item['proposta']}")
     if problemas:
         saida += ["", "## Problemas", ""] + [f"- {p}" for p in problemas]

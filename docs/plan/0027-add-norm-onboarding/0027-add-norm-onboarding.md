@@ -367,7 +367,7 @@ reprova o plano: vai para o huddle.
 
 As `L-01` a `L-03` foram achadas no derive, em 2026-12-02, e o destino de cada uma foi aprovado com as
 unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a aprovou em 2026-12-02. As
-`L-05` e `L-06` vieram do huddle de 2026-12-03 (`H-31` e `H-32`), aprovadas por Bortoli Rafael na conversa.
+`L-05` e `L-06` vieram do huddle de 2026-12-03 (`H-31` e `H-32`), aprovadas por Bortoli Rafael na conversa. A `L-07` foi achada no teste da entrega da `03`, e Bortoli Rafael a aprovou em 2026-12-03.
 
 | # | Lacuna | Destino |
 |---|---|---|
@@ -377,6 +377,7 @@ unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a ap
 | L-04 | A `02` pede um princípio por troca e não diz o que fazer com o que não passa no teste de equipe competente, que no codex é orientação | Na `02`, a skill mostra o resultado honesto do teste, e a pessoa escolhe entre manter como princípio, o padrão, e levar a guideline, com os caminhos onde vale |
 | L-05 | Na revisão do setup, **Mudar uma resposta** volta à etapa 4 e nada manda regravar o perfil: trocar o objetivo ali deixa `## Perfil` com o antigo e `## Respostas` com o novo. A `05` já escreve o passo no rethink | Na `03`, a skill `setup` diz em **Mudar uma resposta** que, se o objetivo mudou, o `setup-perfil` roda de novo — a mesma frase da `05` |
 | L-06 | O `interview-review` mostra o id da resposta (`vender-ou-captar`), não o texto da opção, e a saída vai inteira para a pessoa ler antes do sim; com as facetas da `03`, os ids se multiplicam | Na `03`, a revisão mostra o texto da opção, lido do catálogo; o id fica só onde não há opção, como a resposta livre |
+| L-07 | A skill manda a proposta do item como objeto, e o `interview-review` a imprime como dict do Python (`{'nome': ...}`), regex do guardrail inclusive; a pessoa aprova lendo esse texto | Na `03`, a revisão mostra a proposta em objeto campo a campo; a proposta em texto fica como está |
 
 ## Aprovação das unidades
 
@@ -389,10 +390,10 @@ Aprovadas por Bortoli Rafael em 2026-12-02.
 |---|---|---|
 | [0027-01](01-interview-engine.md) | interview-engine | `verified` |
 | [0027-02](02-principles-onboarding.md) | principles-onboarding | `verified` |
-| [0027-03](03-universal-catalog.md) | universal-catalog | `spec` |
+| [0027-03](03-universal-catalog.md) | universal-catalog | `verified` |
 | [0027-04](04-code-check.md) | code-check | `spec` |
 | [0027-05](05-rethink-catalog.md) | rethink-catalog | `spec` |
 
-5 de 5 derivadas · 2 verificadas · atualizado em 2026-12-02
+5 de 5 derivadas · 3 verificadas · atualizado em 2026-12-03
 <!-- backlog:end -->
 

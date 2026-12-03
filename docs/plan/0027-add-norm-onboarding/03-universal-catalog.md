@@ -1,11 +1,11 @@
 ---
 unit_id: 0027-03
 unit_type: dev
-state: spec
+state: verified
 test: .claude/skills/decode-and-code/scripts/tests/test_catalog.py
-verified_at: ""
-approved_by: ""
-approved_at: ""
+verified_at: 2026-12-03
+approved_by: Bortoli Rafael
+approved_at: 2026-12-03
 ---
 
 # 0027-03 — universal-catalog
@@ -43,6 +43,8 @@ Fase 2:
     (`L-05`).
 12. `interview-review` mostra em `## Respostas` o texto de cada opção escolhida, lido do catálogo, e o
     valor como gravado só onde ele não é opção do catálogo (`L-06`).
+13. `interview-review` mostra a proposta que chega como objeto campo a campo, nunca como dict do
+    Python; a proposta em texto fica como está (`L-07`).
 
 A suíte inteira continua verde. Na aprovação da entrega, a pessoa percorre a entrevista completa num
 projeto descartável e confere que cada regra mostrada diz o que evita.
@@ -60,6 +62,7 @@ projeto descartável e confere que cada regra mostrada diz o que evita.
   propor guideline gerada para o que o catálogo não cobre e rodar `catalog-seen` ao concluir.
 - Na skill `setup`, em **Mudar uma resposta**, a frase da `L-05`.
 - Em `interview.py`, `revisar` mostra o texto da opção (`L-06`).
+- Em `interview.py`, `revisar` mostra a proposta em objeto campo a campo (`L-07`).
 - Em `procedures/norm-interview.md`, o bloco de contexto, as duas forças e a regra gerada.
 - A seção `Catálogo da norma` em `concepts.md`; `docs/guide/customization.md` e `docs/guide/commands.md`.
 - Rodar `./scripts/test-python.sh`.
@@ -129,7 +132,7 @@ aparece semanas depois, como prejuízo que ninguém sabe explicar."
 |---|---|
 | `.claude/skills/decode-and-code/catalog/universal.json` | facetas, implícitas e regras |
 | `.claude/skills/decode-and-code/scripts/catalog.py` | validação completa e condições |
-| `.claude/skills/decode-and-code/scripts/interview.py` | facetas, implícitas, regras e o texto das opções na revisão (`L-06`) |
+| `.claude/skills/decode-and-code/scripts/interview.py` | facetas, implícitas, regras, o texto das opções (`L-06`) e a proposta campo a campo (`L-07`) na revisão |
 | `.claude/skills/decode-and-code/scripts/dc.py` | `interview-rules` e `catalog-seen` |
 | `.claude/skills/decode-and-code/scripts/tests/test_catalog.py` | novo: o teste declarado |
 | `.claude/skills/decode-and-code/scripts/tests/test_interview.py` | os casos que contam perguntas passam a incluir as facetas |
@@ -174,6 +177,8 @@ aparece semanas depois, como prejuízo que ninguém sabe explicar."
   passo 1 do rethink na `05`.
 - **L-06:** a revisão troca o id da resposta pelo texto da opção no catálogo; resposta fora das opções
   aparece como foi gravada.
+- **L-07:** a proposta em objeto sai na revisão como lista de campos, com listas em código e texto de
+  várias linhas recuado; achada no teste da entrega, em 2026-12-03.
 
 ## Depende de
 

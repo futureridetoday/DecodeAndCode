@@ -991,6 +991,27 @@ def _interview_review(args: argparse.Namespace) -> int:
     return REPROVADO if problemas else OK
 
 
+def _interview_rules(args: argparse.Namespace) -> int:
+    import interview
+
+    arquivo = _setup_existente("interview-rules")
+    print(json.dumps(interview.regras(arquivo), ensure_ascii=False))
+    return OK
+
+
+def _catalog_seen(args: argparse.Namespace) -> int:
+    import interview
+
+    arquivo = _setup_existente("catalog-seen")
+    try:
+        versao = interview.visto(arquivo)
+    except ValueError as erro:
+        print(erro)
+        return REPROVADO
+    print(f"catálogo visto: versão {versao}")
+    return OK
+
+
 def _setup_decididas(args: argparse.Namespace) -> int:
     import setup
 
@@ -1315,6 +1336,18 @@ def _parser() -> argparse.ArgumentParser:
         "mostra respostas e itens antes de gravar; lê do stdin JSON {itens: [{nome, tipo, origem, premissas, "
         "evita, proposta}]} (1 se recusa)",
         _interview_review,
+    )
+
+    comando(
+        "interview-rules",
+        "imprime em JSON as regras do catálogo que valem para as respostas: {entra: [...], sugerida: [...]}",
+        _interview_rules,
+    )
+
+    comando(
+        "catalog-seen",
+        "grava em ## Respostas a versão do catálogo que a pessoa viu",
+        _catalog_seen,
     )
 
     p = comando(
