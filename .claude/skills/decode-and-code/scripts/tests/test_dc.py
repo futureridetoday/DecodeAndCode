@@ -93,6 +93,9 @@ SUBCOMANDOS = (
     "setup-decididas",
     "setup-concluir",
     "setup-lint",
+    "interview-next",
+    "interview-answer",
+    "interview-review",
     "setup-escopo",
     "explicar",
 )
