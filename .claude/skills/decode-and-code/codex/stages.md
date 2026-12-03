@@ -172,20 +172,22 @@ e guardrails.
   declara.
 - **O que sai, nesta ordem:**
   1. o huddle iniciado, que recebe o que surgir no resto do setup;
-  2. os princípios: o primeiro tirado do objetivo do projeto, os demais do que o usuário diz que
-     nunca pode ser violado;
+  2. os princípios: o primeiro tirado do objetivo do projeto, os demais das trocas da entrevista ou
+     do que o usuário diz que nunca pode ser violado;
   3. a foundation, com o padrão de código e o mapa de recursos do projeto, e a permissão de uso de
      cada recurso que o DC pode chamar;
   4. as guidelines, que podem nomear os recursos já mapeados;
   5. os guardrails.
 - **Regras:**
   - É proposto quando falta, e cada escrita no projeto pede o sim do usuário, uma sugestão por vez.
+  - A aprovação pode ser em pacote, depois de uma revisão que mostra as respostas e os itens; a
+    norma e a foundation só se gravam depois dela.
   - Nada do que grava no projeto repete ou contradiz o codex, e o codex não é copiado para o projeto.
   - Nunca escreve nas instruções que o time mantém, e nada do que grava repete o que elas já dizem.
     Os princípios ficam num lugar próprio, que vale em toda sessão.
 
-**Ver também:** Rethink, Princípio, Guideline, Guardrail, Foundation, Padrão de código, Mapa de
-recursos do projeto, Recurso do projeto, Huddle, Invariante, Restrição fundamental.
+**Ver também:** Rethink, Princípio, Entrevista, Guideline, Guardrail, Foundation, Padrão de código,
+Mapa de recursos do projeto, Recurso do projeto, Huddle, Invariante, Restrição fundamental.
 
 ## Rethink
 
