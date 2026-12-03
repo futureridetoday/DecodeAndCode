@@ -15,7 +15,7 @@ updated: 2026-09-14
 
 # huddle
 owner: bortoli-rafael
-last_huddle: ""
+last_huddle: 2026-12-03
 reminder_days: 7
 
 # system
@@ -289,10 +289,6 @@ Segundo caso do que a H-20 registrou: o esboço `norm-evolution-log` (intake de 
 
 A `H-10` do huddle do AmFlow (2026-10-01) registra um defeito do método, "o `backlog.projetar` do decode-and-code corta tarefa de várias linhas", e diz que a correção vai para o DecodeAndCode. Em 2026-11-21, 51 dias depois, ela não chegou: nenhum plano, backlog ou huddle daqui a cita. O defeito reproduz no `dev` atual: `backlog._tarefas` usa `_ITEM_TAREFA = ^-\s+\[( |x|X)\]\s+(.+?)\s*$` e devolve só a primeira linha de um item quebrado. A região de backlog projeta o texto truncado, mas a contagem e a situação saem certas. Achado no intake de `norm-evolution-evidence`, onde é o caso medido do gate A. Está fora do escopo daquele esboço, que trata o caminho, não este defeito. Decidir: plano `fix` próprio, item no `_backlog.md` ou descartar.
 
-### H-23 · `observação` · 2026-11-22 · Claude
-
-**Um `bootstrap` rodado de dentro de `scripts/` sequestra a raiz de todos os comandos seguintes.** No intake de 2026-11-22, o `dc.py bootstrap` rodado com o `cwd` em `.claude/skills/decode-and-code/scripts/` criou ali `docs/plan/` (com `_planos.md`, `_inbox/` e `system/`) e `.claude/log/` antes de falhar por não achar a norma-mecanismo. Como `lib.repo_root()` procura a raiz primeiro a partir do próprio arquivo, `scripts/` passou a ter as duas marcas (`.claude/` e `docs/`) e virou a raiz de todo comando do `dc.py`, em silêncio: o `huddle-fecho` saiu 2 e o `concorrencia` leu um `_planos.md` vazio. Limpo à mão. Duas perguntas: o `bootstrap` deveria checar tudo antes de escrever, como o `empacotar.construir`? E o `repo_root` deveria recusar uma raiz dentro do próprio pacote?
-
 ### H-24 · `observação` · 2026-11-22 · Claude
 
 **`registry.ligar` e `registry.desligar` não têm subcomando no `dc.py`.** A norma (*Camada normativa*, ~linha 320) diz que ligar e desligar uma guideline "é operação, não edição de arquivo", mas o `dc.py` não expõe nenhuma das duas: só código Python as alcança. Notado pelo intake do `add-norm-update`, em 2026-11-22, porque o arquivamento do `update` tangencia o `rules-off/`.
@@ -321,10 +317,6 @@ A proposta add-norm-onboarding cortou no gate B a escolha dinâmica da próxima 
 
 Evidência: revisão: decode de add-norm-onboarding, 2026-12-02
 
-### H-29 · `observação` · 2026-12-02 · Claude
-
-O lint-plano aprovou o plano 0027, grande, sem reconhecer nenhum R-NN: os requisitos estavam entre crases, e `_RESTRICAO_RE` (lint_plano.py) só aceita `- R-NN` ou `- **R-NN`. Com a seção presente e nada declarado, a conferência de dono não tem o que conferir e passa calada. O defeito só apareceu no derive, quando o lint-unidade acusou as citações. Contornei trocando as crases por negrito no plano. Falta decidir se o lint deve reprovar o plano grande cuja seção de requisitos não declara nenhum R-NN.
-
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |
@@ -332,6 +324,13 @@ O lint-plano aprovou o plano 0027, grande, sem reconhecer nenhum R-NN: os requis
 | H-02 | `pergunta` | 2026-08-22 | **Confirmada, e a hipótese estava certa.** O plano decidia mecanismos e deixava três formas em aberto: a lista de princípios, o repositório onde vivia o entregável das unidades de prova, e onde vivia a configuração dos scripts. As três fecharam na revisão de 2026-08-22 — `D-03`, `D-11` e a reescrita das unidades `04` e `06`. A revisão achou cinco bloqueantes; três eram essa mesma coisa por ângulos diferentes |
 | H-14 | `divergência` | 2026-11-19 | plano [`0011-fix-norma-config-claims`](../../model/0011-fix-norma-config-claims.md) (norma corrigida; config de projeto como desenho adiado D-01 a D-03) |
 | H-13 | `divergência` | 2026-11-19 | plano 0009-onboard-new-project, Validação ponta a ponta → Resultado, parágrafo Sessão no app desktop (L-17 com contagem; L-04 segue aberta) |
+| H-29 | `observação` | 2026-12-03 | decisão: plano fix pelo diagnose — o lint-plano reprova o plano grande em que algum item de 'Requisitos não funcionais e restrições' não traz um R-NN reconhecível; aceitar crase é decisão do diagnóstico |
+| H-30 | `observação` | 2026-12-03 | descartada: aprovado, o número fica no texto do princípio; rejeitado, não serve a nada; a queda da sessão antes do sim custa refazer uma pergunta, o que não paga uma coluna nova em ## Respostas |
+| H-31 | `observação` | 2026-12-03 | decisão: lacuna L-05 no 0027 — na 0027-03, a skill setup diz em Mudar uma resposta que, se o objetivo mudou, o setup-perfil roda de novo (critério 11 da unidade) |
+| H-32 | `observação` | 2026-12-03 | decisão: lacuna L-06 no 0027 — na 0027-03, o interview-review mostra o texto da opção lida do catálogo, e o valor gravado só fora das opções (critério 12 da unidade) |
+| H-33 | `observação` | 2026-12-03 | decisão: plano fix pelo diagnose, junto com a H-23 — o repo_root não usa o __file__ quando o código está num pacote construído e recusa raiz dentro do pacote; o bootstrap checa tudo antes de escrever |
+| H-23 | `observação` | 2026-12-03 | decisão: plano fix pelo diagnose, junto com a H-33 — o bootstrap checa tudo antes de escrever, como o empacotar.construir; o repo_root recusa raiz dentro do próprio pacote e não usa o __file__ em pacote construído |
+| H-34 | `observação` | 2026-12-03 | decisão: plano fix pelo diagnose — o status --porcelain não passa pelo strip da saída inteira, e o caminho sai completo no registro de erro |
 
 ---
 

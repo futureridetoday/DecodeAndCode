@@ -366,7 +366,8 @@ reprova o plano: vai para o huddle.
 ## Lacunas
 
 As `L-01` a `L-03` foram achadas no derive, em 2026-12-02, e o destino de cada uma foi aprovado com as
-unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a aprovou em 2026-12-02.
+unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a aprovou em 2026-12-02. As
+`L-05` e `L-06` vieram do huddle de 2026-12-03 (`H-31` e `H-32`), aprovadas por Bortoli Rafael na conversa.
 
 | # | Lacuna | Destino |
 |---|---|---|
@@ -374,6 +375,8 @@ unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a ap
 | L-02 | A tabela põe as origens `catálogo` e `gerada` na `03`, mas a fase 1 já grava princípio gerado, com premissa | As origens e o campo `premissas` nascem na `01`; a `03` confere o critério da H4 pelo `dc.py` |
 | L-03 | Pela D-13, regra nova é a que não está em `setup-decididas`, que lê o `setup.md`; o rethink só registra no `rethink.md`, e a regra aceita nele voltaria como nova | Na `05`, a regra do catálogo e a gerada se registram também pelo `setup-registrar` |
 | L-04 | A `02` pede um princípio por troca e não diz o que fazer com o que não passa no teste de equipe competente, que no codex é orientação | Na `02`, a skill mostra o resultado honesto do teste, e a pessoa escolhe entre manter como princípio, o padrão, e levar a guideline, com os caminhos onde vale |
+| L-05 | Na revisão do setup, **Mudar uma resposta** volta à etapa 4 e nada manda regravar o perfil: trocar o objetivo ali deixa `## Perfil` com o antigo e `## Respostas` com o novo. A `05` já escreve o passo no rethink | Na `03`, a skill `setup` diz em **Mudar uma resposta** que, se o objetivo mudou, o `setup-perfil` roda de novo — a mesma frase da `05` |
+| L-06 | O `interview-review` mostra o id da resposta (`vender-ou-captar`), não o texto da opção, e a saída vai inteira para a pessoa ler antes do sim; com as facetas da `03`, os ids se multiplicam | Na `03`, a revisão mostra o texto da opção, lido do catálogo; o id fica só onde não há opção, como a resposta livre |
 
 ## Aprovação das unidades
 
