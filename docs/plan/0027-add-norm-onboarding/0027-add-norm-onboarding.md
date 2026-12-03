@@ -365,13 +365,15 @@ reprova o plano: vai para o huddle.
 
 ## Lacunas
 
-Achadas no derive, em 2026-12-02. O destino de cada uma foi aprovado com as unidades.
+As `L-01` a `L-03` foram achadas no derive, em 2026-12-02, e o destino de cada uma foi aprovado com as
+unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a aprovou em 2026-12-02.
 
 | # | Lacuna | Destino |
 |---|---|---|
 | L-01 | A tabela de *Unidades* põe `catalog.py` na `03`, mas a `01` já precisa ler e validar as perguntas do catálogo | `catalog.py` nasce na `01`, com a leitura e a validação; a `03` acrescenta facetas, condições e regras |
 | L-02 | A tabela põe as origens `catálogo` e `gerada` na `03`, mas a fase 1 já grava princípio gerado, com premissa | As origens e o campo `premissas` nascem na `01`; a `03` confere o critério da H4 pelo `dc.py` |
 | L-03 | Pela D-13, regra nova é a que não está em `setup-decididas`, que lê o `setup.md`; o rethink só registra no `rethink.md`, e a regra aceita nele voltaria como nova | Na `05`, a regra do catálogo e a gerada se registram também pelo `setup-registrar` |
+| L-04 | A `02` pede um princípio por troca e não diz o que fazer com o que não passa no teste de equipe competente, que no codex é orientação | Na `02`, a skill mostra o resultado honesto do teste, e a pessoa escolhe entre manter como princípio, o padrão, e levar a guideline, com os caminhos onde vale |
 
 ## Aprovação das unidades
 
@@ -383,11 +385,11 @@ Aprovadas por Bortoli Rafael em 2026-12-02.
 | Unidade | Título | Estado |
 |---|---|---|
 | [0027-01](01-interview-engine.md) | interview-engine | `verified` |
-| [0027-02](02-principles-onboarding.md) | principles-onboarding | `spec` |
+| [0027-02](02-principles-onboarding.md) | principles-onboarding | `verified` |
 | [0027-03](03-universal-catalog.md) | universal-catalog | `spec` |
 | [0027-04](04-code-check.md) | code-check | `spec` |
 | [0027-05](05-rethink-catalog.md) | rethink-catalog | `spec` |
 
-5 de 5 derivadas · 1 verificada · atualizado em 2026-12-02
+5 de 5 derivadas · 2 verificadas · atualizado em 2026-12-02
 <!-- backlog:end -->
 

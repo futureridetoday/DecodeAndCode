@@ -690,6 +690,8 @@ _SECOES_AVULSAS = {
 _PROCEDIMENTOS = {
     # O que o setup, o rethink e o huddle compartilham (plano 0020, `D-07`, `L-06`).
     "conversa": "suggestion-conversation.md",
+    # O passo a passo da entrevista da norma, que o setup conduz (plano 0027).
+    "entrevista": "norm-interview.md",
 }
 
 

@@ -30,7 +30,8 @@ mão fora delas.
 trabalho? Se **não**, é princípio. Se **sim**, é guideline.
 
 - No máximo 5, e o ideal é 3. Cada um carrega em toda sessão.
-- O primeiro sai do objetivo do projeto, que você declara no setup.
+- O primeiro sai do objetivo do projeto, que você declara no setup. Os demais podem sair das trocas
+  que você faz entre qualidades na entrevista do setup, ou do que você diz que nunca pode ser violado.
 - Cada princípio tem um **enunciado**, uma frase curta, e um **teste**: a condição verificável que
   uma mudança mostra para cumpri-lo. O teste nunca é "a mudança aproxima o projeto do objetivo".
 - Criar um princípio é decisão deliberada e rara. Ele não muda por conveniência.

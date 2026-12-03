@@ -30,21 +30,23 @@ turno em que ela carrega, e o seu sim roda comandos.
 ```
 
 O primeiro uso do método no projeto. Uma sugestão por vez, cada uma com **Aprovar**, **Editar** ou
-**Rejeitar**, e nada é gravado antes do seu sim.
+**Rejeitar**. No setup, **Aprovar** põe o item num pacote: nada é gravado antes da revisão e do seu sim.
 
-Nas etapas de princípios, guidelines e guardrails, você escolhe entre receber as sugestões e escrever
-o item você mesma: diz a regra com as suas palavras, e o Claude a formula no formato do tipo.
+Depois do huddle, você escolhe a rota: **Responder perguntas** ou **Escrever eu mesma**, e a escrita
+fica disponível a qualquer momento. Respondendo, você diz as qualidades que guiam o projeto e as
+trocas entre elas, e os princípios saem das suas respostas. Escrevendo, diz a regra com as suas
+palavras, e o Claude a formula no formato do tipo.
 
 1. **Pré-condições:** prepara as pastas e propõe habilitar o plugin no escopo do projeto. Num projeto
    que usava a 2.x, conduz a migração antes de tudo.
-2. **Perfil:** o objetivo, o escopo e a stack do projeto.
+2. **Objetivo e perfil:** o objetivo, a medida de sucesso, e o escopo e a stack quando o projeto não
+   os mostra.
 3. **Huddle:** inicia o seu.
-4. **Princípios:** o primeiro sai do objetivo do projeto; os outros, do que você diz que nunca pode
-   ser violado.
-5. **Foundation:** o padrão de código e o mapa de recursos do projeto, com a permissão de uso de
-   cada recurso.
-6. **Guidelines.**
-7. **Guardrails.**
+4. **Rota e qualidades:** a escolha da rota e, em quem responde, as perguntas.
+5. **Pacote:** os princípios, a foundation, as guidelines e os guardrails, sem gravar.
+6. **Revisão:** as respostas e os itens, para **Aprovar tudo**, **Rever item a item** ou **Mudar uma
+   resposta**.
+7. **Gravação:** depois do sim, na ordem princípios, foundation, guidelines e guardrails.
 8. **Fecho:** a explicação do método e o encerramento.
 
 O que já existe no projeto é registrado como existente, e o setup segue só com o que é novo. É

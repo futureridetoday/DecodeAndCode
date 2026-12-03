@@ -1,11 +1,11 @@
 ---
 unit_id: 0027-02
 unit_type: dev
-state: spec
+state: verified
 test: .claude/skills/decode-and-code/scripts/tests/test_norm_interview_skill.py
-verified_at: ""
-approved_by: ""
-approved_at: ""
+verified_at: 2026-12-02
+approved_by: Bortoli Rafael
+approved_at: 2026-12-02
 ---
 
 # 0027-02 — principles-onboarding
@@ -36,7 +36,10 @@ Fase 1:
    local por `--plugin-dir`: sai com até 4 princípios novos, no teto de 5 com os existentes (`R-10`), e
    nada da norma está no disco antes do sim.
 
-A suíte inteira continua verde. Os critérios 1 a 4 são do teste declarado; o 5 e o 6 se conferem na
+7. O `SKILL.md` do `setup` e o procedimento dizem que, no princípio que não passa no teste de equipe
+   competente, a pessoa escolhe entre **Manter como princípio**, o padrão, e **Levar a guideline** (`L-04`).
+
+A suíte inteira continua verde. Os critérios 1 a 4 e o 7 são do teste declarado; o 5 e o 6 se conferem na
 conversa, com o usuário.
 
 ## Tarefas
@@ -65,7 +68,9 @@ conversa, com o usuário.
    vez, até `fim`. Com `ciclo`, mostre-o e peça que a pessoa mude uma das trocas.
 6. **Princípios,** para o pacote: um do objetivo e um por troca, cada um com enunciado, teste, origem
    `gerada` e as premissas. O teste traz o número da opção escolhida. Quem escreve usa *Escrever o item*,
-   com origem `pessoa`. O que as instruções do time já afirmam se registra como `existente`.
+   com origem `pessoa`. O que as instruções do time já afirmam se registra como `existente`. Cada um
+   mostra o resultado do teste de equipe competente; no que não passa, a pessoa escolhe entre manter como
+   princípio, o padrão, e levar a guideline (`L-04`).
 7. **Foundation, guidelines e guardrails,** para o pacote: a conversa de hoje, sem gravar.
 8. **Revisão:** `interview-review` com o pacote. A saída vai inteira à pessoa, com **Aprovar tudo**,
    **Rever item a item** e **Mudar uma resposta**. Mudar uma resposta volta à etapa 5, e os itens que
@@ -133,6 +138,8 @@ nenhuma mudança acrescenta infraestrutura redundante sem uma queda medida que a
   repetido reprova no lint.
 - **A faceta ainda não existe:** nesta unidade não há bloco de contexto, e o `Entrevista` do codex já o
   descreve. A `0027-03` o liga.
+- **L-04:** o teste de equipe competente é orientação no codex. A skill diz o resultado como ele é, sem
+  forçar a aprovação, e quem decide é a pessoa.
 - **A skill fala o idioma da pessoa.** O texto do catálogo é pt-BR, e a skill o traduz ao perguntar.
 
 ## Depende de

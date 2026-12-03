@@ -46,7 +46,8 @@ camada tem um teste que diz onde uma regra mora:
 Além das três, a **foundation** registra o padrão de código e o mapa dos recursos do projeto: só
 entra o que está instalado no projeto, em `.claude/skills/`, `.claude/commands/`, `.claude/agents/` ou
 `.mcp.json`; o que está só no seu `~/.claude/` ou num plugin do usuário fica de fora. O
-`setup` monta tudo isso com você, uma sugestão por vez, e só grava com o seu sim.
+`setup` monta tudo isso com você: pode conduzir uma entrevista de perguntas fechadas, em que os
+princípios saem das suas respostas, e só grava depois de uma revisão e do seu sim.
 [Como personalizar →](docs/guide/customization.md)
 
 ## O huddle
@@ -79,7 +80,7 @@ certas ou num descarte com motivo. O que se aprende sai do huddle e vai para o l
    ```
 
 2. **Prepare o projeto** com `/decode-and-code:setup`. Ele inicia o seu huddle e monta, com você, os
-   princípios, a foundation, as guidelines e os guardrails.
+   princípios, a foundation, as guidelines e os guardrails, e só os grava depois de uma revisão.
 3. **Traga um pedido** com `/decode-and-code:decode <pedido>`.
 
 [Instalação completa, escopo de projeto e atualização →](docs/guide/install.md)
