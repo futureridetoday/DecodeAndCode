@@ -114,7 +114,137 @@
       "opcoes": []
     }
   ],
-  "facetas": [],
+  "facetas": [
+    {
+      "chave": "estagio",
+      "pergunta": "Em que estágio o projeto está?",
+      "varias": false,
+      "opcoes": [
+        {
+          "id": "exploracao",
+          "texto": "Explorando: ainda testando se a ideia faz sentido"
+        },
+        {
+          "id": "mvp",
+          "texto": "Primeira versão: já tem gente usando, ou vai ter em breve"
+        },
+        {
+          "id": "producao",
+          "texto": "Em produção: gente depende dele todos os dias"
+        }
+      ]
+    },
+    {
+      "chave": "horizonte",
+      "pergunta": "Por quanto tempo ele precisa durar?",
+      "varias": false,
+      "quando": {
+        "nao": {
+          "estagio": [
+            "producao"
+          ]
+        }
+      },
+      "opcoes": [
+        {
+          "id": "semanas",
+          "texto": "Poucas semanas, depois some ou é refeito"
+        },
+        {
+          "id": "meses",
+          "texto": "Alguns meses"
+        },
+        {
+          "id": "anos",
+          "texto": "Anos: vai continuar sendo mantido"
+        }
+      ]
+    },
+    {
+      "chave": "quem-mantem",
+      "pergunta": "Quem o mantém?",
+      "varias": false,
+      "opcoes": [
+        {
+          "id": "so-eu",
+          "texto": "Só eu"
+        },
+        {
+          "id": "eu-e-agentes",
+          "texto": "Eu, com agentes de IA"
+        },
+        {
+          "id": "time",
+          "texto": "Um time"
+        },
+        {
+          "id": "varios-times",
+          "texto": "Vários times"
+        }
+      ]
+    },
+    {
+      "chave": "dados",
+      "pergunta": "Que dados ele trata?",
+      "varias": true,
+      "opcoes": [
+        {
+          "id": "nenhum",
+          "texto": "Nenhum dado de pessoas"
+        },
+        {
+          "id": "pessoais",
+          "texto": "Dados pessoais, como nome, e-mail ou telefone"
+        },
+        {
+          "id": "pagamento",
+          "texto": "Dados de pagamento"
+        },
+        {
+          "id": "credenciais",
+          "texto": "Senhas ou chaves de acesso de outros sistemas"
+        }
+      ]
+    },
+    {
+      "chave": "exposicao",
+      "pergunta": "Quem chega até ele?",
+      "varias": false,
+      "opcoes": [
+        {
+          "id": "interno",
+          "texto": "Só quem trabalha comigo"
+        },
+        {
+          "id": "conhecidos",
+          "texto": "Clientes ou parceiros que eu conheço"
+        },
+        {
+          "id": "publico",
+          "texto": "Qualquer pessoa na internet"
+        }
+      ]
+    },
+    {
+      "chave": "custo-do-erro",
+      "pergunta": "O que um erro custa?",
+      "varias": false,
+      "opcoes": [
+        {
+          "id": "proximo-deploy",
+          "texto": "Conserta-se na próxima versão, sem dano"
+        },
+        {
+          "id": "dinheiro-ou-reputacao",
+          "texto": "Custa dinheiro ou a confiança de clientes"
+        },
+        {
+          "id": "irreversivel",
+          "texto": "Não se desfaz: dado perdido ou cobrança já feita"
+        }
+      ]
+    }
+  ],
   "qualidades": [
     {
       "id": "rapidez-percebida",
@@ -200,6 +330,319 @@
       }
     }
   ],
-  "implica": [],
-  "regras": []
+  "implica": [
+    {
+      "quando": {
+        "dados": [
+          "pessoais"
+        ]
+      },
+      "qualidades": [
+        "privacidade",
+        "seguranca"
+      ]
+    },
+    {
+      "quando": {
+        "dados": [
+          "pagamento"
+        ]
+      },
+      "qualidades": [
+        "seguranca",
+        "dados-corretos"
+      ]
+    },
+    {
+      "quando": {
+        "dados": [
+          "credenciais"
+        ]
+      },
+      "qualidades": [
+        "seguranca"
+      ]
+    },
+    {
+      "quando": {
+        "exposicao": [
+          "publico"
+        ]
+      },
+      "qualidades": [
+        "seguranca"
+      ]
+    },
+    {
+      "quando": {
+        "estagio": [
+          "producao"
+        ]
+      },
+      "qualidades": [
+        "ficar-no-ar"
+      ]
+    },
+    {
+      "quando": {
+        "custo-do-erro": [
+          "irreversivel"
+        ]
+      },
+      "qualidades": [
+        "dados-corretos"
+      ]
+    }
+  ],
+  "regras": [
+    {
+      "nome": "test-with-change",
+      "tipo": "guideline",
+      "desde": 1,
+      "forca": "entra",
+      "vale_quando": {
+        "estagio": [
+          "mvp",
+          "producao"
+        ]
+      },
+      "evita": "Uma mudança sem teste quebra o que já funcionava, e só se descobre quando alguém reclama.",
+      "proposta": {
+        "descricao": "Mudança de comportamento vem com o teste dela.",
+        "corpo": "# Teste junto da mudança\n\nMudança de comportamento entra com o teste que a prova, no mesmo pedido de mudança. Correção de defeito começa por um teste que falha."
+      }
+    },
+    {
+      "nome": "reversible-migration",
+      "tipo": "guideline",
+      "desde": 1,
+      "forca": "entra",
+      "vale_quando": {
+        "estagio": [
+          "producao"
+        ]
+      },
+      "evita": "Uma mudança no banco de dados sem caminho de volta transforma um erro pequeno em horas de produto parado.",
+      "proposta": {
+        "descricao": "Toda migração tem caminho de volta.",
+        "corpo": "# Migração com volta\n\nToda migração traz o caminho de volta. A que não se desfaz precisa de justificativa registrada no pedido de mudança.",
+        "paths": [
+          "**/migrations/**/*"
+        ]
+      }
+    },
+    {
+      "nome": "pinned-dependencies",
+      "tipo": "guideline",
+      "desde": 1,
+      "forca": "entra",
+      "vale_quando": {
+        "algum": [
+          {
+            "horizonte": [
+              "anos"
+            ]
+          },
+          {
+            "estagio": [
+              "producao"
+            ]
+          }
+        ]
+      },
+      "evita": "Uma peça de terceiros que muda sozinha pode derrubar o produto numa manhã em que ninguém mexeu em nada.",
+      "proposta": {
+        "descricao": "Versão de dependência fixada, com lockfile quando há.",
+        "corpo": "# Dependências fixadas\n\nToda dependência tem versão fixada, e o lockfile vai junto quando o gerenciador o gera. Atualizar é uma mudança deliberada, nunca um efeito colateral da instalação.",
+        "paths": [
+          "**/package.json",
+          "**/requirements*.txt",
+          "**/pyproject.toml"
+        ]
+      }
+    },
+    {
+      "nome": "decision-record",
+      "tipo": "guideline",
+      "desde": 1,
+      "forca": "sugerida",
+      "vale_quando": {
+        "algum": [
+          {
+            "horizonte": [
+              "anos"
+            ]
+          },
+          {
+            "estagio": [
+              "producao"
+            ]
+          }
+        ]
+      },
+      "evita": "Uma decisão difícil de desfazer, sem o motivo registrado, é refeita ou desfeita por quem chega depois sem saber por quê.",
+      "proposta": {
+        "descricao": "Decisão difícil de desfazer fica registrada com o porquê.",
+        "corpo": "# Registro de decisão\n\nDecisão difícil de desfazer se registra no pedido de mudança, com o porquê e a alternativa descartada.",
+        "paths": [
+          "**/*"
+        ]
+      }
+    },
+    {
+      "nome": "change-through-pr",
+      "tipo": "guideline",
+      "desde": 1,
+      "forca": "entra",
+      "vale_quando": {
+        "quem-mantem": [
+          "time",
+          "varios-times"
+        ]
+      },
+      "evita": "Uma mudança que entra sem outra pessoa ver chega ao produto com o erro que só uma segunda leitura pegaria.",
+      "proposta": {
+        "descricao": "Mudança entra por PR, com descrição e revisão.",
+        "corpo": "# Mudança por PR\n\nToda mudança entra por pull request, com descrição do que muda e revisão de outra pessoa.",
+        "paths": [
+          "**/*"
+        ]
+      }
+    },
+    {
+      "nome": "no-personal-data-in-logs",
+      "tipo": "guideline",
+      "desde": 1,
+      "forca": "entra",
+      "vale_quando": {
+        "dados": [
+          "pessoais",
+          "pagamento"
+        ]
+      },
+      "evita": "Dado de cliente copiado para um registro de erro vaza para quem nunca deveria vê-lo, e só sai com muito trabalho.",
+      "proposta": {
+        "descricao": "Log e mensagem de erro não levam dado pessoal nem de pagamento.",
+        "corpo": "# Sem dado pessoal em log\n\nLog e mensagem de erro não levam dado pessoal nem de pagamento: registre o identificador interno, nunca o dado."
+      }
+    },
+    {
+      "nome": "validate-external-input",
+      "tipo": "guideline",
+      "desde": 1,
+      "forca": "entra",
+      "vale_quando": {
+        "exposicao": [
+          "conhecidos",
+          "publico"
+        ]
+      },
+      "evita": "Um dado que chega de fora sem conferência pode quebrar o produto ou ser usado por quem quer fazer mal.",
+      "proposta": {
+        "descricao": "Entrada externa é validada antes do uso.",
+        "corpo": "# Entrada externa validada\n\nTodo dado que vem de fora do sistema é validado, no formato e no tamanho, antes de ser usado."
+      }
+    },
+    {
+      "nome": "no-swallowed-errors",
+      "tipo": "guideline",
+      "desde": 1,
+      "forca": "sugerida",
+      "vale_quando": {
+        "custo-do-erro": [
+          "dinheiro-ou-reputacao",
+          "irreversivel"
+        ]
+      },
+      "evita": "Um erro que some em silêncio aparece semanas depois, como prejuízo que ninguém sabe explicar.",
+      "proposta": {
+        "descricao": "Erro capturado é tratado, registrado ou relançado.",
+        "corpo": "# Erro não se engole\n\nErro capturado é tratado, registrado ou relançado. Capturar para ignorar exige um comentário com o motivo."
+      }
+    },
+    {
+      "nome": "confirm-destructive-action",
+      "tipo": "guideline",
+      "desde": 1,
+      "forca": "entra",
+      "vale_quando": {
+        "custo-do-erro": [
+          "irreversivel"
+        ]
+      },
+      "evita": "Uma ação que apaga sem perguntar transforma um clique errado em dado perdido para sempre.",
+      "proposta": {
+        "descricao": "Ação destrutiva pede confirmação e tem caminho de volta.",
+        "corpo": "# Ação destrutiva confirmada\n\nAção que apaga ou sobrescreve dado pede confirmação explícita e deixa um caminho de volta, como cópia ou lixeira."
+      }
+    },
+    {
+      "nome": "no-literal-secret",
+      "tipo": "guardrail",
+      "desde": 1,
+      "forca": "entra",
+      "vale_quando": {
+        "dados": [
+          "pessoais",
+          "pagamento",
+          "credenciais"
+        ]
+      },
+      "evita": "Uma senha ou chave escrita dentro do código acaba no histórico do projeto e vale para qualquer pessoa que o leia.",
+      "proposta": {
+        "regra": {
+          "nome": "no-literal-secret",
+          "ferramenta": "^(Write|Edit)$",
+          "detector": "-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b|\\bghp_[A-Za-z0-9]{36}\\b|\\bsk_live_[0-9A-Za-z]{24,}\\b|\\bxox[abprs]-[0-9A-Za-z-]{10,}",
+          "mensagem": "Chave ou token escrito no arquivo é recusado — leia o valor de uma variável de ambiente."
+        },
+        "proibido": {
+          "tool_name": "Write",
+          "tool_input": {
+            "file_path": "config.py",
+            "content": "AWS_KEY = \"AKIAIOSFODNN7EXAMPLE\"\n"
+          }
+        },
+        "permitido": {
+          "tool_name": "Write",
+          "tool_input": {
+            "file_path": "config.py",
+            "content": "AWS_KEY = os.environ[\"AWS_ACCESS_KEY_ID\"]\n"
+          }
+        }
+      }
+    },
+    {
+      "nome": "no-destructive-sql",
+      "tipo": "guardrail",
+      "desde": 1,
+      "forca": "sugerida",
+      "vale_quando": {
+        "custo-do-erro": [
+          "irreversivel"
+        ]
+      },
+      "evita": "Um comando que apaga uma tabela ou todas as linhas de uma vez tira o produto do ar e pode não ter volta.",
+      "proposta": {
+        "regra": {
+          "nome": "no-destructive-sql",
+          "ferramenta": "^(Write|Edit|Bash)$",
+          "detector": "(?i)\\bdrop\\s+(?:table|database)\\b|\\btruncate\\s+(?:table\\s+)?[\\w.\"`]+|\\bdelete\\s+from\\s+[\\w.\"`]+\\s*(?:;|\\Z)",
+          "mensagem": "SQL que apaga tabela, banco ou todas as linhas é recusado — apague com WHERE, ou peça a ação à pessoa."
+        },
+        "proibido": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "psql -c \"DELETE FROM clientes;\""
+          }
+        },
+        "permitido": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "psql -c \"DELETE FROM clientes WHERE id = 7;\""
+          }
+        }
+      }
+    }
+  ]
 }

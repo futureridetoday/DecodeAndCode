@@ -13,6 +13,21 @@ viajam com o plugin. São três camadas de regra, a foundation e os recursos do 
 | Guardrail | Uma regra que não pode depender de Claude lembrar | uma regra em `.claude/guardrails.json` | um hook bloqueia a ação, qualquer que seja a decisão de Claude |
 | Foundation | O padrão de código e o mapa de recursos do projeto | `docs/plan/system/foundation.md` | o decode e o derive a leem quando precisam |
 
+## De onde vêm as regras do setup
+
+No primeiro uso as regras não saem do nada. O plugin traz um **catálogo** de guidelines e guardrails
+universais, e o `setup` pergunta o contexto do projeto — estágio, horizonte, quem o mantém, dados,
+exposição e custo do erro — para saber quais valem. Cada regra mostra o que **evita**, em linguagem de
+produto, e você a aprova ou rejeita antes de qualquer gravação.
+
+- **Entra** é a regra que vale para as suas respostas e vai ao pacote; **sugerida** o Claude oferece
+  uma por vez.
+- **Gerada** é a guideline que o Claude propõe para o que o catálogo não cobre, citando a sua
+  resposta. Guardrail nunca é gerado.
+- Cada regra aceita registra as respostas de que depende, em `docs/plan/system/setup.md`, e o setup
+  anota a versão do catálogo que você viu.
+- O catálogo não tem nada do seu projeto, e a regra gerada nunca volta a ele.
+
 ## As três portas
 
 Princípios, guidelines e guardrails só mudam por três portas, todas com o seu sim:

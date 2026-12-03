@@ -10,8 +10,8 @@ tags: [procedimento, setup, entrevista]
 author: Claude
 created: 2026-12-02
 status: stable
-version: 1.0.0
-updated: ""
+version: 1.1.0
+updated: "2026-12-03"
 
 # system
 scope: project
@@ -48,12 +48,44 @@ algo que o produto faz ou vive, nunca ao código.
 
 - Objetivo e medida de sucesso: `interview-next --only-goal` até `fim`. Escopo e stack se perguntam só
   quando o inventário do `descobrir` não os mostra, e somam até duas perguntas.
-- Qualidades e trocas: `interview-next` até `fim`. Em `qualidades`, `lista` enquadra o Outro. Com o
+- Contexto, qualidades e trocas: `interview-next` até `fim`. O contexto vem primeiro, entre a medida de
+  sucesso e as qualidades. Em `qualidades`, `lista` enquadra o Outro; as qualidades que o contexto já
+  garante não aparecem ali. Com o
   objetivo em Outro, `opcoes` vem vazia, e a skill formula até quatro.
 - Cada resposta vai por `interview-answer`, com o JSON `{chave, valores, origem}`; `consideradas` entra
   quando a skill mesma formulou as opções. `origem` é `pessoa`, no que ela respondeu, mesmo escolhendo
   uma opção do catálogo, ou `código`, no que foi lido do projeto.
 - Resposta recusada volta à pessoa com o motivo, e a pergunta se repete.
+
+## O bloco de contexto
+
+As facetas são seis perguntas sobre o projeto: estágio, horizonte, quem o mantém, dados, exposição e
+custo do erro. Cada uma decide ao menos uma regra do catálogo. O `interview-next` só devolve a faceta cuja
+pergunta vale com as respostas de agora e que decide alguma regra ainda em aberto, e por isso o horizonte
+some quando o estágio é produção. A entrevista toda tem até 12 perguntas, e `dados` aceita mais de uma
+opção; `nenhum` não combina com outra.
+
+A resposta de uma faceta pode tornar implícita uma qualidade, como `seguranca` para quem trata dados de
+pagamento. O `interview-answer` regrava a linha `implicitas`, e a qualidade deixa de ser perguntada. Se a
+pessoa já a tinha marcado, `qualidades` e as trocas se apagam e a pergunta volta. A resposta de uma faceta
+cuja pergunta deixou de valer também se apaga.
+
+## As duas forças
+
+`interview-rules` devolve `entra` e `sugerida`, cada item com o `evita` e as `premissas`: as facetas
+respondidas de que a regra depende. A regra em aberto, que ainda espera uma resposta, não aparece.
+
+- **`entra`:** vai ao pacote da revisão, e a pessoa a rejeita ali, se quiser.
+- **`sugerida`:** a skill a oferece, uma por vez, antes de pô-la no pacote.
+
+Toda regra mostra o `evita` na revisão, em linguagem de produto: a pessoa aprova sabendo o que aprova. A
+`proposta` da guideline sem `paths` pede os caminhos do `descobrir`.
+
+## A regra gerada
+
+Para o que nenhuma regra do catálogo alcança, a skill propõe uma guideline com origem `gerada`, e nunca
+um guardrail. As `premissas` citam a resposta de onde veio, inclusive a do Outro. A regra fica só no
+projeto. `setup-registrar` exige `premissas` nas origens `catálogo` e `gerada`.
 
 ## As três regras da troca
 
