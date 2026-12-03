@@ -39,6 +39,10 @@ Fase 2:
    em guardrail (`R-05`, `R-06`), e `setup-lint` aprova as linhas.
 9. `catalog-seen` grava em `## Respostas` a versão do catálogo vista.
 10. O catálogo não tem nome de projeto: a verificação do pacote passa (`R-08`).
+11. Na skill `setup`, **Mudar uma resposta** manda rodar o `setup-perfil` de novo quando o objetivo muda
+    (`L-05`).
+12. `interview-review` mostra em `## Respostas` o texto de cada opção escolhida, lido do catálogo, e o
+    valor como gravado só onde ele não é opção do catálogo (`L-06`).
 
 A suíte inteira continua verde. Na aprovação da entrega, a pessoa percorre a entrevista completa num
 projeto descartável e confere que cada regra mostrada diz o que evita.
@@ -54,6 +58,8 @@ projeto descartável e confere que cada regra mostrada diz o que evita.
 - Em `dc.py`, `interview-rules` e `catalog-seen`; os dois em `SUBCOMANDOS` de `test_dc.py`.
 - Na skill `setup`, perguntar as facetas, montar guidelines e guardrails a partir do `interview-rules`,
   propor guideline gerada para o que o catálogo não cobre e rodar `catalog-seen` ao concluir.
+- Na skill `setup`, em **Mudar uma resposta**, a frase da `L-05`.
+- Em `interview.py`, `revisar` mostra o texto da opção (`L-06`).
 - Em `procedures/norm-interview.md`, o bloco de contexto, as duas forças e a regra gerada.
 - A seção `Catálogo da norma` em `concepts.md`; `docs/guide/customization.md` e `docs/guide/commands.md`.
 - Rodar `./scripts/test-python.sh`.
@@ -123,12 +129,12 @@ aparece semanas depois, como prejuízo que ninguém sabe explicar."
 |---|---|
 | `.claude/skills/decode-and-code/catalog/universal.json` | facetas, implícitas e regras |
 | `.claude/skills/decode-and-code/scripts/catalog.py` | validação completa e condições |
-| `.claude/skills/decode-and-code/scripts/interview.py` | facetas, implícitas e regras |
+| `.claude/skills/decode-and-code/scripts/interview.py` | facetas, implícitas, regras e o texto das opções na revisão (`L-06`) |
 | `.claude/skills/decode-and-code/scripts/dc.py` | `interview-rules` e `catalog-seen` |
 | `.claude/skills/decode-and-code/scripts/tests/test_catalog.py` | novo: o teste declarado |
 | `.claude/skills/decode-and-code/scripts/tests/test_interview.py` | os casos que contam perguntas passam a incluir as facetas |
 | `.claude/skills/decode-and-code/scripts/tests/test_dc.py` | `SUBCOMANDOS` |
-| `.claude/skills/setup/SKILL.md` | facetas, regras do catálogo, regra gerada e `catalog-seen` |
+| `.claude/skills/setup/SKILL.md` | facetas, regras do catálogo, regra gerada, `catalog-seen` e o perfil na troca do objetivo (`L-05`) |
 | `.claude/skills/decode-and-code/procedures/norm-interview.md` | o bloco de contexto |
 | `.claude/skills/decode-and-code/codex/concepts.md` | `Catálogo da norma` |
 | `docs/guide/commands.md` | o que o `setup` pergunta |
@@ -164,6 +170,10 @@ aparece semanas depois, como prejuízo que ninguém sabe explicar."
   regra de um projeto nunca volta ao catálogo.
 - **L-01 e L-02:** `catalog.py`, as origens novas e `premissas` já existem. Aqui o critério 8 os confere
   pelo `dc.py`.
+- **L-05:** trocar o objetivo em **Mudar uma resposta** regrava o perfil pelo `setup-perfil`, como o
+  passo 1 do rethink na `05`.
+- **L-06:** a revisão troca o id da resposta pelo texto da opção no catálogo; resposta fora das opções
+  aparece como foi gravada.
 
 ## Depende de
 
