@@ -36,7 +36,7 @@ ALLOWED_TOOLS = (
     'Bash(python3 ${CLAUDE_SKILL_DIR}/dc.py *)"'
 )
 
-# O `code` commita ao fim de cada tarefa (plano 0028): libera `git add` e `git commit`, nunca `push` nem `gh`.
+# O `code` commita ao fim de cada tarefa (plano 0029): libera `git add` e `git commit`, nunca `push` nem `gh`.
 ALLOWED_TOOLS_CODE = (
     '"Read Write Edit Glob Grep Bash(git add *) Bash(git commit *) '
     'Bash(python3 \\"${CLAUDE_SKILL_DIR}/dc.py\\" *) '

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Teste declarado do plano 0028 — quem executa commita ao fim de cada tarefa, e o PR vem depois da aprovação."""
+"""Teste declarado do plano 0029 — quem executa commita ao fim de cada tarefa, e o PR vem depois da aprovação."""
 
 from __future__ import annotations
 
