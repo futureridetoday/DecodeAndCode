@@ -956,6 +956,14 @@ def _interview_next(args: argparse.Namespace) -> int:
     import interview
 
     arquivo = _setup_existente("interview-next")
+    if args.chave:
+        try:
+            pergunta = interview.pergunta(arquivo, args.chave)
+        except ValueError as erro:
+            print(f"interview-next: {erro}", file=sys.stderr)
+            return REPROVADO
+        print(json.dumps(pergunta, ensure_ascii=False))
+        return OK
     print(json.dumps(interview.proxima(arquivo, so_objetivo=args.only_goal), ensure_ascii=False))
     return OK
 
@@ -1330,6 +1338,7 @@ def _parser() -> argparse.ArgumentParser:
         _interview_next,
     )
     p.add_argument("--only-goal", action="store_true", help="só o objetivo e a medida de sucesso")
+    p.add_argument("--chave", help="a pergunta desta chave, mesmo respondida; 1 se ela não vale (L-13)")
 
     comando(
         "interview-answer",

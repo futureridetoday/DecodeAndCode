@@ -13,6 +13,7 @@ valem para as respostas (`regras`).
 from __future__ import annotations
 
 import copy
+import json
 import re
 import subprocess
 import unicodedata
@@ -21,6 +22,7 @@ from itertools import combinations
 from pathlib import Path
 
 import catalog
+import guardrail
 import rules
 import setup
 
@@ -228,6 +230,38 @@ def proxima(arquivo: Path, so_objetivo: bool = False, cat: dict | None = None) -
     return {"fim": True}
 
 
+def pergunta(arquivo: Path, chave: str, cat: dict | None = None) -> dict:
+    """A pergunta de `chave`, respondida ou não, para o rethink trocar a resposta (`L-13`).
+
+    `ValueError` se a chave não é do objetivo, da medida, das facetas ou das qualidades, ou se a
+    pergunta não vale com as outras respostas, como o horizonte em produção.
+    """
+    cat = cat or catalog.carregar()
+    dados = {k: v for k, v in _ler(arquivo).items() if k != chave}
+    objetivo = _objetivo_do_catalogo(dados)
+    facetas = {f["chave"]: f for f in cat["facetas"]}
+    if chave == "objetivo":
+        p = _pergunta(cat, "objetivo")
+        return {"chave": chave, "pergunta": p["pergunta"], "varias": False, "max": 1, "opcoes": p["opcoes"]}
+    if chave == "medida-de-sucesso":
+        p = _pergunta(cat, chave)
+        return {"chave": chave, "pergunta": p["pergunta"], "varias": False, "max": 1,
+                "opcoes": p["opcoes_por"]["objetivo"].get(objetivo, []) if objetivo else []}
+    if chave in facetas:
+        faceta = facetas[chave]
+        if "quando" in faceta and catalog.avaliar(faceta["quando"], _valores(dados), cat) is not True:
+            raise ValueError(f"{chave}: a pergunta não vale com as respostas atuais")
+        return {"chave": chave, "pergunta": faceta["pergunta"], "varias": faceta["varias"],
+                "max": len(faceta["opcoes"]) if faceta["varias"] else 1, "opcoes": faceta["opcoes"]}
+    if chave == "qualidades":
+        implicitas = _implicitas(dados, cat)
+        return {"chave": chave, "pergunta": _pergunta(cat, chave)["pergunta"], "varias": True,
+                "max": MAX_QUALIDADES,
+                "opcoes": [_opcao(q) for q in _candidatas(cat, objetivo, implicitas)],
+                "lista": [_opcao(q) for q in cat["qualidades"] if q["id"] not in implicitas]}
+    raise ValueError(f"chave sem pergunta própria: {chave!r}")
+
+
 def _limpar_valor(valor) -> str:
     if not isinstance(valor, str) or not valor.strip():
         raise ValueError("resposta vazia")
@@ -422,6 +456,26 @@ def _conferir(raiz: Path, arquivos: list[str], como_conferir: dict, textos: dict
     return {"conferida": True, "ocorrencias": ocorrencias, "total": total}
 
 
+def _coberta_por(raiz: Path, item: dict) -> list[str]:
+    """Os guardrails do projeto que já barram o exemplo proibido do guardrail do catálogo (`L-12`)."""
+    if item.get("tipo") != "guardrail" or "proibido" not in item.get("proposta", {}):
+        return []
+    try:
+        existentes = json.loads((Path(raiz) / ".claude" / "guardrails.json").read_text(encoding="utf-8"))["regras"]
+    except (OSError, ValueError, KeyError):
+        return []
+    cobertos = []
+    for regra in existentes:
+        if regra.get("nome") == item["nome"]:
+            continue
+        try:
+            if guardrail._avaliar(item["proposta"]["proibido"], [regra]):
+                cobertos.append(regra["nome"])
+        except (re.error, KeyError, TypeError):
+            continue
+    return cobertos
+
+
 def regras(arquivo: Path, cat: dict | None = None, conferir_em: Path | None = None,
            novas: bool = False) -> dict[str, list[dict]]:
     """`{entra: [...], sugerida: [...]}`: as regras cuja condição vale para as respostas.
@@ -451,6 +505,9 @@ def regras(arquivo: Path, cat: dict | None = None, conferir_em: Path | None = No
                 item.update(_conferir(conferir_em, arquivos, regra["como_conferir"], textos))
             else:
                 item["conferida"] = False
+            cobertura = _coberta_por(conferir_em, item)
+            if cobertura:
+                item["coberta_por"] = cobertura
         saida[regra["forca"]].append(item)
     return saida
 

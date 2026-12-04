@@ -97,6 +97,10 @@ ignora e que casam com os `paths` dela. A saída acrescenta `conferida` e, quand
 `conferida: false`, e a skill diz à pessoa que essa regra não se confere sozinha. O script nunca imprime o
 trecho casado, e a skill nunca lê o repositório inteiro no contexto.
 
+No guardrail, a saída acrescenta `coberta_por` quando um guardrail que o projeto já tem barra o exemplo
+proibido dele. A skill mostra o nome de cada um ao lado da proposta, e a pessoa decide se o do catálogo
+ainda acrescenta algo; se não, ele se registra como `rejeitada`, com o motivo.
+
 Regra violada vai à pessoa com o `total` e as ocorrências, e ela escolhe: **Adotar com plano de
 correção** põe a regra no pacote, e o `detalhe` do `setup-registrar` leva "correção pendente: N
 ocorrências", ou "1 ocorrência" quando é uma só; **Descartar** registra `rejeitada`, com o motivo. Ao concluir, a skill lista as regras com

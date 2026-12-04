@@ -64,7 +64,8 @@ a skill de novo.
 **0 — Pré-condições e o que mudou.** Confirme que o `rethink` é desejado agora; se não for, encerre.
 Leia `<plan_root>/system/setup.md`: sem ele, ou com `completed_at` vazio, diga que o setup vem antes —
 `/decode-and-code:setup` — e encerre. O que mudou vem no argumento do comando; sem argumento, pergunte
-uma vez. Grave o JSON `{mudanca}` e passe-o a `python3 "${CLAUDE_SKILL_DIR}/dc.py" rethink-start`.
+uma vez, com **Mudou o objetivo**, **Mudou o contexto** (estágio, quem mantém, dados, exposição ou custo
+do erro), **Mudou a stack** e **Mudou o jeito de trabalhar** como opções, e o texto livre. Grave o JSON `{mudanca}` e passe-o a `python3 "${CLAUDE_SKILL_DIR}/dc.py" rethink-start`.
 
 **1 — Perfil.** Rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" descobrir` e compare o `## Perfil` do
 `setup.md` com o que mudou. Se o objetivo, o escopo ou a stack mudou, proponha o perfil novo, uma
@@ -72,8 +73,13 @@ pergunta por vez, e grave o JSON `{objetivo, escopo, stack, confirmacao}` com
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-perfil`. Se o objetivo mudou, o primeiro princípio é o
 primeiro item do passo 2.
 
-Se o `setup.md` tem `## Respostas`, pergunte quais respostas da entrevista mudaram e grave cada uma com
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-answer`. A saída lista, sob `Itens afetados:`, os itens que tinham a resposta como
+Se o `setup.md` tem `## Respostas`, pergunte quais respostas da entrevista mudaram: o texto da pergunta
+mostra todas as respostas atuais, e as opções, com várias escolhas, agrupam as chaves — objetivo, medida
+e qualidades; estágio e horizonte; quem mantém; dados, exposição e custo do erro. Cada resposta que
+mudou se pergunta de novo com `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-next --chave <chave>`, que
+devolve as opções do catálogo mesmo para a chave já respondida, e se grava com
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-answer`; depois, `interview-next` até `fim` pergunta o que
+a troca deixou sem resposta, como a medida de um objetivo novo. A saída lista, sob `Itens afetados:`, os itens que tinham a resposta como
 premissa, com o resultado de cada um; eles vêm primeiro no passo 2, com a resposta antiga e a nova à
 vista. Troca que não muda a resposta não lista nada. Se o objetivo mudou, o `setup-perfil` acompanha.
 
@@ -107,8 +113,9 @@ para `python3 "${CLAUDE_SKILL_DIR}/dc.py" foundation-recurso`; sai por
 
 **4 — Os novos.** Leia os arquivos do projeto e o que o `descobrir` trouxe, considere o que foi
 mantido, editado e arquivado, e, antes, ofereça a escolha de *Escrever o item* — o item escrito pela pessoa se registra como
-`criado`. Para receber sugestões, sugira itens novos para as três camadas, com o critério do setup e
-as opções **Aprovar**, **Editar** e **Rejeitar**, uma sugestão por vez. Princípio respeita o teto,
+`criado`. Para receber sugestões, sugira princípios e guidelines novos, com o critério do setup e
+as opções **Aprovar**, **Editar** e **Rejeitar**, uma sugestão por vez. O rethink não sugere guardrail:
+guardrail novo vem só do catálogo ou escrito pela pessoa (`R-05`). Princípio respeita o teto,
 contando os que ficaram. Grave o aprovado pelo comando da criação, sem `--replace`.
 
 - **A norma do catálogo.** Leia o procedimento `norm-interview`
@@ -117,7 +124,8 @@ contando os que ficaram. Grave o aprovado pelo comando da criação, sem `--repl
   `interview-answer` até `fim`, monte os itens, mostre o `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-review` e só
   então grave. Com respostas, rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-rules --new --check`: lista as regras
   cujo contexto vale e que ainda não estão em `setup-decididas`, com `desde` e o que cada uma evita.
-  Mostre uma por vez, com **Aprovar**, **Editar** e **Rejeitar**.
+  Mostre uma por vez, com **Aprovar**, **Editar** e **Rejeitar**; o guardrail com `coberta_por` vai como
+  o procedimento diz.
 - **Registro.** A regra do catálogo e a gerada vão para o `rethink-record` e também para
   `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-registrar`, com as `premissas`; chave que já está no `setup.md` se registra
   de novo quando o resultado mudou, e o `setup.md` fica com a decisão atual. O JSON do `setup-registrar` é o do setup, `{chave, tipo, origem, resultado, detalhe,

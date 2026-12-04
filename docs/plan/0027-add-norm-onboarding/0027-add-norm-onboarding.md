@@ -368,7 +368,8 @@ reprova o plano: vai para o huddle.
 As `L-01` a `L-03` foram achadas no derive, em 2026-12-02, e o destino de cada uma foi aprovado com as
 unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a aprovou em 2026-12-02. As
 `L-05` e `L-06` vieram do huddle de 2026-12-03 (`H-31` e `H-32`), aprovadas por Bortoli Rafael na conversa. A `L-07` foi achada no teste da entrega da `03`, e Bortoli Rafael a aprovou em 2026-12-03. As `L-09` a
-`L-11` foram achadas no P8, no setup do projeto novo, e Bortoli Rafael as aprovou em 2026-12-04.
+`L-11` foram achadas no P8, no setup do projeto novo, e Bortoli Rafael as aprovou em 2026-12-04. As `L-12` a `L-14` foram achadas no P8,
+no setup do Brand Boost e nos rethinks, e Bortoli Rafael as aprovou em 2026-12-04.
 
 | # | Lacuna | Destino |
 |---|---|---|
@@ -382,6 +383,9 @@ unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a ap
 | L-09 | As opções do objetivo não se entendem sem conhecer o método: "Validar uma ideia" é amplo, "Automatizar trabalho interno" não diz o que é, e quem é de negócio não sabe qual escolher | Na `01`, a pergunta vira "O que este projeto precisa fazer pelo negócio?", as opções ganham rótulo novo, ordem nova e uma `descricao` opcional, que a skill mostra como descrição da opção; os ids ficam |
 | L-10 | No setup, a qualidade escrita no Outro ("Experiência sexy") foi enquadrada à força em qualidades do catálogo, com a frase "a entrevista trabalha com uma lista fechada": o procedimento resume a `lista` em "enquadra o Outro", e o motor já aceita `outro: <texto>` | Na `01`, a spec diz para que serve a `lista`; na `02`, o procedimento da entrevista diz que a `lista` só reconhece a qualidade do catálogo que a pessoa escreveu, e o resto se grava como ela escreveu |
 | L-11 | A qualidade "Rapidez percebida" não diz o que o projeto de quem é de negócio busca; o que se queria nomear é o impacto da experiência | Na `01`, `rapidez-percebida` sai e entra `experiencia-wow`, "Experiência WOW", com a descrição "Causa um grande impacto na experiência do usuário." e a mesma posição por objetivo; a qualidade também aceita `descricao`. Quem precisar da rapidez percebida a escreve no Outro |
+| L-12 | No setup do Brand Boost, o guardrail `no-literal-secret` do catálogo entrou ao lado do `chave-de-api-no-codigo`, que o projeto já tinha e que barra a mesma chave `AKIA…`: nada confere se um guardrail do catálogo já está coberto | Na `03`, o `interview-rules --check` acrescenta `coberta_por` ao guardrail cujo exemplo proibido um guardrail do projeto já barra, e o procedimento manda mostrar isso à pessoa, que decide |
+| L-13 | O rethink não tem caminho para trocar o estágio: a primeira pergunta oferece objetivo, stack e jeito de trabalhar, e a das respostas que mudaram mostra só quatro; sem comando que devolva a pergunta de uma chave já respondida, o agente leu o JSON do catálogo para achar as opções | Na `01`, `interview-next --chave <chave>` devolve a pergunta de qualquer chave com pergunta própria, respondida ou não; na `05`, o rethink oferece **Mudou o contexto** e agrupa as chaves na pergunta das respostas que mudaram |
+| L-14 | No rethink do projeto novo, o agente sugeriu um guardrail próprio (`no-card-field`) e o gravou pelo `rethink-record`, fora do `setup.md`: o passo 4 manda sugerir itens para as três camadas, contra a `R-05` | Na `05`, o passo 4 sugere só princípios e guidelines; guardrail novo vem do catálogo ou da pessoa |
 
 ## Aprovação das unidades
 

@@ -99,7 +99,8 @@ a de `## Decisões`, e `respostas` são chaves de `## Respostas` separadas por `
 
 **Comandos.** Saem `0`; `1` quando recusam; `2` com stdin vazio, JSON incompleto ou `setup.md` ausente.
 
-- `interview-next [--only-goal]` imprime `{chave, pergunta, varias, max, opcoes}`. Em `qualidades`, traz
+- `interview-next [--only-goal | --chave <chave>]` imprime `{chave, pergunta, varias, max, opcoes}`;
+  `--chave` devolve a pergunta da chave mesmo respondida, e sai `1` se ela não vale (`L-13`). Em `qualidades`, traz
   também `lista`, com todas as qualidades, para reconhecer no Outro uma qualidade do catálogo; o
   que não é qualidade dela se grava como `outro: <texto>` (`L-10`). Com objetivo em Outro, `opcoes` vem
   vazia na medida e nas qualidades, e quem formula até 4 é a skill. Nas trocas, `opcoes` são as duas
