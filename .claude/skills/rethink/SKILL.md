@@ -119,8 +119,8 @@ contando os que ficaram. Grave o aprovado pelo comando da criação, sem `--repl
   cujo contexto vale e que ainda não estão em `setup-decididas`, com `desde` e o que cada uma evita.
   Mostre uma por vez, com **Aprovar**, **Editar** e **Rejeitar**.
 - **Registro.** A regra do catálogo e a gerada vão para o `rethink-record` e também para
-  `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-registrar`, com as `premissas`; chave que já está no `setup.md` não se
-  registra de novo. O JSON do `setup-registrar` é o do setup, `{chave, tipo, origem, resultado, detalhe,
+  `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-registrar`, com as `premissas`; chave que já está no `setup.md` se registra
+  de novo quando o resultado mudou, e o `setup.md` fica com a decisão atual. O JSON do `setup-registrar` é o do setup, `{chave, tipo, origem, resultado, detalhe,
   premissas}`: `detalhe` é o destino do aceito, como `gravado em <caminho>`, ou o motivo do rejeitado. A escrita pela pessoa continua gravando na hora.
 
 - **O rejeitado volta.** Ao contrário do setup, não pule o que está em `setup-decididas`: o que foi

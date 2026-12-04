@@ -141,8 +141,11 @@ def registrar(
 ) -> None:
     """Acrescenta uma linha no fim da tabela de `## Decisões`, com a data de hoje.
 
+    Chave já registrada com resultado diferente regrava a linha no lugar e troca as premissas dela
+    (`0028`): o `setup.md` guarda a decisão atual, e o histórico é do `rethink.md`.
+
     Recusa com `ValueError`, sem escrever, valor fora do vocabulário, chave que não é kebab-case
-    ASCII, chave já registrada ou detalhe vazio. Origem `catálogo` ou `gerada` exige `premissas`, as
+    ASCII, chave já registrada com o mesmo resultado ou detalhe vazio. Origem `catálogo` ou `gerada` exige `premissas`, as
     chaves de `## Respostas` que justificam o item (`R-06`); `gerada` não vale para guardrail (`R-05`).
     Com `premissas`, a linha também entra em `## Premissas`.
     """
@@ -167,7 +170,8 @@ def registrar(
             raise ValueError(f"premissa fora de kebab-case ASCII: {premissa!r}")
 
     atual = arquivo.read_text(encoding="utf-8")
-    if chave in decididas(arquivo):
+    atuais = resultados(arquivo)
+    if atuais.get(chave) == resultado:
         raise ValueError(f"chave já registrada: {chave!r}")
     inicio, fim = _secao_limites(atual, "Decisões")
     tabela = list(_LINHA_TABELA_RE.finditer(atual[inicio:fim]))
@@ -177,12 +181,37 @@ def registrar(
         f"| {chave} | {tipo} | {_limpo(origem)} | {resultado} | {_limpo(detalhe)}"
         f" | {date.today().isoformat()} |\n"
     )
+    if chave in atuais:
+        antiga = next(m for m in tabela[2:] if _chave_da_linha(m.group(0)) == chave)
+        arquivo.write_text(atual[:inicio + antiga.start()] + linha + atual[inicio + antiga.end():],
+                           encoding="utf-8")
+        _remover_premissas(arquivo, chave)
+        if premissas:
+            _acrescentar_premissas(arquivo, chave, premissas)
+        return
     ponto = inicio + tabela[-1].end()
     if not atual[:ponto].endswith("\n"):
         linha = "\n" + linha
     arquivo.write_text(atual[:ponto] + linha + atual[ponto:], encoding="utf-8")
     if premissas:
         _acrescentar_premissas(arquivo, chave, premissas)
+
+
+def _chave_da_linha(linha: str) -> str:
+    return re.split(r"(?<!\\)\|", linha.strip().strip("|"))[0].strip()
+
+
+def _remover_premissas(arquivo: Path, chave: str) -> None:
+    """Tira de `## Premissas` a linha da `chave`, se houver."""
+    texto = arquivo.read_text(encoding="utf-8")
+    if not _tem_secao(texto, "Premissas"):
+        return
+    inicio, fim = _secao_limites(texto, "Premissas")
+    tabela = list(_LINHA_TABELA_RE.finditer(texto[inicio:fim]))
+    for m in tabela[2:]:
+        if _chave_da_linha(m.group(0)) == chave:
+            arquivo.write_text(texto[:inicio + m.start()] + texto[inicio + m.end():], encoding="utf-8")
+            return
 
 
 def _acrescentar_premissas(arquivo: Path, chave: str, premissas: list[str]) -> None:

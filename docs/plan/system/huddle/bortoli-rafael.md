@@ -321,6 +321,10 @@ Evidência: revisão: decode de add-norm-onboarding, 2026-12-02
 
 No worktree, o dc.py instalado em ~/Code/DecodeAndCode resolve plan_root para o checkout principal: verificar e projetar-backlog falharam com o caminho do worktree. Rodei o dc.py do próprio worktree. A unidade 0027-04 foi executada assim.
 
+### H-36 · `divergência` · 2026-12-04 · Claude
+
+O _planos.md projeta o 0027 como concluído, com status done no plano, assim que as cinco unidades foram aprovadas, mas o teste do plano inteiro (P8) ainda não foi feito: o _handoff.md o lista como pendência, e a correção 0028 foi aberta para entrar antes dele. A situação vem das unidades aprovadas e não enxerga o P8. Falta decidir se a projeção deve esperar o P8, ou se o P8 vira registro à parte.
+
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |
