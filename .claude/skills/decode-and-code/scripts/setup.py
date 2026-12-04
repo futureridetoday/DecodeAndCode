@@ -246,6 +246,12 @@ def decididas(arquivo: Path) -> list[str]:
     return [celulas[0] for celulas in _linhas_da_tabela(texto) if celulas]
 
 
+def resultados(arquivo: Path) -> dict[str, str]:
+    """`{chave: resultado}` da tabela de `## Decisões`, na ordem."""
+    texto = Path(arquivo).read_text(encoding="utf-8")
+    return {c[0]: c[3] for c in _linhas_da_tabela(texto) if len(c) >= 4}
+
+
 def concluir(arquivo: Path, data: str) -> None:
     """Grava `completed_at`. Recusa com `ValueError` data que não é `AAAA-MM-DD`."""
     if not _DATA_RE.match(data):

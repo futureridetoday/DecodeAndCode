@@ -1,6 +1,6 @@
 ---
 plan_id: "0027"
-status: approved
+status: done
 plan_type: feature
 format_version: 2
 plan_size: grande
@@ -392,8 +392,8 @@ Aprovadas por Bortoli Rafael em 2026-12-02.
 | [0027-02](02-principles-onboarding.md) | principles-onboarding | `verified` |
 | [0027-03](03-universal-catalog.md) | universal-catalog | `verified` |
 | [0027-04](04-code-check.md) | code-check | `verified` |
-| [0027-05](05-rethink-catalog.md) | rethink-catalog | `spec` |
+| [0027-05](05-rethink-catalog.md) | rethink-catalog | `verified` |
 
-5 de 5 derivadas · 4 verificadas · atualizado em 2026-12-03
+5 de 5 derivadas · 5 verificadas · atualizado em 2026-12-04
 <!-- backlog:end -->
 

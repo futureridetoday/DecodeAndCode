@@ -55,3 +55,4 @@ dependencies: []
 | [0024-add-prd-large-proposal](../0024-add-prd-large-proposal.md) | pequeno | 8 | não declarado | — | 2026-11-28 |
 | [0025-fix-empty-resource-notice](../0025-fix-empty-resource-notice.md) | pequeno | 1 | não declarado | — | 2026-11-29 |
 | [0026-add-guided-norm-writing](../0026-add-guided-norm-writing.md) | pequeno | 6 | não declarado | — | 2026-11-29 |
+| [0027-add-norm-onboarding](../0027-add-norm-onboarding/0027-add-norm-onboarding.md) | grande | 5 | 24 | 3711 | 2026-12-04 |

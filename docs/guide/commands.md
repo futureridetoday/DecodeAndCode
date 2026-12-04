@@ -185,11 +185,14 @@ roda quando você o chama. [Como o huddle funciona →](huddle.md)
 Depois de uma mudança de rumo: outro objetivo, outra tecnologia ou outra forma de trabalhar. Exige o
 setup concluído. Só roda quando você o chama.
 
-1. Reescreve o perfil, se o objetivo, o escopo ou a stack mudou.
+1. Reescreve o perfil, se o objetivo, o escopo ou a stack mudou. Se o projeto tem as respostas da
+   entrevista, você diz quais mudaram, e o `rethink` lista os itens que dependiam delas.
 2. Revisa cada princípio, guideline e guardrail existente: **Manter**, **Editar** ou **Arquivar**,
-   com o motivo.
+   com o motivo. Os itens que dependiam da resposta que mudou vêm primeiro.
 3. Revisa a foundation: o padrão de código e o mapa de recursos.
-4. Sugere os itens novos, ou deixa você escrevê-los com a ajuda do Claude.
+4. Sugere os itens novos, ou deixa você escrevê-los com a ajuda do Claude. Mostra só as regras do
+   catálogo que valem para o projeto e que você ainda não decidiu. Se o setup foi feito antes da
+   entrevista, oferece a entrevista aqui, sem refazer o setup.
 5. Lista os planos abertos que citam um item retirado.
 6. Aponta as instruções do time que contradizem a mudança, para você editar.
 

@@ -72,9 +72,19 @@ pergunta por vez, e grave o JSON `{objetivo, escopo, stack, confirmacao}` com
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-perfil`. Se o objetivo mudou, o primeiro princípio é o
 primeiro item do passo 2.
 
+Se o `setup.md` tem `## Respostas`, pergunte quais respostas da entrevista mudaram e grave cada uma com
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-answer`. A saída lista, sob `Itens afetados:`, os itens que tinham a resposta como
+premissa, com o resultado de cada um; eles vêm primeiro no passo 2, com a resposta antiga e a nova à
+vista. Troca que não muda a resposta não lista nada. Se o objetivo mudou, o `setup-perfil` acompanha.
+
 **2 — Os existentes.** Na ordem princípios → guidelines → guardrails, cada item que o `descobrir`
 listou, um por vez, com o texto atual à vista e **Manter**, **Editar** ou **Arquivar**. Diga, para
 cada um, o que o rumo novo muda nele, ou por que não muda.
+
+Se o passo 1 gravou respostas e listou itens afetados, só eles vão um por vez. Os demais vêm depois
+num bloco só, cada um com uma linha do que o rumo novo muda nele, e a pessoa escolhe **Manter todos**
+ou nomeia os que quer abrir, que seguem um por vez. **Manter todos** grava um `mantido` por item no
+`rethink-record`.
 
 - **Manter** não escreve nada.
 - **Editar** segue a conversa de uma sugestão; a versão aprovada vai pelo mesmo comando da criação
@@ -101,6 +111,18 @@ mantido, editado e arquivado, e, antes, ofereça a escolha de *Escrever o item* 
 as opções **Aprovar**, **Editar** e **Rejeitar**, uma sugestão por vez. Princípio respeita o teto,
 contando os que ficaram. Grave o aprovado pelo comando da criação, sem `--replace`.
 
+- **A norma do catálogo.** Leia o procedimento `norm-interview`
+  (`python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar entrevista`). Sem `## Respostas` no `setup.md`, ofereça a entrevista
+  pela ferramenta de perguntas: com o sim, percorra `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-next` e
+  `interview-answer` até `fim`, monte os itens, mostre o `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-review` e só
+  então grave. Com respostas, rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-rules --new --check`: lista as regras
+  cujo contexto vale e que ainda não estão em `setup-decididas`, com `desde` e o que cada uma evita.
+  Mostre uma por vez, com **Aprovar**, **Editar** e **Rejeitar**.
+- **Registro.** A regra do catálogo e a gerada vão para o `rethink-record` e também para
+  `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-registrar`, com as `premissas`; chave que já está no `setup.md` não se
+  registra de novo. O JSON do `setup-registrar` é o do setup, `{chave, tipo, origem, resultado, detalhe,
+  premissas}`: `detalhe` é o destino do aceito, como `gravado em <caminho>`, ou o motivo do rejeitado. A escrita pela pessoa continua gravando na hora.
+
 - **O rejeitado volta.** Ao contrário do setup, não pule o que está em `setup-decididas`: o que foi
   rejeitado e ainda vale pode voltar. Mostre quando e por que foi rejeitado, das linhas `rejeitada` do
   `setup.md` e das `rejeitado` do `<plan_root>/system/rethink.md`.
@@ -114,7 +136,7 @@ para `python3 "${CLAUDE_SKILL_DIR}/dc.py" rethink-record`: `camada` é `princíp
 `guardrail`, `recurso` ou `padrão de código`; `decisao` é `mantido`, `editado`, `arquivado`, `criado`,
 `restaurado`, `rejeitado` ou `retirado` (do mapa); o motivo é obrigatório em `arquivado` e `retirado`.
 
-**5 — Concluir.** Leia o `CLAUDE.md`, o `.claude/CLAUDE.md` e o `AGENTS.md`, se existirem, e aponte à
+**5 — Concluir.** Se o passo 4 mostrou o catálogo, rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" catalog-seen`. Leia o `CLAUDE.md`, o `.claude/CLAUDE.md` e o `AGENTS.md`, se existirem, e aponte à
 pessoa cada trecho que contradiz o rumo novo; quem os edita é ela. Resuma o que ficou, o que mudou e o
 que foi arquivado, e os planos abertos que pedem ajuste. Diga o que vai para o git: `.claude/rules/`,
 `.claude/archive/`, `.claude/guardrails.json`, a foundation, o `setup.md`, se o perfil mudou, e o
@@ -134,6 +156,6 @@ Composição via `dc.py` — ponto de entrada único, o que o `allowed-tools` li
 projeto. **Rode o comando exatamente como está escrito** — sem variável de shell, sem tirar as aspas e sem
 trocar o caminho —, porque a liberação de permissão casa o texto do comando. Subcomandos: `codex`,
 `explicar`, `descobrir`, `setup-perfil`, `setup-decididas`, `rethink-start`, `rethink-record`,
-`criar-principio`, `criar-guideline`, `adicionar-guardrail`, `archive`, `restore`, `planos-que-citam`,
+`interview-next`, `interview-answer`, `interview-rules`, `interview-review`, `catalog-seen`, `setup-registrar`, `criar-principio`, `criar-guideline`, `adicionar-guardrail`, `archive`, `restore`, `planos-que-citam`,
 `foundation`, `foundation-padrao`, `foundation-recurso`, `foundation-retirar`, `huddle-fecho`,
 `huddle-abrir` e `huddle-lint-relatorio`.

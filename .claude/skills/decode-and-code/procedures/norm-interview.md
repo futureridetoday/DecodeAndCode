@@ -10,7 +10,7 @@ tags: [procedimento, setup, entrevista]
 author: Claude
 created: 2026-12-02
 status: stable
-version: 1.2.0
+version: 1.3.0
 updated: "2026-12-03"
 
 # system
@@ -149,3 +149,21 @@ o teto da mesma seção.
 3. Depois do sim, um comando por item, na mesma ordem, e `setup-registrar` logo depois de cada um,
    com as premissas. O item que o comando recusa volta à pessoa antes de mudar.
 4. Item rejeitado se registra na hora: registro não é norma.
+
+## A entrevista pelo rethink
+
+O `rethink` entra na entrevista de duas formas, sem porta nova.
+
+- **Projeto com setup anterior, sem `## Respostas`:** no passo dos itens novos, a skill oferece a
+  entrevista. Com o sim, ela segue as perguntas como no setup (`interview-next` e `interview-answer`), e os
+  itens vão à `interview-review`. Só depois do sim da pessoa se grava, e `completed_at` não muda.
+- **Projeto com respostas:** `interview-answer` grava a resposta trocada e imprime, sob `Itens afetados:`,
+  uma linha `chave — resultado` por item que a tinha como premissa, inclusive o que dependia de uma
+  resposta apagada pela troca. Resposta igual à anterior não lista nada. A lista não decide nada: o destino
+  de cada item é da pessoa, no passo dos existentes.
+
+`interview-rules --new` devolve a mesma saída de `interview-rules`, só com as regras cuja condição vale e
+que não estão em `setup-decididas`, aceitas ou rejeitadas; `desde` informa a versão do catálogo em que a
+regra entrou. Combina com `--check`. A regra rejeitada que volta a valer segue o *O rejeitado volta* da
+skill, fora do `--new`. A regra aceita no rethink vai para o `rethink-record` e para o `setup-registrar`, com
+as `premissas`; sem o segundo, ela voltaria como nova. Ao concluir, `catalog-seen` grava a versão vista.

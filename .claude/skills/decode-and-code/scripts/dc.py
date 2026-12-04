@@ -966,13 +966,17 @@ def _interview_answer(args: argparse.Namespace) -> int:
     dados = _ler_json_do_stdin("interview-answer", ("chave", "valores", "origem"))
     arquivo = _setup_existente("interview-answer")
     try:
-        ciclo = interview.responder(
+        ciclo, afetados = interview.responder_afetando(
             arquivo, dados["chave"], dados["valores"], dados["origem"], consideradas=dados.get("consideradas")
         )
     except ValueError as erro:
         print(erro)
         return REPROVADO
     print(f"gravada: {dados['chave']}")
+    if afetados:
+        print("Itens afetados:")
+        for item, resultado in afetados:
+            print(f"{item} — {resultado}")
     if ciclo:
         print("trocas em ciclo: " + " > ".join(ciclo))
     return OK
@@ -998,7 +1002,7 @@ def _interview_rules(args: argparse.Namespace) -> int:
 
     arquivo = _setup_existente("interview-rules")
     conferir_em = lib.repo_root() if args.check else None
-    print(json.dumps(interview.regras(arquivo, conferir_em=conferir_em), ensure_ascii=False))
+    print(json.dumps(interview.regras(arquivo, conferir_em=conferir_em, novas=args.new), ensure_ascii=False))
     return OK
 
 
@@ -1348,6 +1352,8 @@ def _parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--check", action="store_true",
                    help="confronta cada regra com o código: conferida e, se vale, ocorrencias (arquivo:linha) e total")
+    p.add_argument("--new", action="store_true",
+                   help="só as regras que valem e ainda não estão em ## Decisões, com desde")
 
     comando(
         "catalog-seen",
