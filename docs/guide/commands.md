@@ -53,6 +53,14 @@ palavras, e o Claude a formula no formato do tipo.
 7. **Gravação:** depois do sim, na ordem princípios, foundation, guidelines e guardrails.
 8. **Fecho:** a explicação do método, o registro da versão do catálogo que você viu e o encerramento.
 
+**Projeto em andamento.** Com código no projeto, o Claude lê sinais dele (autores no git, tags, CI,
+deploy e dependências) e propõe a resposta de cada faceta como hipótese, citando o sinal; você confirma ou
+corrige. Antes da revisão, cada regra que o código consegue conferir é confrontada com os arquivos que o
+git não ignora, e você vê quantas ocorrências há, em `arquivo:linha`, nunca o trecho. Para a regra violada,
+você escolhe **Adotar com plano de correção** ou **Descartar**. A primeira registra "correção pendente", e
+o setup recomenda um `decode` para cada uma, sem criar plano. Regra sem conferência automática o setup
+avisa que não se confere sozinha.
+
 O que já existe no projeto é registrado como existente, e o setup segue só com o que é novo. É
 retomável: o que já foi decidido não volta. O estado fica em `docs/plan/system/setup.md`.
 

@@ -317,6 +317,10 @@ A proposta add-norm-onboarding cortou no gate B a escolha dinâmica da próxima 
 
 Evidência: revisão: decode de add-norm-onboarding, 2026-12-02
 
+### H-35 · `observação` · 2026-12-03 · Claude
+
+No worktree, o dc.py instalado em ~/Code/DecodeAndCode resolve plan_root para o checkout principal: verificar e projetar-backlog falharam com o caminho do worktree. Rodei o dc.py do próprio worktree. A unidade 0027-04 foi executada assim.
+
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |

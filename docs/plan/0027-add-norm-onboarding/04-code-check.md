@@ -1,11 +1,11 @@
 ---
 unit_id: 0027-04
 unit_type: dev
-state: spec
+state: verified
 test: .claude/skills/decode-and-code/scripts/tests/test_code_check.py
-verified_at: ""
-approved_by: ""
-approved_at: ""
+verified_at: 2026-12-03
+approved_by: Bortoli Rafael
+approved_at: 2026-12-03
 ---
 
 # 0027-04 — code-check

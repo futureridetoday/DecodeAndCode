@@ -994,8 +994,11 @@ def _interview_review(args: argparse.Namespace) -> int:
 def _interview_rules(args: argparse.Namespace) -> int:
     import interview
 
+    import lib
+
     arquivo = _setup_existente("interview-rules")
-    print(json.dumps(interview.regras(arquivo), ensure_ascii=False))
+    conferir_em = lib.repo_root() if args.check else None
+    print(json.dumps(interview.regras(arquivo, conferir_em=conferir_em), ensure_ascii=False))
     return OK
 
 
@@ -1338,11 +1341,13 @@ def _parser() -> argparse.ArgumentParser:
         _interview_review,
     )
 
-    comando(
+    p = comando(
         "interview-rules",
         "imprime em JSON as regras do catálogo que valem para as respostas: {entra: [...], sugerida: [...]}",
         _interview_rules,
     )
+    p.add_argument("--check", action="store_true",
+                   help="confronta cada regra com o código: conferida e, se vale, ocorrencias (arquivo:linha) e total")
 
     comando(
         "catalog-seen",

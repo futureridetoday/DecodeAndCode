@@ -13,6 +13,7 @@ valem para as respostas (`regras`).
 from __future__ import annotations
 
 import re
+import subprocess
 import unicodedata
 from datetime import date
 from itertools import combinations
@@ -353,22 +354,69 @@ def _atualizar_derivados(dados: dict[str, dict], cat: dict, hoje: str) -> None:
             del dados[chave]
 
 
-def regras(arquivo: Path, cat: dict | None = None) -> dict[str, list[dict]]:
+MAX_OCORRENCIAS = 20
+
+
+def _arquivos_do_git(raiz: Path) -> list[str] | None:
+    """Os arquivos que o git não ignora, rastreados ou não; `None` fora de repositório."""
+    try:
+        feito = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+                               cwd=raiz, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if feito.returncode != 0:
+        return None
+    return sorted({c for c in feito.stdout.split("\0") if c})
+
+
+def _conferir(raiz: Path, arquivos: list[str], como_conferir: dict, textos: dict[str, str | None]) -> dict:
+    """`{conferida, ocorrencias, total}` de uma regra: `arquivo:linha`, sem o trecho casado (`R-09`)."""
+    viola = re.compile(como_conferir["viola"], re.MULTILINE)
+    ocorrencias: list[str] = []
+    total = 0
+    for caminho in arquivos:
+        if not any(rules.casa_caminho(p, caminho) for p in como_conferir["paths"]):
+            continue
+        if caminho not in textos:
+            try:
+                textos[caminho] = (raiz / caminho).read_bytes().decode("utf-8")
+            except (OSError, UnicodeDecodeError):
+                textos[caminho] = None
+        texto = textos[caminho]
+        if texto is None:
+            continue
+        for achado in viola.finditer(texto):
+            total += 1
+            if len(ocorrencias) < MAX_OCORRENCIAS:
+                ocorrencias.append(f"{caminho}:{texto.count(chr(10), 0, achado.start()) + 1}")
+    return {"conferida": True, "ocorrencias": ocorrencias, "total": total}
+
+
+def regras(arquivo: Path, cat: dict | None = None, conferir_em: Path | None = None) -> dict[str, list[dict]]:
     """`{entra: [...], sugerida: [...]}`: as regras cuja condição vale para as respostas.
 
     Regra em aberto (falta resposta) e regra falsa ficam de fora. Cada item é a regra sem
     `vale_quando`, mais `premissas`: as facetas citadas na condição que têm resposta. `## Decisões`
-    não entra na conta.
+    não entra na conta. Com `conferir_em` (a raiz do projeto), cada item ganha `conferida`; a regra
+    com `como_conferir`, num repositório git, ganha também `ocorrencias` e `total`.
     """
     cat = cat or catalog.carregar()
     dados = _ler(arquivo)
     valores = _valores(dados)
     saida: dict[str, list[dict]] = {forca: [] for forca in catalog.FORCAS}
+    arquivos = _arquivos_do_git(conferir_em) if conferir_em is not None else None
+    textos: dict[str, str | None] = {}
     for regra in cat["regras"]:
         if catalog.avaliar(regra["vale_quando"], valores, cat) is not True:
             continue
         item = {k: v for k, v in regra.items() if k != "vale_quando"}
         item["premissas"] = [f for f in catalog.citadas(regra["vale_quando"]) if f in dados]
+        if conferir_em is not None:
+            if arquivos is not None and "como_conferir" in regra:
+                item.update(_conferir(conferir_em, arquivos, regra["como_conferir"], textos))
+            else:
+                item["conferida"] = False
         saida[regra["forca"]].append(item)
     return saida
 

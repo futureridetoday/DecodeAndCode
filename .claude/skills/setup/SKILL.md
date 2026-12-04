@@ -97,7 +97,10 @@ ciclo e a revisão estão lá, e esta skill não os repete. A pessoa escolhe **R
 **Escrever eu mesma**; a escrita fica disponível a qualquer momento.
 
 **4 — Contexto, qualidades e trocas,** só em quem responde. `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-next` e
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-answer`, uma pergunta por vez, até `fim`. Primeiro vêm as
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-answer`, uma pergunta por vez, até `fim`. Num projeto em andamento, antes de cada faceta leia a seção
+*Sinais das facetas* do `descobrir` e proponha a resposta como hipótese, citando o sinal (por exemplo, "três autores
+no git: quem mantém é um time?"); a pessoa confirma ou corrige, e a resposta confirmada se grava com origem
+`código`. Horizonte e custo do erro sempre se perguntam. Primeiro vêm as
 facetas do contexto — estágio, horizonte, quem mantém, dados, exposição e custo do erro —, só as que
 decidem alguma regra ainda em aberto; depois as qualidades e as trocas. A faceta se pergunta como
 qualquer outra: a skill traduz o texto do catálogo, e `dados` aceita mais de uma opção. Resposta que o
@@ -122,14 +125,18 @@ opções de item novo; no começo de guidelines e de guardrails, ofereça a esco
   (projeto ou pessoal) e se Claude pode chamá-lo sem perguntar (a permissão de uso, que só a pessoa dá).
   `tipo` é `skill`, `command`, `agent`, `mcp`, `instrução` ou `outro`; `etapa`, `decode`, `revisão`,
   `derive`, `code` ou `fora do workflow`; `escopo`, `projeto` ou `pessoal`; os outros dois, `sim` ou `não`.
-- as **guidelines**: rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-rules` e leia o procedimento
+- as **guidelines**: rode `python3 "${CLAUDE_SKILL_DIR}/dc.py" interview-rules --check` e leia o procedimento
   `norm-interview` (`python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar entrevista`). As regras em `entra` vão
   ao pacote como estão, com origem `catálogo`, as `premissas` que o comando trouxe e o `evita`, que a
   pessoa lê na revisão; as `sugerida` se oferecem uma por vez, com **Aprovar** ou **Rejeitar**. A
   `proposta` do catálogo vale como está; sem `paths`, proponha os caminhos a partir do `descobrir`, e a
   pessoa os vê na revisão; caminho que ainda não existe se grava `aguardando`. Para o que nenhuma regra
   do catálogo alcança, proponha uma guideline `gerada`, que cita a resposta da pessoa, inclusive a do
-  Outro, nas `premissas`; ela fica só no projeto. Regra que já está em `setup-decididas` não volta. O que
+  Outro, nas `premissas`; ela fica só no projeto. Regra que já está em `setup-decididas` não volta. A regra com `conferida: true` e `total` acima de zero
+  está violada pelo código: mostre à pessoa o `total` e as `ocorrencias` (`arquivo:linha`), nunca o trecho, e peça
+  a decisão pela ferramenta de perguntas: **Adotar com plano de correção** ou **Descartar**. A primeira põe a regra
+  no pacote, e o `detalhe` do `setup-registrar` leva "correção pendente: N ocorrências", ou "1 ocorrência" quando é uma só; a segunda se registra
+  como `rejeitada`, com o motivo. A regra com `conferida: false` não se confere sozinha: diga isso à pessoa. O que
   o `CLAUDE.md` ou um linter já impõe não vira guideline. Um recurso do mapa ligado a caminhos pode ser
   nomeado pela guideline daqueles caminhos: `paths` onde ele vale, e corpo que começa por um título e
   diz qual recurso usar, como `# Interface` e "Componente novo em `src/components/` passa pela skill
@@ -173,7 +180,8 @@ origens `gerada` e `catálogo`, em vocabulário fechado — valor fora dele sai 
 `existente`, `proposto`, `pessoa`, `gerada`, `catálogo` ou `arquivo <caminho>`; `resultado` é `aceita`,
 `rejeitada` ou `existente`. Sugestão editada e depois aprovada é `aceita`.
 
-**9 — Concluir.** Explique o método em poucas frases a partir de
+**9 — Concluir.** Liste as regras registradas com "correção pendente" e recomende um `decode` para cada uma:
+o setup não cria plano. Explique o método em poucas frases a partir de
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" explicar`, sem texto próprio que possa divergir, e rode
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" catalog-seen`, que grava em `## Respostas` a versão do catálogo que a
 pessoa viu, e `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-concluir`. Diga o que vai para o git:
