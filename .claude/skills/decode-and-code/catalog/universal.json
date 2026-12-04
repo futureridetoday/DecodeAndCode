@@ -558,6 +558,16 @@
       "proposta": {
         "descricao": "Erro capturado é tratado, registrado ou relançado.",
         "corpo": "# Erro não se engole\n\nErro capturado é tratado, registrado ou relançado. Capturar para ignorar exige um comentário com o motivo."
+      },
+      "como_conferir": {
+        "paths": [
+          "**/*.py",
+          "**/*.js",
+          "**/*.jsx",
+          "**/*.ts",
+          "**/*.tsx"
+        ],
+        "viola": "^[ \\t]*except\\b[^\\n:]*:[ \\t]*(?:\\n[ \\t]*)?pass\\b|\\bcatch\\s*(?:\\([^)]*\\))?\\s*\\{\\s*\\}"
       }
     },
     {
@@ -610,6 +620,25 @@
             "content": "AWS_KEY = os.environ[\"AWS_ACCESS_KEY_ID\"]\n"
           }
         }
+      },
+      "como_conferir": {
+        "paths": [
+          "**/*.py",
+          "**/*.js",
+          "**/*.jsx",
+          "**/*.ts",
+          "**/*.tsx",
+          "**/*.json",
+          "**/*.yml",
+          "**/*.yaml",
+          "**/*.toml",
+          "**/*.sh",
+          "**/*.rb",
+          "**/*.go",
+          "**/*.java",
+          "**/.env*"
+        ],
+        "viola": "-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b|\\bghp_[A-Za-z0-9]{36}\\b|\\bsk_live_[0-9A-Za-z]{24,}\\b|\\bxox[abprs]-[0-9A-Za-z-]{10,}"
       }
     },
     {

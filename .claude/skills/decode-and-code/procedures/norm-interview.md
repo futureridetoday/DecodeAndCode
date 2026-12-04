@@ -10,7 +10,7 @@ tags: [procedimento, setup, entrevista]
 author: Claude
 created: 2026-12-02
 status: stable
-version: 1.1.0
+version: 1.2.0
 updated: "2026-12-03"
 
 # system
@@ -80,6 +80,24 @@ respondidas de que a regra depende. A regra em aberto, que ainda espera uma resp
 
 Toda regra mostra o `evita` na revisão, em linguagem de produto: a pessoa aprova sabendo o que aprova. A
 `proposta` da guideline sem `paths` pede os caminhos do `descobrir`.
+
+## O projeto em andamento
+
+Com código no projeto, o `descobrir` traz *Sinais das facetas*: autores distintos no git, tags, arquivos
+de CI e de deploy e dependências. O script mede e não classifica. A skill propõe a resposta da faceta como
+hipótese, citando o sinal, e a pessoa confirma; a resposta confirmada se grava com origem `código`.
+Horizonte e custo do erro sempre se perguntam.
+
+`interview-rules --check` confronta cada regra que tem `como_conferir` com os arquivos que o git não
+ignora e que casam com os `paths` dela. A saída acrescenta `conferida` e, quando `true`, `ocorrencias`
+(`arquivo:linha`, até 20) e `total`; fora de um repositório git, ou na regra sem `como_conferir`, sai
+`conferida: false`, e a skill diz à pessoa que essa regra não se confere sozinha. O script nunca imprime o
+trecho casado, e a skill nunca lê o repositório inteiro no contexto.
+
+Regra violada vai à pessoa com o `total` e as ocorrências, e ela escolhe: **Adotar com plano de
+correção** põe a regra no pacote, e o `detalhe` do `setup-registrar` leva "correção pendente: N
+ocorrências", ou "1 ocorrência" quando é uma só; **Descartar** registra `rejeitada`, com o motivo. Ao concluir, a skill lista as regras com
+correção pendente e recomenda um `decode` para cada uma.
 
 ## A regra gerada
 

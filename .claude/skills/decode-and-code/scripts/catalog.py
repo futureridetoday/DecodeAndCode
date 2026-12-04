@@ -144,6 +144,22 @@ def _proposta(tipo: str, proposta, onde: str) -> None:
         _campos(proposta[campo], ("tool_name", "tool_input"), f"{onde}.{campo}")
 
 
+def _como_conferir(valor, onde: str) -> None:
+    """`{paths, viola}`: `viola` é regex válido e `paths` não pega o repositório inteiro."""
+    _campos(valor, ("paths", "viola"), onde)
+    paths = valor["paths"]
+    if not isinstance(paths, list) or not paths or not all(isinstance(p, str) and p for p in paths):
+        raise ValueError(f"{onde}.paths: esperada uma lista não vazia de textos")
+    for padrao in paths:
+        if padrao in ("**", "**/*"):
+            raise ValueError(f"{onde}.paths: {padrao!r} pega o repositório inteiro")
+    _texto(valor["viola"], f"{onde}.viola")
+    try:
+        re.compile(valor["viola"], re.MULTILINE)
+    except re.error as erro:
+        raise ValueError(f"{onde}.viola: regex inválido: {erro}") from erro
+
+
 def _regra(regra, i: int, facetas: dict[str, set[str]], vistas: set[str]) -> None:
     if isinstance(regra, dict) and isinstance(regra.get("nome"), str):
         onde = f"regra {regra['nome']!r}"
@@ -168,8 +184,8 @@ def _regra(regra, i: int, facetas: dict[str, set[str]], vistas: set[str]) -> Non
     _proposta(regra["tipo"], regra["proposta"], f"{onde}.proposta")
     if regra["tipo"] == "guardrail" and regra["proposta"]["regra"]["nome"] != nome:
         raise ValueError(f"{onde}.proposta.regra.nome: precisa ser o nome da regra")
-    if "como_conferir" in regra and not isinstance(regra["como_conferir"], dict):
-        raise ValueError(f"{onde}.como_conferir: esperado um objeto")
+    if "como_conferir" in regra:
+        _como_conferir(regra["como_conferir"], f"{onde}.como_conferir")
 
 
 def citadas(condicao) -> list[str]:

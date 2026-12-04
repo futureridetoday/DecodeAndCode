@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import guardrail
@@ -155,14 +156,76 @@ def _recursos(projeto: Path) -> list[dict]:
     return achados
 
 
+MAX_DEPENDENCIAS = 60
+_CI = (".github/workflows/*.yml", ".github/workflows/*.yaml", ".gitlab-ci.yml", ".circleci/config.yml",
+       "azure-pipelines.yml")
+_DEPLOY = ("Dockerfile", "docker-compose*.yml", "vercel.json", "netlify.toml", "fly.toml", "render.yaml",
+           "Procfile", "app.yaml")
+_NOME_DEP = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+
+
+def _git(projeto: Path, *args: str) -> list[str] | None:
+    """Linhas da saída do git, ou `None` se o git falha (fora de repositório, sem commit, sem o binário)."""
+    try:
+        feito = subprocess.run(["git", *args], cwd=projeto, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return feito.stdout.splitlines() if feito.returncode == 0 else None
+
+
+def _existem(projeto: Path, padroes: tuple[str, ...]) -> list[str]:
+    achados: list[str] = []
+    for padrao in padroes:
+        for arquivo in sorted(projeto.glob(padrao)):
+            caminho = arquivo.relative_to(projeto).as_posix()
+            if arquivo.is_file() and caminho not in achados:
+                achados.append(caminho)
+    return achados
+
+
+def _dependencias(projeto: Path) -> list[str]:
+    """Nomes em `dependencies` do `package.json` e em `requirements*.txt`, em ordem, sem repetir."""
+    nomes: list[str] = []
+    try:
+        deps = json.loads((projeto / "package.json").read_text(encoding="utf-8")).get("dependencies", {})
+        nomes += [n for n in deps if isinstance(n, str)] if isinstance(deps, dict) else []
+    except (OSError, UnicodeDecodeError, ValueError, AttributeError):
+        pass
+    for arquivo in sorted(projeto.glob("requirements*.txt")):
+        try:
+            linhas = arquivo.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for linha in linhas:
+            achado = _NOME_DEP.match(linha.strip()) if not linha.lstrip().startswith(("#", "-")) else None
+            if achado:
+                nomes.append(achado.group(0))
+    return list(dict.fromkeys(nomes))[:MAX_DEPENDENCIAS]
+
+
+def _sinais(projeto: Path) -> dict:
+    """O que o código diz sobre as facetas, sem classificar. O e-mail do autor só se conta, nunca sai."""
+    emails = _git(projeto, "log", "--format=%ae")
+    tags = _git(projeto, "tag") if emails is not None else None
+    return {
+        "autores": len(set(emails)) if emails is not None else None,
+        "tags": len(tags) if tags is not None else None,
+        "ci": _existem(projeto, _CI),
+        "deploy": _existem(projeto, _DEPLOY),
+        "dependencias": _dependencias(projeto),
+    }
+
+
 def descobrir(projeto: Path) -> dict:
-    """`{"fontes": [...], "recursos": [...], "existentes": {"guidelines", "principios", "guardrails", "aviso"}}`."""
+    """`{"fontes": [...], "recursos": [...], "sinais": {...}, "existentes": {"guidelines", "principios", "guardrails", "aviso"}}`."""
     dir_rules = projeto / ".claude" / "rules"
     mds = sorted(dir_rules.glob("*.md")) if dir_rules.is_dir() else []
     guardrails, aviso = _guardrails(projeto)
     return {
         "fontes": _fontes(projeto),
         "recursos": _recursos(projeto),
+        "sinais": _sinais(projeto),
         "existentes": {
             "guidelines": [p.stem for p in mds if registry._e_guideline(p)],
             "principios": [p.stem for p in mds if not registry._e_guideline(p)],
@@ -178,6 +241,19 @@ AVISO_SEM_RECURSOS = (
     "`.claude/agents/` ou `.mcp.json`. O que está instalado só para o usuário, em `~/.claude/` ou "
     "num plugin do usuário, não entra no mapa."
 )
+
+
+def _formatar_sinais(sinais: dict | None) -> list[str]:
+    if sinais is None:
+        return []
+    linhas = ["", "## Sinais das facetas"]
+    if sinais["autores"] is None:
+        linhas.append("autores e tags não se medem: sem repositório git ou sem commit")
+    else:
+        linhas += [f"autores: {sinais['autores']}", f"tags: {sinais['tags']}"]
+    for rotulo, chave in (("ci", "ci"), ("deploy", "deploy"), ("dependências", "dependencias")):
+        linhas.append(f"{rotulo}: {', '.join(sinais[chave]) if sinais[chave] else '(nenhum)'}")
+    return linhas
 
 
 def formatar(resultado: dict) -> str:
@@ -199,7 +275,7 @@ def formatar(resultado: dict) -> str:
         recursos.append("(nenhum)")
         recursos.append(AVISO_SEM_RECURSOS)
     e = resultado["existentes"]
-    fim = recursos + ["", "## Já existe"]
+    fim = recursos + _formatar_sinais(resultado.get("sinais")) + ["", "## Já existe"]
     for rotulo, chave in (("Guidelines", "guidelines"), ("Rules que carregam sempre", "principios"), ("Guardrails", "guardrails")):
         fim.append(f"{rotulo}: {', '.join(e[chave]) if e[chave] else '(nenhum)'}")
     if e["aviso"]:
