@@ -148,5 +148,10 @@ inclui um recurso no mapa ou o retira dele.
 - **Trazer de volta** usa o mesmo nome. Um guardrail precisa de um par proibido e permitido novo.
 - **Renomear** é arquivar e criar outro.
 
+**Regras do catálogo depois do setup.** Uma regra do catálogo volta a ser oferecida pelo `rethink`
+quando ela vale para as suas respostas e você ainda não a decidiu: seja porque o catálogo ganhou a regra,
+seja porque uma resposta mudou. A regra que você rejeitou não volta como nova; ela só reaparece quando o
+`rethink` revisita o que foi rejeitado. Quem fez o setup antes da entrevista a responde pelo `rethink`.
+
 Fora de uma mudança de rumo, um ajuste pontual entra por um plano do tipo `rule`. Depois de uma
 mudança de rumo, use o `rethink`.

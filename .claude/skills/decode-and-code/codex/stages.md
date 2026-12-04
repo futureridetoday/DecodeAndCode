@@ -207,6 +207,12 @@ mudança de rumo.
   - Editar é mudar o texto ou o caminho de um item que continua valendo; o que deixa de valer é
     arquivado. Arquivar nunca apaga: o item guarda o motivo, e o nome fica reservado.
   - As instruções do time que contradizem a mudança são apontadas ao usuário, que as edita.
+  - A revisão pode partir da resposta da entrevista que mudou: os itens que dependiam dela vêm
+    primeiro, com o resultado que tiveram, e só são listados; manter, editar ou arquivar é do usuário.
+  - O catálogo novo oferece só o que o projeto ainda não decidiu; a regra já rejeitada volta apenas
+    pela regra de revisitar o rejeitado.
+  - O projeto com o setup feito antes da entrevista chega à norma pelo rethink, e a entrevista se
+    oferece no passo dos itens novos.
   - Valem as mesmas regras do setup para escrever no projeto.
 
 **Ver também:** Setup, Princípio, Guideline, Guardrail, Foundation, Mapa de recursos do projeto,

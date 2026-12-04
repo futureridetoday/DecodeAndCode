@@ -12,6 +12,7 @@ valem para as respostas (`regras`).
 
 from __future__ import annotations
 
+import copy
 import re
 import subprocess
 import unicodedata
@@ -291,6 +292,19 @@ def responder(arquivo: Path, chave: str, valores: list[str], origem: str,
               consideradas: list[str] | None = None, cat: dict | None = None) -> list[str] | None:
     """Grava a resposta, trocando a anterior da mesma chave. Devolve o ciclo das trocas, se houve um.
 
+    Ver `responder_afetando`, que também devolve os itens que dependiam do que mudou.
+    """
+    return responder_afetando(arquivo, chave, valores, origem, consideradas, cat)[0]
+
+
+def responder_afetando(arquivo: Path, chave: str, valores: list[str], origem: str,
+                       consideradas: list[str] | None = None,
+                       cat: dict | None = None) -> tuple[list[str] | None, list[tuple[str, str]]]:
+    """Como `responder`, e devolve `(ciclo, afetados)`: `[(chave do item, resultado)]` dos itens de
+    `## Decisões` que têm como premissa uma resposta que mudou ou foi apagada pela troca (`D-05`).
+
+    Resposta que só entra, ou que repete a anterior, não afeta item algum.
+
     `ValueError` — sem escrever — para chave ou opção desconhecida, resposta vazia, mais de três
     qualidades ou origem fora de `setup.ORIGENS_RESPOSTA`. Trocar o objetivo apaga a medida de
     sucesso; trocar as qualidades apaga as trocas que perderam o par (`D-05`).
@@ -303,6 +317,7 @@ def responder(arquivo: Path, chave: str, valores: list[str], origem: str,
     valores = [_limpar_valor(v) for v in valores]
     dados = _ler(arquivo)
     _validar(chave, valores, dados, cat)
+    antes = copy.deepcopy(dados)
 
     hoje = date.today().isoformat()
     anterior = dados.get(chave, {}).get("valores")
@@ -327,8 +342,18 @@ def responder(arquivo: Path, chave: str, valores: list[str], origem: str,
             dados.pop("outras-consideradas", None)
 
     _atualizar_derivados(dados, cat, hoje)
+    mudadas = {k for k, d in antes.items() if dados.get(k, {}).get("valores") != d["valores"]}
     _gravar(arquivo, dados, cat)
-    return _ciclo(dados, cat)
+    return _ciclo(dados, cat), _itens_afetados(arquivo, mudadas)
+
+
+def _itens_afetados(arquivo: Path, mudadas: set[str]) -> list[tuple[str, str]]:
+    """Os itens de `## Decisões` que citam em `## Premissas` alguma das respostas `mudadas`."""
+    if not mudadas:
+        return []
+    premissas = setup.premissas_de(arquivo)
+    resultados = setup.resultados(arquivo)
+    return [(item, resultados[item]) for item in resultados if mudadas & set(premissas.get(item, []))]
 
 
 def _atualizar_derivados(dados: dict[str, dict], cat: dict, hoje: str) -> None:
@@ -393,13 +418,15 @@ def _conferir(raiz: Path, arquivos: list[str], como_conferir: dict, textos: dict
     return {"conferida": True, "ocorrencias": ocorrencias, "total": total}
 
 
-def regras(arquivo: Path, cat: dict | None = None, conferir_em: Path | None = None) -> dict[str, list[dict]]:
+def regras(arquivo: Path, cat: dict | None = None, conferir_em: Path | None = None,
+           novas: bool = False) -> dict[str, list[dict]]:
     """`{entra: [...], sugerida: [...]}`: as regras cuja condição vale para as respostas.
 
     Regra em aberto (falta resposta) e regra falsa ficam de fora. Cada item é a regra sem
     `vale_quando`, mais `premissas`: as facetas citadas na condição que têm resposta. `## Decisões`
     não entra na conta. Com `conferir_em` (a raiz do projeto), cada item ganha `conferida`; a regra
-    com `como_conferir`, num repositório git, ganha também `ocorrencias` e `total`.
+    com `como_conferir`, num repositório git, ganha também `ocorrencias` e `total`. Com `novas`, só as
+    que ainda não estão em `## Decisões`, aceitas ou rejeitadas; `desde` só informa (`D-13`).
     """
     cat = cat or catalog.carregar()
     dados = _ler(arquivo)
@@ -407,7 +434,10 @@ def regras(arquivo: Path, cat: dict | None = None, conferir_em: Path | None = No
     saida: dict[str, list[dict]] = {forca: [] for forca in catalog.FORCAS}
     arquivos = _arquivos_do_git(conferir_em) if conferir_em is not None else None
     textos: dict[str, str | None] = {}
+    decididas = set(setup.decididas(arquivo)) if novas else set()
     for regra in cat["regras"]:
+        if regra["nome"] in decididas:
+            continue
         if catalog.avaliar(regra["vale_quando"], valores, cat) is not True:
             continue
         item = {k: v for k, v in regra.items() if k != "vale_quando"}

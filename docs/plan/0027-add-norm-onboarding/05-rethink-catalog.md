@@ -1,11 +1,11 @@
 ---
 unit_id: 0027-05
 unit_type: dev
-state: spec
+state: verified
 test: .claude/skills/decode-and-code/scripts/tests/test_rethink_catalog.py
-verified_at: ""
-approved_by: ""
-approved_at: ""
+verified_at: 2026-12-04
+approved_by: Bortoli Rafael
+approved_at: 2026-12-04
 ---
 
 # 0027-05 — rethink-catalog
