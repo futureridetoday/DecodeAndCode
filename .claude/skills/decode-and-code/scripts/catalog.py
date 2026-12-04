@@ -43,7 +43,9 @@ def _opcoes(lista, onde: str) -> None:
     if len(lista) > MAX_OPCOES:
         raise ValueError(f"{onde}: {len(lista)} opções, o máximo é {MAX_OPCOES}")
     for i, opcao in enumerate(lista):
-        _campos(opcao, ("id", "texto"), f"{onde}[{i}]")
+        _campos(opcao, ("id", "texto"), f"{onde}[{i}]", ("descricao",))
+        if "descricao" in opcao:
+            _texto(opcao["descricao"], f"{onde}[{i}].descricao")
 
 
 def _pergunta(pergunta, i: int) -> None:

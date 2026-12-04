@@ -3,23 +3,27 @@
   "perguntas": [
     {
       "chave": "objetivo",
-      "pergunta": "Para que o projeto existe?",
+      "pergunta": "O que este projeto precisa fazer pelo negócio?",
       "opcoes": [
         {
           "id": "validar-ideia",
-          "texto": "Validar uma ideia com usuários reais"
+          "texto": "Protótipo para testes",
+          "descricao": "Para saber se a ideia tem público antes de investir mais."
         },
         {
           "id": "vender-ou-captar",
-          "texto": "Vender ou captar contato"
-        },
-        {
-          "id": "automatizar-interno",
-          "texto": "Automatizar trabalho interno"
+          "texto": "Venda e prospecção",
+          "descricao": "Para gerar vendas, cadastros ou pedidos de contato."
         },
         {
           "id": "produto-operado",
-          "texto": "Ser um produto que se opera e cobra"
+          "texto": "Produto digital",
+          "descricao": "Para clientes usarem com frequência e pagarem por isso."
+        },
+        {
+          "id": "automatizar-interno",
+          "texto": "Suporte e automação",
+          "descricao": "Para a sua equipe trabalhar com menos tarefas manuais."
         }
       ]
     },

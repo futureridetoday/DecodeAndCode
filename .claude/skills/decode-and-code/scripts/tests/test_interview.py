@@ -377,6 +377,30 @@ class TestCatalogo(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pergunta"):
             catalog.carregar(self.gravar(interna))
 
+    def test_objetivo_na_ordem_aprovada_e_com_descricao(self):
+        """`L-09`: rótulo para quem é de negócio, e a descrição chega à pergunta."""
+        p = interview.proxima(setup.iniciar(self._projeto()))
+        self.assertEqual(p["pergunta"], "O que este projeto precisa fazer pelo negócio?")
+        self.assertEqual(
+            [(o["id"], o["texto"]) for o in p["opcoes"]],
+            [("validar-ideia", "Protótipo para testes"), ("vender-ou-captar", "Venda e prospecção"),
+             ("produto-operado", "Produto digital"), ("automatizar-interno", "Suporte e automação")],
+        )
+        self.assertTrue(all(o["descricao"].startswith("Para ") for o in p["opcoes"]))
+
+    def test_descricao_e_opcional_e_nao_vazia(self):
+        interna = json.loads(json.dumps(self.base))
+        del interna["perguntas"][0]["opcoes"][0]["descricao"]
+        catalog.carregar(self.gravar(interna))
+        interna["perguntas"][0]["opcoes"][0]["descricao"] = " "
+        with self.assertRaisesRegex(ValueError, "descricao"):
+            catalog.carregar(self.gravar(interna))
+
+    def _projeto(self) -> Path:
+        projeto = Path(self._tmp.name) / "projeto"
+        (projeto / ".claude").mkdir(parents=True)
+        return projeto
+
     def test_mais_de_4_opcoes_recusa(self):
         interna = json.loads(json.dumps(self.base))
         interna["perguntas"][0]["opcoes"] += [{"id": "a", "texto": "a"}]

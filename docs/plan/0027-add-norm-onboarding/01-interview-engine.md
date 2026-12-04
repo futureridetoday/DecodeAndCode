@@ -70,7 +70,8 @@ A suíte inteira continua verde.
 **Catálogo.** Raiz com exatamente `versao`, `perguntas`, `facetas`, `qualidades`, `implica` e `regras`.
 
 - `perguntas`: lista de `{chave, pergunta, opcoes}` ou `{chave, pergunta, opcoes_por}`. `opcoes` é uma
-  lista de até 4 `{id, texto}`. `opcoes_por` é `{objetivo: {<id do objetivo>: [até 4 {id, texto}]}}`.
+  lista de até 4 `{id, texto}`, com `descricao` opcional (`L-09`). `opcoes_por` é
+  `{objetivo: {<id do objetivo>: [até 4 {id, texto}]}}`.
 - `qualidades`: lista de `{id, texto, objetivos}`. `objetivos` é `{<id do objetivo>: posição}`, e a
   posição ordena as candidatas.
 - `facetas` é lista, `implica` é lista e `regras` é lista. Nesta unidade só se confere que são listas.
@@ -114,9 +115,15 @@ interpreta: gera-se a partir dos pares. Troca respondida com `outro:` não orden
 
 ### Conteúdo do catálogo
 
-**`objetivo`,** "Para que o projeto existe?": `validar-ideia` (validar uma ideia com usuários reais);
-`vender-ou-captar` (vender ou captar contato); `automatizar-interno` (automatizar trabalho interno);
-`produto-operado` (ser um produto que se opera e cobra).
+**`objetivo`,** "O que este projeto precisa fazer pelo negócio?", nesta ordem, com rótulo e descrição
+(`L-09`):
+
+| id | Rótulo | Descrição |
+|---|---|---|
+| `validar-ideia` | Protótipo para testes | Para saber se a ideia tem público antes de investir mais. |
+| `vender-ou-captar` | Venda e prospecção | Para gerar vendas, cadastros ou pedidos de contato. |
+| `produto-operado` | Produto digital | Para clientes usarem com frequência e pagarem por isso. |
+| `automatizar-interno` | Suporte e automação | Para a sua equipe trabalhar com menos tarefas manuais. |
 
 **`medida-de-sucesso`,** "Como se sabe que deu certo?", por objetivo:
 

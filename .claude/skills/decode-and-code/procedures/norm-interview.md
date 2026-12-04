@@ -43,8 +43,9 @@ Nas duas rotas nada se grava antes da revisão.
 ## A forma da pergunta
 
 Uma pergunta por vez, pela ferramenta de perguntas, e o Outro sempre à mão. O comando
-`interview-next` devolve a pergunta, e a skill a mostra no idioma da pessoa. Toda opção é resposta a
-algo que o produto faz ou vive, nunca ao código.
+`interview-next` devolve a pergunta, e a skill a mostra no idioma da pessoa: o `texto` da opção é o
+rótulo, e a `descricao`, quando há, vai como descrição da opção. Toda opção é resposta a algo que o
+produto faz ou vive, nunca ao código.
 
 - Objetivo e medida de sucesso: `interview-next --only-goal` até `fim`. Escopo e stack se perguntam só
   quando o inventário do `descobrir` não os mostra, e somam até duas perguntas.
