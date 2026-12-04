@@ -9,9 +9,9 @@ tags: [manutencao, readme, documentacao]
 # history
 author: Bortoli
 created: 2026-11-28
-status: draft
-version: 0.1.0
-updated: ""
+status: stable
+version: 1.0.0
+updated: "2026-12-04"
 
 # system
 scope: project
@@ -114,19 +114,20 @@ Ordem, inspirada nas referências:
 10. **Quando usar e quando não usar.** Por exemplo: não vale para mudança de uma linha.
 11. **Como saber que está funcionando.** Sinais observáveis, como o aviso de abertura, o huddle
     atualizado e as aprovações pedidas.
-12. **Evidência.** As 15 unidades de 15 e o teste do 3.0 num projeto real.
+12. **Evidência.** As 15 unidades de 15, o teste da 3.0 num projeto real e o teste do plano inteiro
+    da 3.1.
 13. **Licença e contribuição.**
 
 Tamanho-alvo: 150 a 200 linhas.
 
 ## 5. O que acontece com `docs/recursos/`
 
-Hoje são nove arquivos, 797 linhas, um por recurso. As abas cobrem o mesmo assunto, e manter os dois
+Eram nove arquivos, 797 linhas, um por recurso. As abas cobriam o mesmo assunto, e manter os dois
 seria fato em dois lugares.
 
-**Recomendação:** as abas absorvem `docs/recursos/`, e a pasta deixa de existir.
+**Feito:** as abas absorveram `docs/recursos/`, e a pasta deixou de existir.
 
-| Hoje | Vai para |
+| Era | Foi para |
 |---|---|
 | `decode.md` e `decode-and-code.md` | Como funciona e Comandos |
 | `setup.md` e `rethink.md` | Comandos e Personalização |
@@ -134,8 +135,8 @@ seria fato em dois lugares.
 | `hooks.md` | Personalização (o guardrail) e FAQ |
 | `create-principle.md`, `create-guideline.md` e `create-guardrail.md` | Personalização |
 
-Quem cita `docs/recursos/` passa a citar a aba: o `CLAUDE.md`, o README, as skills e o
-`empacotar.py`. Isso se confere por busca na hora de escrever.
+Quem citava `docs/recursos/` passou a citar a aba: o `CLAUDE.md`, o README, as skills e o
+`empacotar.py`.
 
 ## 6. Como o agente encontra a documentação
 

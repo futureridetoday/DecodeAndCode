@@ -51,8 +51,8 @@ No código, a mesma disciplina continua:
   **lacuna** (`L-XX`), registrada no plano. Antes de qualquer ação que não se desfaz, pede o seu sim.
 - **O estado vem do teste.** Se a unidade está pronta é o teste que diz, por script. Ninguém escreve
   isso à mão.
-- **Quem executa não commita.** O code entrega arquivos e um relatório. Versionar é de quem orquestra,
-  depois da sua aprovação.
+- **Um commit por tarefa, o push depois do seu sim.** O code commita ao fim de cada tarefa e entrega
+  um relatório. O push e o pull request só vêm depois que você aprova a entrega.
 
 ## Os recursos do projeto em cada fase
 
