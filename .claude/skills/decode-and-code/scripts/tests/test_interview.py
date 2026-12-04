@@ -92,18 +92,28 @@ class TestProxima(_Case):
         self.assertEqual(p["max"], 3)
         self.assertEqual(
             [o["id"] for o in p["opcoes"]],
-            ["rapidez-percebida", "facilidade-de-usar", "ficar-no-ar", "tempo-ate-lancar"],
+            ["experiencia-wow", "facilidade-de-usar", "ficar-no-ar", "tempo-ate-lancar"],
         )
         self.assertEqual(len(p["lista"]), 10)
-        self.responder("qualidades", ["rapidez-percebida", "ficar-no-ar"])
+        self.responder("qualidades", ["experiencia-wow", "ficar-no-ar"])
         p = self.proxima()
-        self.assertEqual(p["chave"], "troca-ficar-no-ar-rapidez-percebida")
-        self.assertEqual([o["id"] for o in p["opcoes"]], ["ficar-no-ar", "rapidez-percebida"])
-        self.responder("troca-ficar-no-ar-rapidez-percebida", ["ficar-no-ar"])
+        self.assertEqual(p["chave"], "troca-experiencia-wow-ficar-no-ar")
+        self.assertEqual([o["id"] for o in p["opcoes"]], ["experiencia-wow", "ficar-no-ar"])
+        self.responder("troca-experiencia-wow-ficar-no-ar", ["ficar-no-ar"])
         self.assertEqual(self.proxima(), {"fim": True})
 
+    def test_experiencia_wow_no_lugar_de_rapidez_percebida(self):
+        """`L-11`: a qualidade nova chega à pergunta com a descrição; a antiga saiu do catálogo."""
+        self.ate_qualidades()
+        p = self.proxima()
+        wow = next(o for o in p["opcoes"] if o["id"] == "experiencia-wow")
+        self.assertEqual(wow["texto"], "Experiência WOW")
+        self.assertEqual(wow["descricao"], "Causa um grande impacto na experiência do usuário.")
+        self.assertEqual(next(o for o in p["lista"] if o["id"] == "experiencia-wow"), wow)
+        self.assertNotIn("rapidez-percebida", {q["id"] for q in catalog.carregar()["qualidades"]})
+
     def test_toda_pergunta_tem_ate_4_opcoes(self):
-        self.com_qualidades("rapidez-percebida", "ficar-no-ar", "seguranca")
+        self.com_qualidades("experiencia-wow", "ficar-no-ar", "seguranca")
         while "fim" not in (p := self.proxima()):
             self.assertLessEqual(len(p["opcoes"]), 4)
             if p["chave"].startswith("troca-"):
@@ -150,7 +160,7 @@ class TestResponder(_Case):
             ("objetivo", []),
             ("objetivo", ["  "]),
             ("objetivo", ["outro:"]),
-            ("qualidades", ["rapidez-percebida", "ficar-no-ar", "seguranca", "privacidade"]),
+            ("qualidades", ["experiencia-wow", "ficar-no-ar", "seguranca", "privacidade"]),
             ("qualidades", ["nao-existe"]),
             ("troca-a-b", ["a"]),
         ]
@@ -164,7 +174,7 @@ class TestResponder(_Case):
         self.assertEqual(self.texto(), antes)
 
     def test_tres_qualidades_geram_tres_trocas_duas_uma_e_uma_nenhuma(self):
-        self.com_qualidades("rapidez-percebida", "ficar-no-ar", "seguranca")
+        self.com_qualidades("experiencia-wow", "ficar-no-ar", "seguranca")
         chaves = []
         while "fim" not in (p := self.proxima()):
             chaves.append(p["chave"])
@@ -173,9 +183,9 @@ class TestResponder(_Case):
                 break
         self.assertEqual(len(chaves), 3)
         self.assertEqual(len(set(chaves)), 3)
-        self.responder("qualidades", ["rapidez-percebida", "ficar-no-ar"])
+        self.responder("qualidades", ["experiencia-wow", "ficar-no-ar"])
         self.assertEqual(self.texto().count("| troca-"), 1)
-        self.responder("qualidades", ["rapidez-percebida"])
+        self.responder("qualidades", ["experiencia-wow"])
         self.assertEqual(self.proxima(), {"fim": True})
         self.assertEqual(self.texto().count("| troca-"), 0)
 
@@ -193,43 +203,43 @@ class TestResponder(_Case):
         self.assertEqual(self.proxima(), {"fim": True})
 
     def test_trocar_o_objetivo_apaga_a_medida_e_so_ela(self):
-        self.com_qualidades("rapidez-percebida", "ficar-no-ar")
-        self.responder("troca-ficar-no-ar-rapidez-percebida", ["ficar-no-ar"])
+        self.com_qualidades("experiencia-wow", "ficar-no-ar")
+        self.responder("troca-experiencia-wow-ficar-no-ar", ["ficar-no-ar"])
         self.responder("objetivo", ["vender-ou-captar"])  # mesmo valor: nada apaga
         self.assertIn("| medida-de-sucesso |", self.texto())
         self.responder("objetivo", ["validar-ideia"])
         texto = self.texto()
         self.assertNotIn("| medida-de-sucesso |", texto)
         self.assertIn("| qualidades |", texto)
-        self.assertIn("| troca-ficar-no-ar-rapidez-percebida |", texto)
+        self.assertIn("| troca-experiencia-wow-ficar-no-ar |", texto)
 
     def test_trocar_as_qualidades_apaga_so_as_trocas_sem_par(self):
-        self.com_qualidades("rapidez-percebida", "ficar-no-ar", "seguranca")
-        self.responder("troca-ficar-no-ar-rapidez-percebida", ["ficar-no-ar"])
+        self.com_qualidades("experiencia-wow", "ficar-no-ar", "seguranca")
+        self.responder("troca-experiencia-wow-ficar-no-ar", ["ficar-no-ar"])
         self.responder("troca-ficar-no-ar-seguranca", ["ficar-no-ar"])
-        self.responder("troca-rapidez-percebida-seguranca", ["seguranca"])
-        self.responder("qualidades", ["rapidez-percebida", "ficar-no-ar"])
+        self.responder("troca-experiencia-wow-seguranca", ["seguranca"])
+        self.responder("qualidades", ["experiencia-wow", "ficar-no-ar"])
         texto = self.texto()
-        self.assertIn("| troca-ficar-no-ar-rapidez-percebida | ficar-no-ar |", texto)
+        self.assertIn("| troca-experiencia-wow-ficar-no-ar | ficar-no-ar |", texto)
         self.assertNotIn("troca-ficar-no-ar-seguranca", texto)
-        self.assertNotIn("troca-rapidez-percebida-seguranca", texto)
+        self.assertNotIn("troca-experiencia-wow-seguranca", texto)
 
     def test_outro_vira_slug_na_chave_e_no_valor_vencedor(self):
-        self.com_qualidades("rapidez-percebida", "outro: Acessibilidade; total")
+        self.com_qualidades("experiencia-wow", "outro: Acessibilidade; total")
         p = self.proxima()
-        self.assertEqual(p["chave"], "troca-acessibilidade-total-rapidez-percebida")
+        self.assertEqual(p["chave"], "troca-acessibilidade-total-experiencia-wow")
         self.assertEqual(p["opcoes"][0], {"id": "acessibilidade-total", "texto": "Acessibilidade, total"})
         self.assertIn("outro: Acessibilidade, total", self.texto())
         self.responder(p["chave"], ["acessibilidade-total"])
-        self.assertIn("| troca-acessibilidade-total-rapidez-percebida | acessibilidade-total |", self.texto())
+        self.assertIn("| troca-acessibilidade-total-experiencia-wow | acessibilidade-total |", self.texto())
         self.assertEqual(setup.lint(self.arquivo), [])
 
     def test_outras_consideradas_sao_as_mostradas_e_nao_marcadas(self):
-        self.com_qualidades("rapidez-percebida", "outro: acessibilidade")
+        self.com_qualidades("experiencia-wow", "outro: acessibilidade")
         self.assertIn(
             "| outras-consideradas | facilidade-de-usar; ficar-no-ar; tempo-ate-lancar | pessoa |", self.texto()
         )
-        self.responder("qualidades", ["rapidez-percebida"], consideradas=["a", "rapidez-percebida"])
+        self.responder("qualidades", ["experiencia-wow"], consideradas=["a", "experiencia-wow"])
         self.assertIn("| outras-consideradas | a |", self.texto())
 
 
@@ -245,8 +255,8 @@ class TestRevisar(_Case):
 
     def setUp(self):
         super().setUp()
-        self.com_qualidades("rapidez-percebida", "ficar-no-ar")
-        self.responder("troca-ficar-no-ar-rapidez-percebida", ["ficar-no-ar"])
+        self.com_qualidades("experiencia-wow", "ficar-no-ar")
+        self.responder("troca-experiencia-wow-ficar-no-ar", ["ficar-no-ar"])
 
     def revisar(self, itens):
         return interview.revisar(self.arquivo, itens, self.projeto)

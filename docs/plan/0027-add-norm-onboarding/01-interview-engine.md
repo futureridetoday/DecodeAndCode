@@ -86,7 +86,7 @@ Catálogo: versão 1
 | chave | valores | origem | data |
 |---|---|---|---|
 | objetivo | vender-ou-captar | pessoa | 2026-12-02 |
-| qualidades | rapidez-percebida; outro: acessibilidade | pessoa | 2026-12-02 |
+| qualidades | experiencia-wow; outro: acessibilidade | pessoa | 2026-12-02 |
 | outras-consideradas | ficar-no-ar; tempo-ate-lancar | pessoa | 2026-12-02 |
 ```
 
@@ -139,12 +139,13 @@ interpreta: gera-se a partir dos pares. Troca respondida com `outro:` não orden
 
 | Objetivo | Ordem |
 |---|---|
-| `validar-ideia` | `tempo-ate-lancar`, `facilidade-de-mudar`, `facilidade-de-usar`, `custo-de-operacao`, `rapidez-percebida`, `dados-corretos` |
-| `vender-ou-captar` | `rapidez-percebida`, `facilidade-de-usar`, `ficar-no-ar`, `tempo-ate-lancar`, `custo-de-operacao`, `facilidade-de-mudar` |
-| `automatizar-interno` | `dados-corretos`, `facilidade-de-mudar`, `custo-de-operacao`, `facilidade-de-usar`, `tempo-ate-lancar`, `rapidez-percebida` |
+| `validar-ideia` | `tempo-ate-lancar`, `facilidade-de-mudar`, `facilidade-de-usar`, `custo-de-operacao`, `experiencia-wow`, `dados-corretos` |
+| `vender-ou-captar` | `experiencia-wow`, `facilidade-de-usar`, `ficar-no-ar`, `tempo-ate-lancar`, `custo-de-operacao`, `facilidade-de-mudar` |
+| `automatizar-interno` | `dados-corretos`, `facilidade-de-mudar`, `custo-de-operacao`, `facilidade-de-usar`, `tempo-ate-lancar`, `experiencia-wow` |
 | `produto-operado` | `ficar-no-ar`, `seguranca`, `aguentar-crescimento`, `facilidade-de-mudar`, `custo-de-operacao`, `facilidade-de-usar` |
 
-As dez qualidades são essas mais `privacidade`. Os textos: rapidez percebida, ficar no ar, segurança,
+As dez qualidades são essas mais `privacidade`. Os textos: Experiência WOW (com a descrição "Causa um grande impacto na
+experiência do usuário.", `L-11`), ficar no ar, segurança,
 privacidade, facilidade de mudar, facilidade de usar, custo de operação, tempo até lançar, dados
 corretos e aguentar crescimento. `interview-next` mostra as quatro primeiras que não são implícitas.
 

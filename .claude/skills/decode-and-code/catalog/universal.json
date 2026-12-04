@@ -251,8 +251,9 @@
   ],
   "qualidades": [
     {
-      "id": "rapidez-percebida",
-      "texto": "Rapidez percebida",
+      "id": "experiencia-wow",
+      "texto": "Experiência WOW",
+      "descricao": "Causa um grande impacto na experiência do usuário.",
       "objetivos": {
         "validar-ideia": 5,
         "vender-ou-captar": 1,

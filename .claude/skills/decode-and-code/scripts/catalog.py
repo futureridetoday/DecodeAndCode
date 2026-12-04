@@ -67,7 +67,9 @@ def _pergunta(pergunta, i: int) -> None:
 
 def _qualidade(qualidade, i: int) -> None:
     onde = f"qualidades[{i}]"
-    _campos(qualidade, ("id", "texto", "objetivos"), onde)
+    _campos(qualidade, ("id", "texto", "objetivos"), onde, ("descricao",))
+    if "descricao" in qualidade:
+        _texto(qualidade["descricao"], f"{onde}.descricao")
     objetivos = qualidade["objetivos"]
     if not isinstance(objetivos, dict) or not all(isinstance(p, int) for p in objetivos.values()):
         raise ValueError(f"{onde}.objetivos: esperado {{objetivo: posição}}")
