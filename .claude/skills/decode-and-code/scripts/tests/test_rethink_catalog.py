@@ -113,6 +113,19 @@ class TestItensAfetados(_Projeto):
         self.assertEqual(self.afetados(saida), ["conversao — aceita"])
 
 
+class TestDecisaoRegravada(_Projeto):
+    """Plano 0028: regra rejeitada no setup e aprovada no rethink deixa de aparecer como rejeitada."""
+
+    def test_regra_aprovada_no_rethink_nao_volta_como_rejeitada(self):
+        for chave, valor in (("objetivo", ["vender-ou-captar"]), ("medida-de-sucesso", ["taxa-de-conversao"]),
+                             ("estagio", ["mvp"]), ("custo-do-erro", ["proximo-deploy"])):
+            self.responder(chave, valor)
+        self.registrar("no-swallowed-errors", "rejeitada", ["custo-do-erro"])
+        self.registrar("no-swallowed-errors", "aceita", ["custo-do-erro"])
+        _, afetados = interview.responder_afetando(self.arquivo, "custo-do-erro", ["irreversivel"], "pessoa")
+        self.assertEqual(afetados, [("no-swallowed-errors", "aceita")])
+
+
 class TestRegrasNovas(_Projeto):
     """Critérios 3 e 4."""
 
