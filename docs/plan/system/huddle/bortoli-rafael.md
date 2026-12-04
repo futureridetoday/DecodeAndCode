@@ -325,6 +325,14 @@ No worktree, o dc.py instalado em ~/Code/DecodeAndCode resolve plan_root para o 
 
 O _planos.md projeta o 0027 como concluído, com status done no plano, assim que as cinco unidades foram aprovadas, mas o teste do plano inteiro (P8) ainda não foi feito: o _handoff.md o lista como pendência, e a correção 0028 foi aberta para entrar antes dele. A situação vem das unidades aprovadas e não enxerga o P8. Falta decidir se a projeção deve esperar o P8, ou se o P8 vira registro à parte.
 
+### H-37 · `divergência` · 2026-12-04 · Claude
+
+A skill diagnose, carregada de um worktree, resolve plan_root para o checkout principal (/Users/bortoli/Code/DecodeAndCode/docs/plan), porque o dc.py do caminho que o harness passa vive no checkout principal. Contornei rodando o dc.py do próprio worktree, que resolve a raiz certa; a correção seria resolver a raiz pelo diretório do projeto, não pela localização do script. Mesmo achado da H-35, agora na skill diagnose.
+
+### H-38 · `divergência` · 2026-12-04 · Claude
+
+dc.py aprovar-entrega 0028 (o plano hoje é o 0029, renumerado no merge com dev) falhou com 'aprovação de entrega é do formato 2; 0028 é do formato 1', embora o plano 0028 seja format_version: 2; com o caminho do plano funcionou. O relatório do code recomendou a forma com o número, então o alvo por número de plano pequeno resolve para outra coisa ou lê o formato errado.
+
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |

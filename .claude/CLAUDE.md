@@ -95,5 +95,6 @@ aprova (P2), `review-plan` escreve o plano técnico (P3), o humano o aprova e o 
 nova (P6), com o teste e a aprovação do humano em cada entrega (P7). Correção segue o módulo `fix`,
 pela skill `diagnose`.
 
-Quem executa uma unidade **entrega arquivos e relatório, não commita**. Se a execução revelar que a
+Quem executa commita ao fim de cada tarefa; push e PR só depois da aprovação da entrega, pelo
+usuário (codex, seção *Code*). Se a execução revelar que a
 unidade estava insuficiente, Claude para e propõe o ajuste, registrado como lacuna `L-XX` no plano.

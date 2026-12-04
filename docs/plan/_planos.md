@@ -57,6 +57,7 @@ Este arquivo é a **fonte da numeração**: o script lê o maior número em uso 
 | 0026 | [add-guided-norm-writing](0026-add-guided-norm-writing.md) | — |  | — | concluído | 2026-11-29 |
 | 0027 | [add-norm-onboarding](0027-add-norm-onboarding/0027-add-norm-onboarding.md) | — |  | — | concluído | 2026-12-02 |
 | 0028 | [fix-rethink-decision-update](0028-fix-rethink-decision-update.md) | — |  | — | concluído | 2026-12-04 |
+| 0029 | [fix-execution-commit-rule](0029-fix-execution-commit-rule.md) | — |  | — | concluído | 2026-12-04 |
 <!-- planos:end -->
 
 > A **situação** é projetada a partir do estado das unidades — `em desenvolvimento` enquanto houver

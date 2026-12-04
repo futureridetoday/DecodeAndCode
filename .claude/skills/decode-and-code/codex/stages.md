@@ -155,6 +155,8 @@ Guideline, Tabela de recursos do plano, Aprovação.
     registra a divergência no relatório da entrega e nunca reduz o escopo em silêncio.
   - Se o critério não se cumpre com o que a unidade ou a tarefa diz, ela é insuficiente e vira
     lacuna.
+  - Claude commita ao fim de cada tarefa, um commit por tarefa, no branch de trabalho. O push e o PR
+    só vêm depois da aprovação da entrega (P7), e quem os faz é o usuário.
   - Ação irreversível ou fora do repositório, como mudar um banco remoto ou publicar, pede o sim do
     usuário na hora, mesmo com o plano aprovado.
   - Achado fora do escopo não entra no plano: vira um pedido novo ou uma entrada no huddle.
