@@ -36,6 +36,13 @@ ALLOWED_TOOLS = (
     'Bash(python3 ${CLAUDE_SKILL_DIR}/dc.py *)"'
 )
 
+# O `code` commita ao fim de cada tarefa (plano 0028): libera `git add` e `git commit`, nunca `push` nem `gh`.
+ALLOWED_TOOLS_CODE = (
+    '"Read Write Edit Glob Grep Bash(git add *) Bash(git commit *) '
+    'Bash(python3 \\"${CLAUDE_SKILL_DIR}/dc.py\\" *) '
+    'Bash(python3 ${CLAUDE_SKILL_DIR}/dc.py *)"'
+)
+
 # O `decode` confere schema de recurso do Claude Code, então pede `WebFetch` restrito ao domínio da
 # documentação — o único campo em que difere das outras.
 ALLOWED_TOOLS_DECODE = (
@@ -71,7 +78,7 @@ TOPOLOGIA = {
     "code": {
         "modo": "code",
         "model": "sonnet",
-        "allowed-tools": ALLOWED_TOOLS,
+        "allowed-tools": ALLOWED_TOOLS_CODE,
         "disable-model-invocation": "false",
         "context": "fork",
         "agent": "general-purpose",
