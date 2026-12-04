@@ -61,12 +61,14 @@ O onboarding da norma (plano `0027`) tem o catálogo em `.claude/skills/decode-a
 que viaja no pacote, e dois scripts: `catalog.py` lê e valida o formato (campo desconhecido ou ausente
 recusa, com o nome do campo), e `interview.py` escolhe a próxima pergunta, grava as respostas em
 `## Respostas` do `setup.md` e monta a tela de revisão. Os comandos são `interview-next`,
-`interview-answer` e `interview-review`.
+`interview-answer` e `interview-review`. O `interview-next --chave <chave>` devolve a pergunta de uma
+chave já respondida, que o `rethink` usa para trocar a resposta, e o guardrail do catálogo sai com
+`coberta_por` quando um guardrail de `.claude/guardrails.json` já barra o exemplo proibido dele.
 
 ## Modelos
 
 **Sonnet é o padrão no `code`.** O `review` e o `derive` pedem julgamento denso — Opus. **Cada
-skill declara o seu no `model:` do frontmatter:** `review-plan`, `derive`, `decode`, `huddle`, `setup` e `rethink` em `opus`,
+skill declara o seu no `model:` do frontmatter:** `review-plan`, `derive`, `decode`, `diagnose`, `huddle`, `setup` e `rethink` em `opus`,
 `code` em `sonnet`.
 
 Medido em 2026-10-15 (Claude Code 2.1.300, pacote carregado com `claude -p --plugin-dir`): sem

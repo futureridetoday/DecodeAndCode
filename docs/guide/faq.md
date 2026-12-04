@@ -79,6 +79,12 @@ que não basta. O método nunca decide essas coisas por você.
 Porque a permissão que deixa a skill rodar os comandos dela só vale no turno em que ela carrega. O
 seu sim roda comandos, e respondendo pela skill eles não pedem permissão um a um.
 
+### Escolhi a opção de escrever, dei Enter sem texto, e a skill parou. E agora?
+
+O Claude Code trata a resposta vazia como recusa da pergunta, e a skill encerra o turno. Nada se
+perde: responda com `/decode-and-code:<skill> <resposta>`, por exemplo
+`/decode-and-code:setup Público`, e ela continua da pergunta em que parou.
+
 ### Como corrijo um defeito?
 
 Com `/decode-and-code:diagnose <defeito>`. O diagnóstico reproduz o defeito e escreve um plano
@@ -87,8 +93,8 @@ mínimo, e o `code` começa pelo teste que falha antes do ajuste e passa depois.
 
 ### Quem faz o commit?
 
-Você, ou quem orquestra o trabalho, depois da aprovação. Quem executa uma unidade entrega arquivos e
-relatório, e não commita.
+Quem executa, ao fim de cada tarefa: o relatório da entrega lista os commits. O push e o pull request
+só vêm depois que você aprova a entrega.
 
 ## Personalizar
 

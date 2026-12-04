@@ -136,6 +136,9 @@ ou para um experimento que não vai para o repositório. Nesses casos, fale dire
   uma pergunta sobre o conteúdo da unidade.
 - Antes da 3.0, o plugin rodou numa cópia de um projeto real que já usava o método, da migração ao
   code. Os erros que esse teste achou foram corrigidos antes da release.
+- Antes da 3.1, a entrevista do setup rodou num projeto novo e num projeto real, cada um seguido de um
+  `rethink`. Das regras sugeridas, quem respondeu aceitou 5 de 7 no primeiro e 6 de 6 no segundo, e
+  os erros achados foram corrigidos antes da release.
 
 ## Licença e contribuição
 

@@ -59,7 +59,8 @@ corrige. Antes da revisão, cada regra que o código consegue conferir é confro
 git não ignora, e você vê quantas ocorrências há, em `arquivo:linha`, nunca o trecho. Para a regra violada,
 você escolhe **Adotar com plano de correção** ou **Descartar**. A primeira registra "correção pendente", e
 o setup recomenda um `decode` para cada uma, sem criar plano. Regra sem conferência automática o setup
-avisa que não se confere sozinha.
+avisa que não se confere sozinha. Quando um guardrail do projeto já barra o que um guardrail do
+catálogo barraria, você vê o nome dele ao lado, e decide se o do catálogo ainda acrescenta algo.
 
 O que já existe no projeto é registrado como existente, e o setup segue só com o que é novo. É
 retomável: o que já foi decidido não volta. O estado fica em `docs/plan/system/setup.md`.
@@ -131,16 +132,18 @@ sessão à parte, sem o histórico da conversa, como faria alguém que chega ago
 1. Confere a entrada: a unidade está completa, e as unidades de que ela depende já tiveram a entrega
    aprovada.
 2. Lê a unidade e as guidelines dela.
-3. Escreve o teste e o código pelo critério de aceite, tocando só os arquivos declarados.
+3. Escreve o teste e o código pelo critério de aceite, tocando só os arquivos declarados, e commita
+   ao fim de cada tarefa.
 4. Roda o teste e projeta o estado.
 5. Devolve um relatório:
    - os arquivos alterados;
+   - os commits, um por tarefa;
    - a saída do teste;
    - uma afirmação medida por outro caminho;
    - as divergências e as lacunas.
 
 Se a unidade não basta, para e propõe o ajuste como lacuna. Antes do que não se desfaz, pede o seu
-sim. Não commita.
+sim. O push e o pull request ficam para depois da sua aprovação.
 
 ## code aprovar
 
@@ -182,15 +185,18 @@ roda quando você o chama. [Como o huddle funciona →](huddle.md)
 /decode-and-code:rethink <o que mudou>
 ```
 
-Depois de uma mudança de rumo: outro objetivo, outra tecnologia ou outra forma de trabalhar. Exige o
-setup concluído. Só roda quando você o chama.
+Depois de uma mudança de rumo. Sem argumento, ele pergunta o que mudou: **o objetivo**, **o contexto**
+(estágio, quem mantém, dados, exposição ou custo do erro), **a stack** ou **o jeito de trabalhar**.
+Exige o setup concluído. Só roda quando você o chama.
 
 1. Reescreve o perfil, se o objetivo, o escopo ou a stack mudou. Se o projeto tem as respostas da
-   entrevista, você diz quais mudaram, e o `rethink` lista os itens que dependiam delas.
+   entrevista, você as vê todas e escolhe quais mudaram. Cada uma volta com as opções do catálogo, e o
+   `rethink` lista os itens que dependiam dela.
 2. Revisa cada princípio, guideline e guardrail existente: **Manter**, **Editar** ou **Arquivar**,
    com o motivo. Os itens que dependiam da resposta que mudou vêm primeiro.
 3. Revisa a foundation: o padrão de código e o mapa de recursos.
-4. Sugere os itens novos, ou deixa você escrevê-los com a ajuda do Claude. Mostra só as regras do
+4. Sugere princípios e guidelines novos, ou deixa você escrevê-los com a ajuda do Claude. Guardrail
+   novo vem só do catálogo ou escrito por você: o `rethink` não o inventa. Mostra só as regras do
    catálogo que valem para o projeto e que você ainda não decidiu. Se o setup foi feito antes da
    entrevista, oferece a entrevista aqui, sem refazer o setup.
 5. Lista os planos abertos que citam um item retirado.

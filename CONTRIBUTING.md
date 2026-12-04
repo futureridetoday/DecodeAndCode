@@ -17,13 +17,17 @@ roda em 3.10 fixo, e é ele que prova a compatibilidade com o Cowork
 - O branch `dev` é o default e recebe todo o trabalho, por pull request.
 - O `main` é produção: só recebe a promoção do `dev` na release.
 - Trabalho novo passa pelo próprio método, começando por `/decode-and-code:decode`.
+- Quem executa commita ao fim de cada tarefa. O push e o pull request só vêm depois da aprovação da
+  entrega.
 
 ## Manter o plugin
 
 O que só serve a quem mantém o plugin está em [`docs/maintenance/`](docs/maintenance/):
 
-- o guia do codex;
-- o empacotamento;
+- o [guia do codex](docs/maintenance/codex-guide.md);
+- o [empacotamento](docs/maintenance/packaging.md);
 - o [procedimento de release](docs/maintenance/release.md);
-- os módulos;
-- a fronteira entre skills e scripts.
+- os [módulos](docs/maintenance/modules.md);
+- a [fronteira entre skills e scripts](docs/maintenance/skills-and-scripts.md);
+- a [ativação das instruções](docs/maintenance/activation.md);
+- a [arquitetura do README e das abas](docs/maintenance/readme-architecture.md).

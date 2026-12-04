@@ -23,7 +23,9 @@ produto, e você a aprova ou rejeita antes de qualquer gravação.
 - **Entra** é a regra que vale para as suas respostas e vai ao pacote; **sugerida** o Claude oferece
   uma por vez.
 - **Gerada** é a guideline que o Claude propõe para o que o catálogo não cobre, citando a sua
-  resposta. Guardrail nunca é gerado.
+  resposta. Guardrail nunca é gerado, nem no `setup` nem no `rethink`: vem do catálogo ou de você.
+- **Já coberta** é o guardrail do catálogo cujo exemplo proibido um guardrail do projeto já barra. Ele
+  aparece com o nome do que já existe, e você decide se ainda acrescenta algo.
 - Cada regra aceita registra as respostas de que depende, em `docs/plan/system/setup.md`, e o setup
   anota a versão do catálogo que você viu.
 - O catálogo não tem nada do seu projeto, e a regra gerada nunca volta a ele.
