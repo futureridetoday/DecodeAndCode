@@ -43,7 +43,9 @@ def _opcoes(lista, onde: str) -> None:
     if len(lista) > MAX_OPCOES:
         raise ValueError(f"{onde}: {len(lista)} opções, o máximo é {MAX_OPCOES}")
     for i, opcao in enumerate(lista):
-        _campos(opcao, ("id", "texto"), f"{onde}[{i}]")
+        _campos(opcao, ("id", "texto"), f"{onde}[{i}]", ("descricao",))
+        if "descricao" in opcao:
+            _texto(opcao["descricao"], f"{onde}[{i}].descricao")
 
 
 def _pergunta(pergunta, i: int) -> None:
@@ -65,7 +67,9 @@ def _pergunta(pergunta, i: int) -> None:
 
 def _qualidade(qualidade, i: int) -> None:
     onde = f"qualidades[{i}]"
-    _campos(qualidade, ("id", "texto", "objetivos"), onde)
+    _campos(qualidade, ("id", "texto", "objetivos"), onde, ("descricao",))
+    if "descricao" in qualidade:
+        _texto(qualidade["descricao"], f"{onde}.descricao")
     objetivos = qualidade["objetivos"]
     if not isinstance(objetivos, dict) or not all(isinstance(p, int) for p in objetivos.values()):
         raise ValueError(f"{onde}.objetivos: esperado {{objetivo: posição}}")

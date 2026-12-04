@@ -70,7 +70,8 @@ A suíte inteira continua verde.
 **Catálogo.** Raiz com exatamente `versao`, `perguntas`, `facetas`, `qualidades`, `implica` e `regras`.
 
 - `perguntas`: lista de `{chave, pergunta, opcoes}` ou `{chave, pergunta, opcoes_por}`. `opcoes` é uma
-  lista de até 4 `{id, texto}`. `opcoes_por` é `{objetivo: {<id do objetivo>: [até 4 {id, texto}]}}`.
+  lista de até 4 `{id, texto}`, com `descricao` opcional (`L-09`). `opcoes_por` é
+  `{objetivo: {<id do objetivo>: [até 4 {id, texto}]}}`.
 - `qualidades`: lista de `{id, texto, objetivos}`. `objetivos` é `{<id do objetivo>: posição}`, e a
   posição ordena as candidatas.
 - `facetas` é lista, `implica` é lista e `regras` é lista. Nesta unidade só se confere que são listas.
@@ -85,7 +86,7 @@ Catálogo: versão 1
 | chave | valores | origem | data |
 |---|---|---|---|
 | objetivo | vender-ou-captar | pessoa | 2026-12-02 |
-| qualidades | rapidez-percebida; outro: acessibilidade | pessoa | 2026-12-02 |
+| qualidades | experiencia-wow; outro: acessibilidade | pessoa | 2026-12-02 |
 | outras-consideradas | ficar-no-ar; tempo-ate-lancar | pessoa | 2026-12-02 |
 ```
 
@@ -99,7 +100,8 @@ a de `## Decisões`, e `respostas` são chaves de `## Respostas` separadas por `
 **Comandos.** Saem `0`; `1` quando recusam; `2` com stdin vazio, JSON incompleto ou `setup.md` ausente.
 
 - `interview-next [--only-goal]` imprime `{chave, pergunta, varias, max, opcoes}`. Em `qualidades`, traz
-  também `lista`, com todas as qualidades, para enquadrar o Outro. Com objetivo em Outro, `opcoes` vem
+  também `lista`, com todas as qualidades, para reconhecer no Outro uma qualidade do catálogo; o
+  que não é qualidade dela se grava como `outro: <texto>` (`L-10`). Com objetivo em Outro, `opcoes` vem
   vazia na medida e nas qualidades, e quem formula até 4 é a skill. Nas trocas, `opcoes` são as duas
   qualidades, e a skill escreve o preço de cada uma.
 - `interview-answer` lê `{chave, valores, origem}`; `valores` é lista. `consideradas`, opcional, é a lista
@@ -114,9 +116,15 @@ interpreta: gera-se a partir dos pares. Troca respondida com `outro:` não orden
 
 ### Conteúdo do catálogo
 
-**`objetivo`,** "Para que o projeto existe?": `validar-ideia` (validar uma ideia com usuários reais);
-`vender-ou-captar` (vender ou captar contato); `automatizar-interno` (automatizar trabalho interno);
-`produto-operado` (ser um produto que se opera e cobra).
+**`objetivo`,** "O que este projeto precisa fazer pelo negócio?", nesta ordem, com rótulo e descrição
+(`L-09`):
+
+| id | Rótulo | Descrição |
+|---|---|---|
+| `validar-ideia` | Protótipo para testes | Para saber se a ideia tem público antes de investir mais. |
+| `vender-ou-captar` | Venda e prospecção | Para gerar vendas, cadastros ou pedidos de contato. |
+| `produto-operado` | Produto digital | Para clientes usarem com frequência e pagarem por isso. |
+| `automatizar-interno` | Suporte e automação | Para a sua equipe trabalhar com menos tarefas manuais. |
 
 **`medida-de-sucesso`,** "Como se sabe que deu certo?", por objetivo:
 
@@ -131,12 +139,13 @@ interpreta: gera-se a partir dos pares. Troca respondida com `outro:` não orden
 
 | Objetivo | Ordem |
 |---|---|
-| `validar-ideia` | `tempo-ate-lancar`, `facilidade-de-mudar`, `facilidade-de-usar`, `custo-de-operacao`, `rapidez-percebida`, `dados-corretos` |
-| `vender-ou-captar` | `rapidez-percebida`, `facilidade-de-usar`, `ficar-no-ar`, `tempo-ate-lancar`, `custo-de-operacao`, `facilidade-de-mudar` |
-| `automatizar-interno` | `dados-corretos`, `facilidade-de-mudar`, `custo-de-operacao`, `facilidade-de-usar`, `tempo-ate-lancar`, `rapidez-percebida` |
+| `validar-ideia` | `tempo-ate-lancar`, `facilidade-de-mudar`, `facilidade-de-usar`, `custo-de-operacao`, `experiencia-wow`, `dados-corretos` |
+| `vender-ou-captar` | `experiencia-wow`, `facilidade-de-usar`, `ficar-no-ar`, `tempo-ate-lancar`, `custo-de-operacao`, `facilidade-de-mudar` |
+| `automatizar-interno` | `dados-corretos`, `facilidade-de-mudar`, `custo-de-operacao`, `facilidade-de-usar`, `tempo-ate-lancar`, `experiencia-wow` |
 | `produto-operado` | `ficar-no-ar`, `seguranca`, `aguentar-crescimento`, `facilidade-de-mudar`, `custo-de-operacao`, `facilidade-de-usar` |
 
-As dez qualidades são essas mais `privacidade`. Os textos: rapidez percebida, ficar no ar, segurança,
+As dez qualidades são essas mais `privacidade`. Os textos: Experiência WOW (com a descrição "Causa um grande impacto na
+experiência do usuário.", `L-11`), ficar no ar, segurança,
 privacidade, facilidade de mudar, facilidade de usar, custo de operação, tempo até lançar, dados
 corretos e aguentar crescimento. `interview-next` mostra as quatro primeiras que não são implícitas.
 

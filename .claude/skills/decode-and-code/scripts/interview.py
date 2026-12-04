@@ -157,6 +157,11 @@ def _implicitas(dados: dict[str, dict], cat: dict) -> list[str]:
     return achadas
 
 
+def _opcao(qualidade: dict) -> dict:
+    """A qualidade como opção da pergunta: id, texto e, quando há, a descrição (`L-11`)."""
+    return {k: qualidade[k] for k in ("id", "texto", "descricao") if k in qualidade}
+
+
 def _candidatas(cat: dict, objetivo: str | None, implicitas: list[str] = ()) -> list[dict]:
     if objetivo is None:
         return []
@@ -205,9 +210,8 @@ def proxima(arquivo: Path, so_objetivo: bool = False, cat: dict | None = None) -
     if "qualidades" not in dados:
         p = _pergunta(cat, "qualidades")
         return {"chave": "qualidades", "pergunta": p["pergunta"], "varias": True, "max": MAX_QUALIDADES,
-                "opcoes": [{"id": q["id"], "texto": q["texto"]} for q in _candidatas(cat, objetivo, implicitas)],
-                "lista": [{"id": q["id"], "texto": q["texto"]} for q in cat["qualidades"]
-                          if q["id"] not in implicitas]}
+                "opcoes": [_opcao(q) for q in _candidatas(cat, objetivo, implicitas)],
+                "lista": [_opcao(q) for q in cat["qualidades"] if q["id"] not in implicitas]}
 
     qualidades = _qualidades(dados, cat)
     ciclo = _ciclo(dados, cat)

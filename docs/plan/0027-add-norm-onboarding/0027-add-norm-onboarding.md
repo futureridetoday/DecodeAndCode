@@ -367,7 +367,8 @@ reprova o plano: vai para o huddle.
 
 As `L-01` a `L-03` foram achadas no derive, em 2026-12-02, e o destino de cada uma foi aprovado com as
 unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a aprovou em 2026-12-02. As
-`L-05` e `L-06` vieram do huddle de 2026-12-03 (`H-31` e `H-32`), aprovadas por Bortoli Rafael na conversa. A `L-07` foi achada no teste da entrega da `03`, e Bortoli Rafael a aprovou em 2026-12-03.
+`L-05` e `L-06` vieram do huddle de 2026-12-03 (`H-31` e `H-32`), aprovadas por Bortoli Rafael na conversa. A `L-07` foi achada no teste da entrega da `03`, e Bortoli Rafael a aprovou em 2026-12-03. As `L-09` a
+`L-11` foram achadas no P8, no setup do projeto novo, e Bortoli Rafael as aprovou em 2026-12-04.
 
 | # | Lacuna | Destino |
 |---|---|---|
@@ -378,6 +379,9 @@ unidades. A `L-04` foi achada no teste da entrega da `02`, e Bortoli Rafael a ap
 | L-05 | Na revisão do setup, **Mudar uma resposta** volta à etapa 4 e nada manda regravar o perfil: trocar o objetivo ali deixa `## Perfil` com o antigo e `## Respostas` com o novo. A `05` já escreve o passo no rethink | Na `03`, a skill `setup` diz em **Mudar uma resposta** que, se o objetivo mudou, o `setup-perfil` roda de novo — a mesma frase da `05` |
 | L-06 | O `interview-review` mostra o id da resposta (`vender-ou-captar`), não o texto da opção, e a saída vai inteira para a pessoa ler antes do sim; com as facetas da `03`, os ids se multiplicam | Na `03`, a revisão mostra o texto da opção, lido do catálogo; o id fica só onde não há opção, como a resposta livre |
 | L-07 | A skill manda a proposta do item como objeto, e o `interview-review` a imprime como dict do Python (`{'nome': ...}`), regex do guardrail inclusive; a pessoa aprova lendo esse texto | Na `03`, a revisão mostra a proposta em objeto campo a campo; a proposta em texto fica como está |
+| L-09 | As opções do objetivo não se entendem sem conhecer o método: "Validar uma ideia" é amplo, "Automatizar trabalho interno" não diz o que é, e quem é de negócio não sabe qual escolher | Na `01`, a pergunta vira "O que este projeto precisa fazer pelo negócio?", as opções ganham rótulo novo, ordem nova e uma `descricao` opcional, que a skill mostra como descrição da opção; os ids ficam |
+| L-10 | No setup, a qualidade escrita no Outro ("Experiência sexy") foi enquadrada à força em qualidades do catálogo, com a frase "a entrevista trabalha com uma lista fechada": o procedimento resume a `lista` em "enquadra o Outro", e o motor já aceita `outro: <texto>` | Na `01`, a spec diz para que serve a `lista`; na `02`, o procedimento da entrevista diz que a `lista` só reconhece a qualidade do catálogo que a pessoa escreveu, e o resto se grava como ela escreveu |
+| L-11 | A qualidade "Rapidez percebida" não diz o que o projeto de quem é de negócio busca; o que se queria nomear é o impacto da experiência | Na `01`, `rapidez-percebida` sai e entra `experiencia-wow`, "Experiência WOW", com a descrição "Causa um grande impacto na experiência do usuário." e a mesma posição por objetivo; a qualidade também aceita `descricao`. Quem precisar da rapidez percebida a escreve no Outro |
 
 ## Aprovação das unidades
 
