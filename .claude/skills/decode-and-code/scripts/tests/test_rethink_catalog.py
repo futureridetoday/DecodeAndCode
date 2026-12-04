@@ -190,6 +190,57 @@ class TestSetupAntigo(_Projeto):
         self.assertEqual(json.loads(self.dc("interview-next").stdout)["chave"], "medida-de-sucesso")
 
 
+class TestPerguntaDeUmaChave(_Projeto):
+    """`L-13`: a pergunta de uma chave já respondida, para o rethink trocar a resposta."""
+
+    def setUp(self):
+        super().setUp()
+        self.responder("objetivo", ["vender-ou-captar"])
+        self.responder("medida-de-sucesso", ["taxa-de-conversao"])
+        self.responder("estagio", ["exploracao"])
+
+    def test_faceta_respondida_volta_com_as_opcoes_do_catalogo(self):
+        p = interview.pergunta(self.arquivo, "estagio")
+        self.assertEqual(p["chave"], "estagio")
+        self.assertEqual([o["id"] for o in p["opcoes"]], ["exploracao", "mvp", "producao"])
+
+    def test_objetivo_medida_e_qualidades(self):
+        self.assertEqual(interview.pergunta(self.arquivo, "objetivo")["max"], 1)
+        medida = interview.pergunta(self.arquivo, "medida-de-sucesso")
+        self.assertEqual(medida["opcoes"][0]["id"], "taxa-de-conversao")
+        self.assertIn("lista", interview.pergunta(self.arquivo, "qualidades"))
+
+    def test_pergunta_que_nao_vale_ou_chave_desconhecida_recusa(self):
+        self.responder("estagio", ["producao"])
+        with self.assertRaisesRegex(ValueError, "horizonte"):
+            interview.pergunta(self.arquivo, "horizonte")
+        with self.assertRaisesRegex(ValueError, "orcamento"):
+            interview.pergunta(self.arquivo, "orcamento")
+
+    def test_pelo_dc(self):
+        saida = self.dc("interview-next", "--chave", "estagio")
+        self.assertEqual(json.loads(saida.stdout)["chave"], "estagio")
+
+
+class TestGuardrailCoberto(_Projeto):
+    """`L-12`: guardrail do catálogo cujo exemplo proibido um guardrail do projeto já barra."""
+
+    def guardrails(self, detector):
+        (self.projeto / ".claude" / "guardrails.json").write_text(json.dumps({"regras": [
+            {"nome": "chave-de-api", "ferramenta": "^(Write|Edit)$", "detector": detector,
+             "mensagem": "não"}]}), encoding="utf-8")
+        setup.gravar_respostas(self.arquivo, catalog.carregar()["versao"],
+                               [("dados", ["pagamento"], "pessoa", "2026-12-04")])
+        itens = interview.regras(self.arquivo, conferir_em=self.projeto)["entra"]
+        return next(r for r in itens if r["nome"] == "no-literal-secret")
+
+    def test_coberto_cita_o_guardrail_do_projeto(self):
+        self.assertEqual(self.guardrails(r"\bAKIA[0-9A-Z]{16}\b")["coberta_por"], ["chave-de-api"])
+
+    def test_sem_sobreposicao_nao_ha_campo(self):
+        self.assertNotIn("coberta_por", self.guardrails(r"nunca-casa-isto"))
+
+
 class TestSkillRethink(unittest.TestCase):
     """Critério 6."""
 
@@ -218,6 +269,21 @@ class TestSkillRethink(unittest.TestCase):
     def test_registro_nos_dois_lugares(self):
         self.assertIn("setup-registrar", self.passo(4))
         self.assertIn("rethink-record", self.passo(4))
+
+    def test_passo_0_e_1_chegam_a_qualquer_resposta(self):
+        """`L-13`."""
+        self.assertIn("Mudou o contexto", self.passo(0))
+        self.assertIn("interview-next --chave", self.passo(1))
+
+    def test_passo_4_nao_sugere_guardrail(self):
+        """`L-14`: guardrail novo vem só do catálogo ou da pessoa (`R-05`)."""
+        passo = " ".join(self.passo(4).split())
+        self.assertNotIn("sugira itens novos para as três camadas", passo)
+        self.assertIn("rethink não sugere guardrail", passo)
+
+    def test_guardrail_coberto_se_mostra(self):
+        """`L-12`."""
+        self.assertIn("coberta_por", self.passo(4))
 
     def test_passo_5_roda_catalog_seen(self):
         self.assertIn("catalog-seen", self.passo(5))
