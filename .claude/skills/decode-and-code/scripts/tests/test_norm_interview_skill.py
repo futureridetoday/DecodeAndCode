@@ -123,6 +123,13 @@ class TestProcedimentoEntrevista(unittest.TestCase):
                 self.assertNotIn("não passa vira guideline", texto)
                 self.assertNotIn("não passa, vira guideline", texto)
 
+    def test_o_outro_em_qualidades_grava_o_que_a_pessoa_escreveu(self):
+        """`L-10`: a `lista` só reconhece qualidade do catálogo; o resto vai como a pessoa escreveu."""
+        texto = " ".join(_PROCEDIMENTO.read_text(encoding="utf-8").split())
+        self.assertNotIn("`lista` enquadra o Outro", texto)
+        self.assertIn("`outro: <texto>`, como a pessoa escreveu", texto)
+        self.assertIn("nunca a encaixa à força", texto)
+
     def test_o_procedimento_diz_as_origens_da_resposta(self):
         texto = _PROCEDIMENTO.read_text(encoding="utf-8")
         trecho = texto[texto.index("## A forma da pergunta"):texto.index("## As três regras da troca")]

@@ -50,9 +50,11 @@ produto faz ou vive, nunca ao código.
 - Objetivo e medida de sucesso: `interview-next --only-goal` até `fim`. Escopo e stack se perguntam só
   quando o inventário do `descobrir` não os mostra, e somam até duas perguntas.
 - Contexto, qualidades e trocas: `interview-next` até `fim`. O contexto vem primeiro, entre a medida de
-  sucesso e as qualidades. Em `qualidades`, `lista` enquadra o Outro; as qualidades que o contexto já
-  garante não aparecem ali. Com o
-  objetivo em Outro, `opcoes` vem vazia, e a skill formula até quatro.
+  sucesso e as qualidades. Em `qualidades`, o Outro grava o que a pessoa escreveu: se o texto é uma
+  qualidade da `lista`, vai o id dela; senão, vai `outro: <texto>`, como a pessoa escreveu. Na dúvida,
+  a skill pergunta uma vez se é aquela qualidade da `lista`, e nunca a encaixa à força. As qualidades
+  que o contexto já garante não aparecem ali. Com o objetivo em Outro, `opcoes` vem vazia, e a skill
+  formula até quatro.
 - Cada resposta vai por `interview-answer`, com o JSON `{chave, valores, origem}`; `consideradas` entra
   quando a skill mesma formulou as opções. `origem` é `pessoa`, no que ela respondeu, mesmo escolhendo
   uma opção do catálogo, ou `código`, no que foi lido do projeto.
