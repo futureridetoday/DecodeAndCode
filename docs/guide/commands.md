@@ -30,19 +30,36 @@ turno em que ela carrega, e o seu sim roda comandos.
 ```
 
 O primeiro uso do método no projeto. Uma sugestão por vez, cada uma com **Aprovar**, **Editar** ou
-**Rejeitar**, e nada é gravado antes do seu sim.
+**Rejeitar**. No setup, **Aprovar** põe o item num pacote: nada é gravado antes da revisão e do seu sim.
+
+Depois do huddle, você escolhe a rota: **Responder perguntas** ou **Escrever eu mesma**, e a escrita
+fica disponível a qualquer momento. Respondendo, você diz o contexto do projeto (estágio, horizonte,
+quem o mantém, que dados trata, quem chega até ele e o que um erro custa), as qualidades que o guiam e
+as trocas entre elas. Os princípios saem das qualidades e das trocas; as guidelines e os guardrails
+universais, do contexto, cada um com a linha do que evita. A entrevista tem até 12 perguntas, e só se
+pergunta o que decide alguma regra. Escrevendo, diz a regra com as suas
+palavras, e o Claude a formula no formato do tipo.
 
 1. **Pré-condições:** prepara as pastas e propõe habilitar o plugin no escopo do projeto. Num projeto
    que usava a 2.x, conduz a migração antes de tudo.
-2. **Perfil:** o objetivo, o escopo e a stack do projeto.
+2. **Objetivo e perfil:** o objetivo, a medida de sucesso, e o escopo e a stack quando o projeto não
+   os mostra.
 3. **Huddle:** inicia o seu.
-4. **Princípios:** o primeiro sai do objetivo do projeto; os outros, do que você diz que nunca pode
-   ser violado.
-5. **Foundation:** o padrão de código e o mapa de recursos do projeto, com a permissão de uso de
-   cada recurso.
-6. **Guidelines.**
-7. **Guardrails.**
-8. **Fecho:** a explicação do método e o encerramento.
+4. **Rota e perguntas:** a escolha da rota e, em quem responde, o contexto, as qualidades e as trocas.
+5. **Pacote:** os princípios, a foundation, as guidelines e os guardrails, sem gravar. As regras do catálogo
+   entram ou são sugeridas, uma por vez.
+6. **Revisão:** as respostas e os itens, para **Aprovar tudo**, **Rever item a item** ou **Mudar uma
+   resposta**.
+7. **Gravação:** depois do sim, na ordem princípios, foundation, guidelines e guardrails.
+8. **Fecho:** a explicação do método, o registro da versão do catálogo que você viu e o encerramento.
+
+**Projeto em andamento.** Com código no projeto, o Claude lê sinais dele (autores no git, tags, CI,
+deploy e dependências) e propõe a resposta de cada faceta como hipótese, citando o sinal; você confirma ou
+corrige. Antes da revisão, cada regra que o código consegue conferir é confrontada com os arquivos que o
+git não ignora, e você vê quantas ocorrências há, em `arquivo:linha`, nunca o trecho. Para a regra violada,
+você escolhe **Adotar com plano de correção** ou **Descartar**. A primeira registra "correção pendente", e
+o setup recomenda um `decode` para cada uma, sem criar plano. Regra sem conferência automática o setup
+avisa que não se confere sozinha.
 
 O que já existe no projeto é registrado como existente, e o setup segue só com o que é novo. É
 retomável: o que já foi decidido não volta. O estado fica em `docs/plan/system/setup.md`.
@@ -168,11 +185,14 @@ roda quando você o chama. [Como o huddle funciona →](huddle.md)
 Depois de uma mudança de rumo: outro objetivo, outra tecnologia ou outra forma de trabalhar. Exige o
 setup concluído. Só roda quando você o chama.
 
-1. Reescreve o perfil, se o objetivo, o escopo ou a stack mudou.
+1. Reescreve o perfil, se o objetivo, o escopo ou a stack mudou. Se o projeto tem as respostas da
+   entrevista, você diz quais mudaram, e o `rethink` lista os itens que dependiam delas.
 2. Revisa cada princípio, guideline e guardrail existente: **Manter**, **Editar** ou **Arquivar**,
-   com o motivo.
+   com o motivo. Os itens que dependiam da resposta que mudou vêm primeiro.
 3. Revisa a foundation: o padrão de código e o mapa de recursos.
-4. Sugere os itens novos.
+4. Sugere os itens novos, ou deixa você escrevê-los com a ajuda do Claude. Mostra só as regras do
+   catálogo que valem para o projeto e que você ainda não decidiu. Se o setup foi feito antes da
+   entrevista, oferece a entrevista aqui, sem refazer o setup.
 5. Lista os planos abertos que citam um item retirado.
 6. Aponta as instruções do time que contradizem a mudança, para você editar.
 

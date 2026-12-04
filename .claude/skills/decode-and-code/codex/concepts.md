@@ -84,6 +84,7 @@ julga cada decisão.
   - Todo princípio tem um enunciado, numa frase curta, e um teste, a condição verificável que uma
     mudança mostra para cumpri-lo. O teste nunca é "a mudança aproxima o projeto do objetivo".
   - O primeiro princípio sai do objetivo do projeto, que o usuário declara no setup.
+  - Os demais podem sair das trocas que o usuário faz entre qualidades, na entrevista.
   - São no máximo 5 princípios, e o ideal é 3.
   - Vale desde o início de toda sessão.
   - Se uma equipe competente pode deixar o item de lado e ainda fazer bom trabalho, ele tende a ser
@@ -91,7 +92,40 @@ julga cada decisão.
   - É do projeto, não do codex.
 - **Onde aparece:** muda só pelas portas que o Rethink define; o decode o usa.
 
-**Ver também:** Guideline, Guardrail, Setup, Rethink, Decode.
+**Ver também:** Guideline, Guardrail, Entrevista, Setup, Rethink, Decode.
+
+## Entrevista
+
+**O que é:** a conversa de perguntas fechadas em que o usuário diz o que o projeto quer, para a norma
+sair das respostas dele.
+
+- **Para o DC:**
+  - Cada pergunta tem até quatro opções e o Outro, que aceita texto livre.
+  - A ordem é o objetivo, o contexto, as qualidades e as trocas entre elas.
+  - Nenhuma pergunta que não decida uma regra, e nenhuma regra sem uma resposta que a justifique.
+  - O que sai da entrevista cita a resposta de onde veio; guardrail nunca é gerado.
+  - Uma troca opõe duas qualidades, e cada opção diz o preço que paga.
+- **Onde aparece:** no setup, antes de qualquer gravação; as respostas ficam registradas no projeto.
+
+**Ver também:** Princípio, Guideline, Guardrail, Catálogo da norma, Setup.
+
+## Catálogo da norma
+
+**O que é:** a lista de regras universais que o plugin traz, com as perguntas de contexto que decidem
+quais delas valem para o projeto.
+
+- **Para o DC:**
+  - É mecanismo do método, e viaja com o plugin: nada nele é específico de projeto.
+  - Cada regra tem uma condição sobre as respostas do contexto, o que ela evita, em linguagem de
+    produto, e a proposta, guideline ou guardrail.
+  - A regra entra ou é sugerida, e a pessoa a aprova ou rejeita na revisão do setup.
+  - A regra que ainda depende de uma resposta que falta não é mostrada.
+  - Cada regra aceita cita as respostas de que depende, e o catálogo tem versão.
+  - O que o catálogo não cobre o Claude propõe como guideline gerada; a regra de um projeto nunca
+    volta ao catálogo.
+- **Onde aparece:** no setup, que o percorre uma vez; as respostas ficam no projeto.
+
+**Ver também:** Entrevista, Guideline, Guardrail, Setup, Rethink.
 
 ## Guideline
 

@@ -53,3 +53,8 @@ dependencies: []
 | [0022-persona-spike](../model/0022-persona-spike.md) | pequeno | — | não declarado | — | 2026-11-23 |
 | [0023-persona-ablation-spike](../model/0023-persona-ablation-spike.md) | pequeno | — | não declarado | — | 2026-11-24 |
 | [0024-add-prd-large-proposal](../0024-add-prd-large-proposal.md) | pequeno | 8 | não declarado | — | 2026-11-28 |
+| [0025-fix-empty-resource-notice](../0025-fix-empty-resource-notice.md) | pequeno | 1 | não declarado | — | 2026-11-29 |
+| [0026-add-guided-norm-writing](../0026-add-guided-norm-writing.md) | pequeno | 6 | não declarado | — | 2026-11-29 |
+| [0027-add-norm-onboarding](../0027-add-norm-onboarding/0027-add-norm-onboarding.md) | grande | 5 | 24 | 3711 | 2026-12-04 |
+| [0028-fix-rethink-decision-update](../0028-fix-rethink-decision-update.md) | pequeno | 1 | não declarado | — | 2026-12-04 |
+| [0029-fix-execution-commit-rule](../0029-fix-execution-commit-rule.md) | pequeno | 1 | não declarado | — | 2026-12-04 |

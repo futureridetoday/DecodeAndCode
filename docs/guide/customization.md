@@ -13,6 +13,21 @@ viajam com o plugin. São três camadas de regra, a foundation e os recursos do 
 | Guardrail | Uma regra que não pode depender de Claude lembrar | uma regra em `.claude/guardrails.json` | um hook bloqueia a ação, qualquer que seja a decisão de Claude |
 | Foundation | O padrão de código e o mapa de recursos do projeto | `docs/plan/system/foundation.md` | o decode e o derive a leem quando precisam |
 
+## De onde vêm as regras do setup
+
+No primeiro uso as regras não saem do nada. O plugin traz um **catálogo** de guidelines e guardrails
+universais, e o `setup` pergunta o contexto do projeto — estágio, horizonte, quem o mantém, dados,
+exposição e custo do erro — para saber quais valem. Cada regra mostra o que **evita**, em linguagem de
+produto, e você a aprova ou rejeita antes de qualquer gravação.
+
+- **Entra** é a regra que vale para as suas respostas e vai ao pacote; **sugerida** o Claude oferece
+  uma por vez.
+- **Gerada** é a guideline que o Claude propõe para o que o catálogo não cobre, citando a sua
+  resposta. Guardrail nunca é gerado.
+- Cada regra aceita registra as respostas de que depende, em `docs/plan/system/setup.md`, e o setup
+  anota a versão do catálogo que você viu.
+- O catálogo não tem nada do seu projeto, e a regra gerada nunca volta a ele.
+
 ## As três portas
 
 Princípios, guidelines e guardrails só mudam por três portas, todas com o seu sim:
@@ -30,7 +45,8 @@ mão fora delas.
 trabalho? Se **não**, é princípio. Se **sim**, é guideline.
 
 - No máximo 5, e o ideal é 3. Cada um carrega em toda sessão.
-- O primeiro sai do objetivo do projeto, que você declara no setup.
+- O primeiro sai do objetivo do projeto, que você declara no setup. Os demais podem sair das trocas
+  que você faz entre qualidades na entrevista do setup, ou do que você diz que nunca pode ser violado.
 - Cada princípio tem um **enunciado**, uma frase curta, e um **teste**: a condição verificável que
   uma mudança mostra para cumpri-lo. O teste nunca é "a mudança aproxima o projeto do objetivo".
 - Criar um princípio é decisão deliberada e rara. Ele não muda por conveniência.
@@ -131,6 +147,11 @@ inclui um recurso no mapa ou o retira dele.
   e a unidade que cita um item arquivado passa a mostrar quando e por que ele saiu.
 - **Trazer de volta** usa o mesmo nome. Um guardrail precisa de um par proibido e permitido novo.
 - **Renomear** é arquivar e criar outro.
+
+**Regras do catálogo depois do setup.** Uma regra do catálogo volta a ser oferecida pelo `rethink`
+quando ela vale para as suas respostas e você ainda não a decidiu: seja porque o catálogo ganhou a regra,
+seja porque uma resposta mudou. A regra que você rejeitou não volta como nova; ela só reaparece quando o
+`rethink` revisita o que foi rejeitado. Quem fez o setup antes da entrevista a responde pelo `rethink`.
 
 Fora de uma mudança de rumo, um ajuste pontual entra por um plano do tipo `rule`. Depois de uma
 mudança de rumo, use o `rethink`.

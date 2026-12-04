@@ -132,7 +132,11 @@ class TestRecursos(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             r = descoberta.descobrir(Path(d))
         self.assertEqual(r["recursos"], [])
-        self.assertIn("## Recursos do projeto\n(nenhum)", descoberta.formatar(r))
+        texto = descoberta.formatar(r)
+        self.assertIn("## Recursos do projeto\n(nenhum)\n", texto)
+        aviso = texto.split("## Já existe")[0].split("(nenhum)", 1)[1]
+        for lugar in (".claude/skills/", ".claude/commands/", ".claude/agents/", ".mcp.json", "~/.claude/"):
+            self.assertIn(lugar, aviso)
 
     def test_formatar_lista_o_recurso_sem_trecho(self):
         texto = descoberta.formatar(descoberta.descobrir(self.p))

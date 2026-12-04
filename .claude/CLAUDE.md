@@ -39,8 +39,8 @@ método nasce aqui, sem as premissas do AmFlow.
 ## Arquitetura
 
 - `.claude/skills/` — `decode-and-code/`, pasta compartilhada sem `SKILL.md` (`codex/`, o método;
-  `procedures/`, o passo a passo que várias skills usam; `modules/`, os módulos; `scripts/`, todo
-  determinismo; e `config.json`), e as skills: `decode`, `review-plan`, `derive` e `code`, o
+  `procedures/`, o passo a passo que várias skills usam; `modules/`, os módulos; `catalog/`, o catálogo do
+  onboarding da norma; `scripts/`, todo determinismo; e `config.json`), e as skills: `decode`, `review-plan`, `derive` e `code`, o
   workflow; `huddle`, sobre o que ficou em aberto; `setup`, primeiro uso; `rethink`, revisão depois
   de uma mudança de rumo; `diagnose`, do módulo de correção. Sem agent
 - `.claude/rules/` — guideline entra com `paths:`; sem `paths:`, carrega sempre
@@ -95,5 +95,6 @@ aprova (P2), `review-plan` escreve o plano técnico (P3), o humano o aprova e o 
 nova (P6), com o teste e a aprovação do humano em cada entrega (P7). Correção segue o módulo `fix`,
 pela skill `diagnose`.
 
-Quem executa uma unidade **entrega arquivos e relatório, não commita**. Se a execução revelar que a
+Quem executa commita ao fim de cada tarefa; push e PR só depois da aprovação da entrega, pelo
+usuário (codex, seção *Code*). Se a execução revelar que a
 unidade estava insuficiente, Claude para e propõe o ajuste, registrado como lacuna `L-XX` no plano.

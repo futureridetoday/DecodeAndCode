@@ -690,6 +690,8 @@ _SECOES_AVULSAS = {
 _PROCEDIMENTOS = {
     # O que o setup, o rethink e o huddle compartilham (plano 0020, `D-07`, `L-06`).
     "conversa": "suggestion-conversation.md",
+    # O passo a passo da entrevista da norma, que o setup conduz (plano 0027).
+    "entrevista": "norm-interview.md",
 }
 
 
@@ -940,12 +942,88 @@ def _setup_registrar(args: argparse.Namespace) -> int:
     arquivo = _setup_existente("setup-registrar")
     try:
         setup.registrar(
-            arquivo, dados["chave"], dados["tipo"], dados["origem"], dados["resultado"], dados["detalhe"]
+            arquivo, dados["chave"], dados["tipo"], dados["origem"], dados["resultado"], dados["detalhe"],
+            premissas=dados.get("premissas"),
         )
     except ValueError as erro:
         print(erro)
         return REPROVADO
     print(f"registrada: {dados['chave']}")
+    return OK
+
+
+def _interview_next(args: argparse.Namespace) -> int:
+    import interview
+
+    arquivo = _setup_existente("interview-next")
+    if args.chave:
+        try:
+            pergunta = interview.pergunta(arquivo, args.chave)
+        except ValueError as erro:
+            print(f"interview-next: {erro}", file=sys.stderr)
+            return REPROVADO
+        print(json.dumps(pergunta, ensure_ascii=False))
+        return OK
+    print(json.dumps(interview.proxima(arquivo, so_objetivo=args.only_goal), ensure_ascii=False))
+    return OK
+
+
+def _interview_answer(args: argparse.Namespace) -> int:
+    import interview
+
+    dados = _ler_json_do_stdin("interview-answer", ("chave", "valores", "origem"))
+    arquivo = _setup_existente("interview-answer")
+    try:
+        ciclo, afetados = interview.responder_afetando(
+            arquivo, dados["chave"], dados["valores"], dados["origem"], consideradas=dados.get("consideradas")
+        )
+    except ValueError as erro:
+        print(erro)
+        return REPROVADO
+    print(f"gravada: {dados['chave']}")
+    if afetados:
+        print("Itens afetados:")
+        for item, resultado in afetados:
+            print(f"{item} — {resultado}")
+    if ciclo:
+        print("trocas em ciclo: " + " > ".join(ciclo))
+    return OK
+
+
+def _interview_review(args: argparse.Namespace) -> int:
+    import interview
+    import lib
+
+    dados = _ler_json_do_stdin("interview-review", ("itens",))
+    if not isinstance(dados["itens"], list) or not all(isinstance(i, dict) for i in dados["itens"]):
+        raise ValueError("interview-review: 'itens' precisa ser uma lista de objetos")
+    arquivo = _setup_existente("interview-review")
+    texto, problemas = interview.revisar(arquivo, dados["itens"], lib.repo_root())
+    print(texto, end="")
+    return REPROVADO if problemas else OK
+
+
+def _interview_rules(args: argparse.Namespace) -> int:
+    import interview
+
+    import lib
+
+    arquivo = _setup_existente("interview-rules")
+    conferir_em = lib.repo_root() if args.check else None
+    print(json.dumps(interview.regras(arquivo, conferir_em=conferir_em, novas=args.new), ensure_ascii=False))
+    return OK
+
+
+def _catalog_seen(args: argparse.Namespace) -> int:
+    import interview
+
+    arquivo = _setup_existente("catalog-seen")
+    try:
+        versao = interview.visto(arquivo)
+    except ValueError as erro:
+        print(erro)
+        return REPROVADO
+    print(f"catálogo visto: versão {versao}")
     return OK
 
 
@@ -1242,7 +1320,7 @@ def _parser() -> argparse.ArgumentParser:
 
     comando(
         "setup-registrar",
-        "registra uma decisão no setup.md; lê do stdin JSON {chave, tipo, origem, resultado, detalhe} "
+        "registra uma decisão no setup.md; lê do stdin JSON {chave, tipo, origem, resultado, detalhe[, premissas]} "
         "(1 se recusada)",
         _setup_registrar,
     )
@@ -1253,6 +1331,44 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--data", help="padrão: hoje")
 
     comando("setup-lint", "valida o setup.md do projeto (1 se tem problema)", _setup_lint)
+
+    p = comando(
+        "interview-next",
+        "imprime em JSON a próxima pergunta da entrevista, {ciclo} ou {fim: true}",
+        _interview_next,
+    )
+    p.add_argument("--only-goal", action="store_true", help="só o objetivo e a medida de sucesso")
+    p.add_argument("--chave", help="a pergunta desta chave, mesmo respondida; 1 se ela não vale (L-13)")
+
+    comando(
+        "interview-answer",
+        "grava uma resposta em ## Respostas; lê do stdin JSON {chave, valores, origem[, consideradas]} "
+        "(1 se recusada)",
+        _interview_answer,
+    )
+
+    comando(
+        "interview-review",
+        "mostra respostas e itens antes de gravar; lê do stdin JSON {itens: [{nome, tipo, origem, premissas, "
+        "evita, proposta}]} (1 se recusa)",
+        _interview_review,
+    )
+
+    p = comando(
+        "interview-rules",
+        "imprime em JSON as regras do catálogo que valem para as respostas: {entra: [...], sugerida: [...]}",
+        _interview_rules,
+    )
+    p.add_argument("--check", action="store_true",
+                   help="confronta cada regra com o código: conferida e, se vale, ocorrencias (arquivo:linha) e total")
+    p.add_argument("--new", action="store_true",
+                   help="só as regras que valem e ainda não estão em ## Decisões, com desde")
+
+    comando(
+        "catalog-seen",
+        "grava em ## Respostas a versão do catálogo que a pessoa viu",
+        _catalog_seen,
+    )
 
     p = comando(
         "setup-escopo",

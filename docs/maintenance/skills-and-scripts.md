@@ -55,6 +55,14 @@ Skill interpretando "verifique se está pronto" devolve a variância ao sistema.
 oráculo determinístico, e oráculo é código — conforme *Código vs. Instruções em Markdown* no
 `CLAUDE.md`.
 
+## Catálogo e entrevista
+
+O onboarding da norma (plano `0027`) tem o catálogo em `.claude/skills/decode-and-code/catalog/`, JSON
+que viaja no pacote, e dois scripts: `catalog.py` lê e valida o formato (campo desconhecido ou ausente
+recusa, com o nome do campo), e `interview.py` escolhe a próxima pergunta, grava as respostas em
+`## Respostas` do `setup.md` e monta a tela de revisão. Os comandos são `interview-next`,
+`interview-answer` e `interview-review`.
+
 ## Modelos
 
 **Sonnet é o padrão no `code`.** O `review` e o `derive` pedem julgamento denso — Opus. **Cada

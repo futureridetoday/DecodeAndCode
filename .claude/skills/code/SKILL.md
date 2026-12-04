@@ -15,7 +15,7 @@ description: |
 disable-model-invocation: false
 user-invocable: true
 
-allowed-tools: "Read Write Edit Glob Grep Bash(python3 \"${CLAUDE_SKILL_DIR}/dc.py\" *) Bash(python3 ${CLAUDE_SKILL_DIR}/dc.py *)"
+allowed-tools: "Read Write Edit Glob Grep Bash(git add *) Bash(git commit *) Bash(python3 \"${CLAUDE_SKILL_DIR}/dc.py\" *) Bash(python3 ${CLAUDE_SKILL_DIR}/dc.py *)"
 
 argument-hint: "<unidade> | aprovar <unidade ou plano pequeno>"
 
@@ -81,13 +81,13 @@ Antes de tudo, leia do codex as seções que valem aqui:
    `python3 "${CLAUDE_SKILL_DIR}/dc.py" projetar-backlog <dir_plano ou plano pequeno>`.
 6. **Pare antes de** mexer em algo que não se desfaz ou que está fora do repositório: vai no
    relatório como pedido de sim. Achado fora do escopo vira entrada no huddle (passo 8), nunca trabalho a mais.
-7. **Relatório da entrega:** os arquivos alterados, a saída do teste, uma afirmação medida por
+7. **Relatório da entrega:** os arquivos alterados, os commits feitos (um por tarefa), a saída do teste, uma afirmação medida por
    outro caminho (e qual), as divergências e as lacunas. Termina dizendo ao usuário que teste e,
    se aprovar, rode `/decode-and-code:code aprovar <alvo>`.
 8. **Fecho do huddle** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime a seção *Huddle* do codex. O que ficou aberto entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --autor Claude`, com o texto no stdin, uma chamada por entrada. Antes de enviar, a mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com `entradas novas no huddle: N (H-XX, …)` — `0`, sem parênteses, quando não houve nada.
 
-> **Quem executa não commita.** O modo entrega arquivos e relatório; versionar é de quem orquestra,
-> depois da aprovação.
+> **Commit e PR:** a regra é do codex, seção *Code* — commit ao fim de cada tarefa; push e PR, só
+> depois da aprovação, pelo usuário.
 
 Composição via `dc.py` — ponto de entrada único, o que o `allowed-tools` libera; rode-o do diretório do projeto. **Rode o comando exatamente como está escrito** — sem variável de shell, sem tirar as aspas e sem trocar o caminho —, porque a liberação de permissão casa o texto do comando. Subcomandos: `codex`, `entrada-code`, `normas`, `verificar`, `projetar-backlog`, `aprovar-entrega`, `huddle-fecho`, `huddle-abrir` e `huddle-lint-relatorio`.
 

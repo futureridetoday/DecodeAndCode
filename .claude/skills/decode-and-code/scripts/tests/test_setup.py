@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import interview
 import setup
 
 
@@ -99,6 +100,13 @@ class TestRecusas(_Case):
         self.registrar(chave="north-star", tipo="princípio", origem="proposto", detalhe="principles.md")
         self.assertIn("| north-star | princípio | proposto |", self.texto())
 
+    def test_origem_pessoa_aceita_e_passa_no_lint(self):
+        """Plano 0026: item que a pessoa escreveu; o sinal da hipótese é medido por esta origem."""
+        self.registrar(chave="north-star", tipo="princípio", origem="pessoa", detalhe="principles.md")
+        self.assertIn("| north-star | princípio | pessoa |", self.texto())
+        self.assertEqual(setup.lint(self.arquivo), [])
+        self.assertRecusa(chave="outro", origem="pessoal")
+
     def test_resultado_fora_do_vocabulario(self):
         self.assertRecusa(resultado="talvez")
 
@@ -108,6 +116,27 @@ class TestRecusas(_Case):
     def test_chave_repetida(self):
         self.registrar()
         self.assertRecusa()
+
+    def test_chave_repetida_com_resultado_novo_regrava_a_decisao(self):
+        """Plano 0028: o `setup.md` guarda o estado atual da decisão; o histórico é do `rethink.md`."""
+        for chave, valor in (("objetivo", ["vender-ou-captar"]), ("medida-de-sucesso", ["taxa-de-conversao"]),
+                             ("estagio", ["mvp"]), ("custo-do-erro", ["irreversivel"])):
+            interview.responder(self.arquivo, chave, valor, "pessoa")
+        chave = "no-swallowed-errors"
+        setup.registrar(self.arquivo, chave, "guideline", "catálogo", "rejeitada", "a pessoa não quis",
+                        ["custo-do-erro"])
+        setup.registrar(self.arquivo, chave, "guideline", "catálogo", "aceita",
+                        "gravado em .claude/rules/no-swallowed-errors.md", ["estagio"])
+        texto = self.texto()
+        self.assertEqual(setup.resultados(self.arquivo)[chave], "aceita")
+        self.assertEqual(setup.decididas(self.arquivo).count(chave), 1)
+        self.assertIn("gravado em .claude/rules/no-swallowed-errors.md", texto)
+        self.assertNotIn("a pessoa não quis", texto)
+        self.assertEqual(setup.premissas_de(self.arquivo)[chave], ["estagio"])
+        self.assertEqual(setup.lint(self.arquivo), [])
+        setup.registrar(self.arquivo, chave, "guideline", "arquivo x.md", "existente", "já lá")
+        self.assertNotIn(chave, setup.premissas_de(self.arquivo))
+        self.assertEqual(setup.lint(self.arquivo), [])
 
     def test_detalhe_vazio(self):
         self.assertRecusa(detalhe="  ")

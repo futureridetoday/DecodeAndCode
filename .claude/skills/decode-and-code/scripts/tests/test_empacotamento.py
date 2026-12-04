@@ -499,6 +499,13 @@ class TestPacoteRealEstaLimpo(unittest.TestCase):
             empacotar.construir(destino)
             self.assertEqual(empacotar.verificar(destino), [])
 
+    def test_catalogo_do_onboarding_viaja_no_pacote(self):
+        """Plano 0027, `R-01`: o catálogo mora na pasta compartilhada e o motor o lê de lá."""
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "pkg"
+            empacotar.construir(destino)
+            self.assertTrue((destino / "skills" / "decode-and-code" / "catalog" / "universal.json").is_file())
+
     def test_corpo_das_skills_empacotadas_nao_cita_registro_que_nao_viaja(self):
         """`P-07` — `L-NN`, decisão numerada e unidade deste repositório apontam para planos fora do pacote.
 

@@ -12,11 +12,11 @@
       "displayName": "Decode and Code",
       "source": {
         "source": "archive",
-        "url": "https://github.com/futureridetoday/DecodeAndCode/releases/download/v3.0.0/decode-and-code-3.0.0.zip",
-        "sha256": "19c110bdaef961cbcb59b7cda171aa405c85362294aad0a00ca730c3efd27210"
+        "url": "https://github.com/futureridetoday/DecodeAndCode/releases/download/v3.1.0/decode-and-code-3.1.0.zip",
+        "sha256": "6edf9c05578d8a56b7a18626c576b8d2028c5f5f87fae24d3ccfe2c9d7e35e1a"
       },
       "description": "O método decode-and-code: o codex, o workflow decode → revisão → derive → code, e os princípios, guidelines e guardrails de cada projeto",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "author": {
         "name": "Future Ride Today"
       },
