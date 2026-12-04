@@ -333,6 +333,10 @@ A skill diagnose, carregada de um worktree, resolve plan_root para o checkout pr
 
 dc.py aprovar-entrega 0028 (o plano hoje é o 0029, renumerado no merge com dev) falhou com 'aprovação de entrega é do formato 2; 0028 é do formato 1', embora o plano 0028 seja format_version: 2; com o caminho do plano funcionou. O relatório do code recomendou a forma com o número, então o alvo por número de plano pequeno resolve para outra coisa ou lê o formato errado.
 
+### H-39 · `observação` · 2026-12-04 · Claude
+
+Sinal da hipótese do 0027 (60% dos itens aceitos no setup): no P8 de 2026-12-04, 71% (5 de 7) no projeto novo e 100% (6 de 6) na cópia do Brand Boost, os dois acima do alvo. São duas medições, com o mesmo humano que desenhou o catálogo, e o Brand Boost já tinha norma, então os itens novos eram poucos. Medir de novo no primeiro setup feito por outra pessoa, em projeto que não seja do autor do método.
+
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |

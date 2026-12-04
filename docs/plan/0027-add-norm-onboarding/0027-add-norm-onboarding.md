@@ -363,6 +363,13 @@ descartável do Brand Boost sem o `setup.md`. Depois, um rethink em cada um, com
 O sinal da hipótese, 60% dos itens aceitos, se mede nos dois setups com as respostas do humano. Ele não
 reprova o plano: vai para o huddle.
 
+**Resultado (2026-12-04).** Feito por Bortoli Rafael, com o pacote construído de `dev`, e conferido por
+Claude nos arquivos gravados. As quatro fases passaram nos dois projetos; o rethink do projeto novo
+trocou o estágio pelo Outro, e o do Brand Boost trocou o objetivo. O teste achou as `L-09` a `L-14`,
+corrigidas antes da aprovação; as `L-13` e `L-14` estão cobertas por teste, sem um rethink real depois
+da correção. O sinal ficou em 71% (5 de 7) no projeto novo e 100% (6 de 6) no Brand Boost. Aprovação
+final por Bortoli Rafael em 2026-12-04.
+
 ## Lacunas
 
 As `L-01` a `L-03` foram achadas no derive, em 2026-12-02, e o destino de cada uma foi aprovado com as
