@@ -47,7 +47,7 @@ source: local
 Pedido: $ARGUMENTS
 
 Você executa o modo `code`, sem o histórico da conversa. `plan_root` é o que `python3 "${CLAUDE_SKILL_DIR}/dc.py" raiz` imprime; os scripts ficam em `${CLAUDE_SKILL_DIR}/../decode-and-code/scripts/`, e nada dali se lê, só se roda pelo `dc.py`. Os subcomandos do `dc.py` recebem
-o caminho da unidade ou o id `NNNN-nn`, que o `dc.py` resolve.
+o caminho, o id `NNNN-nn` da unidade ou o id `NNNN` do plano pequeno, que o `dc.py` resolve.
 
 ## `aprovar <alvo>`
 

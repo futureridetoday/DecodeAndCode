@@ -1397,24 +1397,32 @@ def _registrar(lista: list[str], codigo: int, saida: str, args: argparse.Namespa
 
 
 _ID_UNIDADE_RE = re.compile(r"^(\d{4})-(\d{2})$")
+_ID_PLANO_RE = re.compile(r"^\d{4}$")
 
 
 def _resolver_id(valor: str) -> str:
-    """`NNNN-nn` vira o caminho da unidade; qualquer outro valor passa como veio.
+    """`NNNN-nn` vira o caminho da unidade e `NNNN`, o do plano pequeno; outro valor passa como veio.
 
     O `code` recebe o id e precisava achar o arquivo por Glob, ferramenta que a sessão do teste final
     do DC 3.0 não tinha (E-10). Id sem unidade, ou com mais de uma, levanta `ValueError` — vira
     código 2 com a mensagem, pelo contrato do `main`.
     """
     m = _ID_UNIDADE_RE.match(valor)
-    if not m:
-        return valor
-    import lib
+    if m:
+        import lib
 
-    achadas = sorted(lib.plan_root().glob(f"**/{m[1]}-*/{m[2]}-*.md"))
-    if len(achadas) != 1:
-        raise ValueError(f"o id {valor} casa {len(achadas)} unidades em {lib.plan_root()}; passe o caminho")
-    return str(achadas[0])
+        achadas = sorted(lib.plan_root().glob(f"**/{m[1]}-*/{m[2]}-*.md"))
+        if len(achadas) != 1:
+            raise ValueError(f"o id {valor} casa {len(achadas)} unidades em {lib.plan_root()}; passe o caminho")
+        return str(achadas[0])
+    if _ID_PLANO_RE.match(valor):
+        import lib
+
+        achadas = sorted(lib.plan_root().glob(f"**/{valor}-*.md"))
+        if len(achadas) != 1:
+            raise ValueError(f"o id {valor} casa {len(achadas)} planos em {lib.plan_root()}; passe o caminho")
+        return str(achadas[0])
+    return valor
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1428,7 +1436,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         for campo in ("alvo", "unidade"):
             if isinstance(getattr(args, campo, None), str):
-                setattr(args, campo, _resolver_id(getattr(args, campo)))
+                valor = _resolver_id(getattr(args, campo))
+                if not Path(valor).exists():
+                    raise ValueError(f"alvo não encontrado: {valor}")
+                setattr(args, campo, valor)
         codigo = args.handler(args)
     except Exception as erro:  # contrato: exceção vira código 2 e mensagem, nunca traceback
         print(f"erro: {type(erro).__name__}: {erro}", file=sys.stderr)
