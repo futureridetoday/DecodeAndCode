@@ -1,6 +1,6 @@
 ---
 plan_id: "0030"
-status: approved
+status: done
 plan_type: fix
 format_version: 2
 plan_size: pequeno

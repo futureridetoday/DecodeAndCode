@@ -58,3 +58,4 @@ dependencies: []
 | [0027-add-norm-onboarding](../0027-add-norm-onboarding/0027-add-norm-onboarding.md) | grande | 5 | 24 | 3711 | 2026-12-04 |
 | [0028-fix-rethink-decision-update](../0028-fix-rethink-decision-update.md) | pequeno | 1 | não declarado | — | 2026-12-04 |
 | [0029-fix-execution-commit-rule](../0029-fix-execution-commit-rule.md) | pequeno | 1 | não declarado | — | 2026-12-04 |
+| [0030-fix-small-plan-id](../0030-fix-small-plan-id.md) | pequeno | 1 | não declarado | — | 2026-12-05 |
