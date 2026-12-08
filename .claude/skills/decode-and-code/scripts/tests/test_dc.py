@@ -473,6 +473,35 @@ class TestIdDeUnidade(_ProjetoCase):
         self.assertSemTraceback(r)
 
 
+class TestIdDePlanoPequeno(_ProjetoCase):
+    """Plano `0030`: `NNNN` resolve o plano pequeno; alvo inexistente é recusado como tal."""
+
+    def test_id_do_plano_pequeno_vira_o_caminho(self):
+        self.bootstrap()
+        plano = fixtures.plano(
+            self.raiz_planos, core="builder", nome="x", numero="0008", plan_size="pequeno",
+            tarefas=True, com_backlog=False, com_diretorio=False, format_version=2,
+        )
+        pelo_caminho = self.dc("entrada-code", str(plano))
+        pelo_id = self.dc("entrada-code", "0008")
+        self.assertEqual((pelo_id.returncode, pelo_id.stdout), (pelo_caminho.returncode, pelo_caminho.stdout))
+        self.assertNotIn("FileNotFoundError", pelo_id.stderr)
+
+    def test_id_sem_plano_e_codigo_2_sem_traceback(self):
+        self.bootstrap()
+        r = self.dc("aprovar-entrega", "9999")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("9999", r.stderr)
+        self.assertSemTraceback(r)
+
+    def test_caminho_inexistente_nao_vira_formato_1(self):
+        self.bootstrap()
+        r = self.dc("aprovar-entrega", "docs/plan/nao-existe.md")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("não encontrado", r.stderr)
+        self.assertNotIn("formato 1", r.stderr)
+
+
 class TestAprovarEntregaSemPor(_ProjetoCase):
     """E-09: sem `--por`, quem aprova é o `user.name` do git do projeto."""
 
