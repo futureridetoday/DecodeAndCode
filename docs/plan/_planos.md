@@ -59,6 +59,7 @@ Este arquivo é a **fonte da numeração**: o script lê o maior número em uso 
 | 0028 | [fix-rethink-decision-update](0028-fix-rethink-decision-update.md) | — |  | — | concluído | 2026-12-04 |
 | 0029 | [fix-execution-commit-rule](0029-fix-execution-commit-rule.md) | — |  | — | concluído | 2026-12-04 |
 | 0030 | [fix-small-plan-id](0030-fix-small-plan-id.md) | — |  | — | concluído | 2026-12-05 |
+| 0031 | [fix-small-rule-plan-close](0031-fix-small-rule-plan-close.md) | — |  | — | em desenvolvimento | 2026-12-08 |
 <!-- planos:end -->
 
 > A **situação** é projetada a partir do estado das unidades — `em desenvolvimento` enquanto houver

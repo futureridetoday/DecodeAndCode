@@ -337,6 +337,10 @@ dc.py aprovar-entrega 0028 (o plano hoje é o 0029, renumerado no merge com dev)
 
 Sinal da hipótese do 0027 (60% dos itens aceitos no setup): no P8 de 2026-12-04, 71% (5 de 7) no projeto novo e 100% (6 de 6) na cópia do Brand Boost, os dois acima do alvo. São duas medições, com o mesmo humano que desenhou o catálogo, e o Brand Boost já tinha norma, então os itens novos eram poucos. Medir de novo no primeiro setup feito por outra pessoa, em projeto que não seja do autor do método.
 
+### H-40 · `divergência` · 2026-12-08 · Claude
+
+O handoff do consumidor (3.1.1) diz que o aprovar-entrega recusa o plano rule por não estar verified; a reprodução de 2026-12-08 mostra o contrário: entrega.py:122-125 já isenta o rule e grava status: done com state: spec. O bloqueio real é o verificar como gate de saída do code. Conferir com o consumidor se os seis planos rule concluídos fecharam pelo aprovar-entrega, e se precisam de reprojeção de state depois do fix (plano fix-small-rule-plan-close).
+
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |
