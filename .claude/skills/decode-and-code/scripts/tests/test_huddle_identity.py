@@ -155,7 +155,7 @@ class TestConfirmacao(_Base):
     def test_fora_do_formato_do_github_recusa_sem_gravar(self):
         for login in ("-ana", "ana-", "a--na", "ana lima", "a" * 40):
             with self.subTest(login=login):
-                r = self.dc("huddle-identidade", "--confirmar", login)
+                r = self.dc("huddle-identidade", f"--confirmar={login}")
                 self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
                 self.assertEqual(self.login_gravado(), "")
 
@@ -442,8 +442,11 @@ class TestMigrar(_Base):
         subprocess.run(["git", "rm", "-q", str(self.antigo)], cwd=self.projeto, check=True)
         unico = self.huddles.parent / "huddle.md"
         huddle.iniciar(unico, projeto=self.projeto)
+        subprocess.run(["git", "add", "-A"], cwd=self.projeto, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "huddle único"], cwd=self.projeto, check=True)
         self.gravar_login("ana")
-        self.assertEqual(self.dc("huddle-migrar").returncode, 0)
+        r = self.dc("huddle-migrar")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse(unico.exists())
         self.assertEqual(regioes.ler_campo(self.arquivo("ana"), "owner"), "ana")
 
