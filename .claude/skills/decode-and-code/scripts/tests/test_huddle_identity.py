@@ -472,5 +472,116 @@ class TestMigrar(_Base):
         self.assertTrue(self.antigo.exists())
 
 
+# 14 — L-01 --------------------------------------------------------------------------------------
+
+
+class TestHookDeBash(_Base):
+    """A regra `huddle-so-pelo-dc` também nega o `Bash` que altera o huddle sem o `dc.py`."""
+
+    def rodar(self, comando: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(HOOKS / "pre_tool_use.py")],
+            input=json.dumps({"tool_name": "Bash", "tool_input": {"command": comando}}),
+            capture_output=True, text=True, timeout=10,
+            env={**os.environ, "CLAUDE_PROJECT_DIR": str(self.projeto)},
+        )
+
+    def test_nega_o_que_altera_o_huddle(self):
+        h = "docs/plan/system/huddle"
+        for comando in (
+            f"git mv {h}/a.md {h}/b.md",
+            f"echo x >> {h}/a.md",
+            f"sed -i '' s/a/b/ {h}/a.md",
+            f"mv {h}/a.md /tmp/a.md",
+            f"rm {h}/a.md",
+            f"git rm -q {h}/a.md",
+            f"cp /tmp/a.md {h}/a.md",
+            f"echo x | tee {h}/a.md",
+            f"truncate -s 0 {h}/a.md",
+            f"echo x > {h}/a.md",
+            f"cd {self.projeto} && git mv {self.projeto}/{h}/a.md {self.projeto}/{h}/b.md",
+        ):
+            with self.subTest(comando=comando):
+                r = self.rodar(comando)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                especifico = json.loads(r.stdout or "{}").get("hookSpecificOutput", {})
+                self.assertEqual(especifico.get("permissionDecision"), "deny", r.stdout)
+                self.assertIn("huddle-so-pelo-dc", especifico["permissionDecisionReason"])
+
+    def test_leitura_outro_caminho_e_o_dc_passam(self):
+        h = "docs/plan/system/huddle"
+        for comando in (
+            f"cat {h}/a.md",
+            f"grep -n H-01 {h}/a.md",
+            f"git log -- {h}/",
+            f"git diff {h}/a.md",
+            f"git show HEAD:{h}/a.md",
+            "ls docs/plan",
+            "echo x > /tmp/fora.md",
+            f"cp {h}/a.md /tmp/copia.md",
+            'python3 "/x/skills/huddle/dc.py" huddle-abrir pergunta <<< "texto"',
+            f"python3 /x/dc.py huddle-fechar H-01 descartada && git add {h}/a.md",
+        ):
+            with self.subTest(comando=comando):
+                r = self.rodar(comando)
+                self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+
+    def test_bloqueio_de_bash_vai_para_o_log(self):
+        self.rodar("rm docs/plan/system/huddle/a.md")
+        log = self.projeto / ".claude" / "log" / "eventos.jsonl"
+        eventos = [json.loads(l) for l in log.read_text(encoding="utf-8").splitlines()]
+        self.assertIn(
+            {"classe": "bloqueio", "regra": "huddle-so-pelo-dc", "tool_name": "Bash"},
+            [{k: v for k, v in e.items() if k != "data"} for e in eventos],
+        )
+
+
+# 15 — L-02 --------------------------------------------------------------------------------------
+
+
+class TestHuddleAntigoEmAndamento(_Base):
+    """Login confirmado, o arquivo do `user.name` em kebab-case presente e o `<login>.md` ausente."""
+
+    def setUp(self):
+        super().setUp()
+        self.antigo = self.arquivo("ana-lima")
+        huddle.iniciar(self.antigo, projeto=self.projeto, usuario="ana-lima")
+        self.antigo.write_text(self.antigo.read_text(encoding="utf-8").replace(
+            "## Abertas\n", "## Abertas\n\n### H-01 · `pergunta` · 2026-01-01 · ana-lima\n\nantiga\n"
+        ), encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=self.projeto, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "huddle pelo nome"], cwd=self.projeto, check=True)
+        self.gravar_login("ana")
+        self.conteudo = self.antigo.read_text(encoding="utf-8")
+
+    def test_abrir_fechar_concluir_recusam_e_mandam_migrar(self):
+        for comando in (("huddle-abrir", "pergunta"), ("huddle-fechar", "H-01", "descartada"), ("huddle-concluir",)):
+            with self.subTest(comando=comando[0]):
+                r = self.dc(*comando, entrada="nova")
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertIn("huddle-migrar", r.stdout)
+                self.assertFalse(self.arquivo("ana").exists())
+                self.assertEqual(self.antigo.read_text(encoding="utf-8"), self.conteudo)
+
+    def test_aviso_de_abertura_de_huddle_a_migrar(self):
+        setup.concluir(setup.iniciar(self.projeto), date.today().isoformat())
+        saida = _session_start().aviso(self.projeto, date.today())
+        self.assertIn("/decode-and-code:huddle", saida["systemMessage"])
+        self.assertIn("migr", saida["systemMessage"])
+        self.assertIn("huddle-migrar", saida["hookSpecificOutput"]["additionalContext"])
+
+    def test_depois_de_migrar_os_tres_gravam_no_login(self):
+        self.assertEqual(self.dc("huddle-migrar").returncode, 0)
+        destino = self.arquivo("ana")
+        self.assertEqual(self.dc("huddle-abrir", "pergunta", entrada="nova").stdout.strip(), "H-02")
+        self.assertEqual(self.dc("huddle-fechar", "H-01", "descartada").returncode, 0)
+        self.assertEqual(self.dc("huddle-concluir", "--data", "2026-12-17").returncode, 0)
+        texto = destino.read_text(encoding="utf-8")
+        self.assertIn("nova", texto)
+        self.assertIn("| H-01 |", texto)
+        self.assertEqual(regioes.ler_campo(destino, "last_huddle"), "2026-12-17")
+        self.assertFalse(self.antigo.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
