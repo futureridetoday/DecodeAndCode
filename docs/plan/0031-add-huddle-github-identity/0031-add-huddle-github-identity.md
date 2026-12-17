@@ -230,6 +230,17 @@ Concorrência: o `_planos.md` não tem plano em desenvolvimento; no `_inbox`, `a
 <!-- backlog:end -->
 
 
+## Lacunas
+
+As duas foram achadas na conferência da entrega da `01`, em 2026-12-17, lendo o histórico dos huddles
+do BrandMachine e do BrandBoost, e Bortoli Rafael as aprovou na conversa. O conteúdo dos huddles
+existentes não se edita: a migração só troca o nome do arquivo e o `owner`.
+
+| # | Lacuna | Destino |
+|---|---|---|
+| L-01 | O hook nega só `Edit`, `Write` e `MultiEdit`. No BrandMachine (commit `afa1c6f`, 2026-12-17), o arquivo do outro usuário foi renomeado por Bash (`git mv rafaelbortoli.md bortoli-rafael.md`) e absorvido; o hook do 0031 deixaria passar | Na `01`, a regra `huddle-so-pelo-dc` nega também o `Bash` cujo comando altera `<plan_root>/system/huddle/` sem ser o `dc.py`: `mv`, `git mv`, `rm`, `git rm`, `cp`, `sed -i`, `tee`, `truncate` e redirecionamento `>`/`>>` para o caminho. Leitura (`cat`, `grep`, `git log`, `git diff`, `git show`) e o próprio `dc.py` passam |
+| L-02 | Em projeto em andamento, com o login já confirmado em outro projeto, o hook de abertura procura `<login>.md`, que não existe, e não avisa; o primeiro `huddle-abrir` cria `<login>.md` ao lado do arquivo antigo da pessoa (o do `user.name` em kebab-case), e o huddle se parte em dois. A migração só é proposta quando a pessoa roda `/decode-and-code:huddle` | Na `01`: (a) enquanto existir o arquivo antigo da pessoa e não existir o do login, `abrir`, `fechar` e `concluir` recusam com `ValueError` que manda rodar `huddle-migrar`, como já fazem com o arquivo único de projeto; (b) o hook de abertura, com o login confirmado, avisa que há huddle a migrar e sugere `/decode-and-code:huddle`; (c) a skill `huddle` migra com o sim da pessoa. A migração não roda sozinha: nada se grava no projeto sem o sim |
+
 ## Aprovação das unidades
 
 Aprovadas por Bortoli Rafael (`bortolirafael`) em 2026-12-17: `0031-01`.
