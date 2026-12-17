@@ -14,7 +14,7 @@ version: 0.3.0
 updated: 2026-09-14
 
 # huddle
-owner: bortoli-rafael
+owner: bortolirafael
 last_huddle: 2026-12-03
 reminder_days: 7
 
