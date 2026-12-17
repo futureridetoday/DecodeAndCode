@@ -86,7 +86,12 @@ não os mostra, uma pergunta por vez, com sugestões tiradas dele e o texto livr
 respostas numa frase de objetivo, confirme-a com a pessoa e grave o JSON `{objetivo, escopo, stack,
 confirmacao}` em arquivo, como descrito em *JSON pelo stdin*, para `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-perfil`.
 
-**2 — Huddle.** Se o projeto ainda tem o arquivo único antigo, proponha
+**2 — Huddle.** Primeiro o login do GitHub da pessoa:
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-identidade`. Com `proposto: <login>`, mostre-o e
+pergunte se é o dela; com `não achei`, pergunte qual é; e só com o sim dela na conversa rode
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-identidade --confirmar <login>`, que grava na
+configuração global do git. Com `confirmado: <login>`, siga. Depois, se o projeto tem o arquivo
+único antigo ou o huddle dela pelo nome de exibição do git, proponha
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-migrar` e rode-o com o sim; senão rode
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-iniciar`, ou apenas explique se o arquivo da pessoa já existe.
 Explique o huddle no texto da pergunta da rota, a partir da seção do codex, em poucas frases, e diga que as dúvidas que aparecerem
@@ -207,5 +212,5 @@ projeto. **Rode o comando exatamente como está escrito** — sem variável de s
 trocar o caminho —, porque a liberação de permissão casa o texto do comando. Subcomandos: `codex`,
 `migrar`, `bootstrap`, `setup-escopo`, `setup-iniciar`, `descobrir`, `setup-perfil`, `setup-decididas`,
 `interview-next`, `interview-answer`, `interview-rules`, `interview-review`, `catalog-seen`, `setup-registrar`, `criar-principio`, `foundation-padrao`, `foundation-recurso`, `criar-guideline`,
-`adicionar-guardrail`, `huddle-migrar`, `huddle-iniciar`, `explicar`, `setup-concluir`, `huddle-fecho`,
+`adicionar-guardrail`, `huddle-identidade`, `huddle-migrar`, `huddle-iniciar`, `explicar`, `setup-concluir`, `huddle-fecho`,
 `huddle-abrir` e `huddle-lint-relatorio`.

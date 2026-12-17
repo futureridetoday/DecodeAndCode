@@ -9,8 +9,11 @@ contradição contornada, o padrão que uma sessão sozinha não revela.
 
 ## Como funciona
 
-- **Um huddle por pessoa**, identificada pelo nome no git. Fica em
-  `docs/plan/system/huddle/<seu-nome>.md`, versionado.
+- **Um huddle por pessoa**, identificada pelo login do GitHub, que você confirma uma vez por
+  usuário do computador: a `/decode-and-code:huddle` propõe o login (pelo `gh`, se você o tiver) e
+  só o grava com o seu sim. Fica em `docs/plan/system/huddle/<seu-login>.md`, versionado.
+- **Só o plugin grava no huddle**, e só no seu arquivo: a edição à mão pelo Claude é recusada. No
+  editor, o arquivo continua seu.
 - **É registro, não regra.** Nada no huddle vale como instrução. O que se aprende sai dele e vai
   para o lugar certo.
 - **Claude registra quando:**
@@ -71,6 +74,8 @@ abertas, e as percorre uma por vez. Cada entrada termina de um destes jeitos:
 
 - **O script confere a declaração, não o julgamento.** Ele garante que os ids existem, mas não se
   Claude deveria ter registrado algo.
-- **A identidade vem do nome no git.** Duas pessoas com o mesmo nome dividem o arquivo, e quem muda
-  de nome ganha um arquivo novo.
+- **A identidade é o login que você confirma.** O plugin não o confere com o GitHub a cada sessão:
+  um login confirmado errado grava no arquivo desse login. Ele fica na configuração global do git
+  do seu usuário do computador (`decode-and-code.github-login`), não no projeto. Quem tinha huddle
+  pelo nome de exibição do git o leva ao arquivo do login com `dc.py huddle-migrar`.
 - **O lembrete só alcança quem abre o Claude Code.**
