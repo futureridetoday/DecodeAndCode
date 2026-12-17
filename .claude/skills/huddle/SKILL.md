@@ -100,9 +100,9 @@ entrada tem origem — um
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo>` — o texto no stdin nos dois. Responda com
 o `H-XX`.
 
-Se o `dc.py` recusar porque o arquivo único de projeto ainda existe, não migre por conta própria:
-diga à pessoa que a migração é `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-migrar`, e que é ela
-quem decide rodar.
+Se o `dc.py` recusar porque o arquivo único de projeto, ou o huddle de antes do login, ainda
+existe — ou se o aviso de abertura disser que há huddle a migrar —, não migre por conta própria:
+proponha `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-migrar` e só o rode com o sim da pessoa.
 
 Composição via `dc.py` — ponto de entrada único, o que o `allowed-tools` libera; rode-o do
 diretório do projeto. **Rode o comando exatamente como está escrito** — sem variável de shell, sem

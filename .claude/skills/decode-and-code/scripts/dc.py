@@ -632,7 +632,11 @@ def _huddle_concluir(args: argparse.Namespace) -> int:
 
     raiz, _, arquivo = _pessoa()
     data = args.data or date.today().isoformat()
-    huddle.concluir(arquivo, data)
+    try:
+        huddle.concluir(arquivo, data)
+    except ValueError as erro:
+        print(erro)
+        return REPROVADO
     print(f"last_huddle: {data}")
     _consumir_log(raiz)
     return OK

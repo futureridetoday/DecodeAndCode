@@ -381,11 +381,29 @@ def _fim_da_secao(texto: str, nome: str) -> int:
     return m.end(1)
 
 
+def antigo_da_pessoa(arquivo: Path) -> Path | None:
+    """O huddle da pessoa de antes do login — o do `user.name` em kebab-case, ao lado de `arquivo` —
+    quando ele existe e `arquivo` não (plano 0031, `L-02`); senão `None`."""
+    arquivo = Path(arquivo)
+    if arquivo.exists() or not arquivo.parent.is_dir():
+        return None
+    nome = _nome_no_git(arquivo.parent)
+    antigo = arquivo.parent / f"{nome}.md" if nome else None
+    return antigo if antigo is not None and antigo != arquivo and antigo.exists() else None
+
+
 def _conferir_dono(arquivo: Path) -> None:
     """Recusa com `ValueError` o arquivo que não é de quem está na sessão (plano 0031, `D-06`).
 
-    O dono é o `owner` do frontmatter; de arquivo que ainda não existe, o nome dele.
+    O dono é o `owner` do frontmatter; de arquivo que ainda não existe, o nome dele. Também recusa
+    enquanto o huddle de antes do login não foi migrado (`L-02`): gravar partiria o huddle em dois.
     """
+    antigo = antigo_da_pessoa(arquivo)
+    if antigo is not None:
+        raise ValueError(
+            f"{antigo} é o seu huddle de antes do login e ainda não foi migrado — rode "
+            "`dc.py huddle-migrar`, com o sim da pessoa, antes de registrar"
+        )
     login = usuario(arquivo.parent)
     dono = _campo_sem_aspas(arquivo, "owner") if arquivo.exists() else arquivo.stem
     if dono != login:
