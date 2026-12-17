@@ -74,6 +74,7 @@ SUBCOMANDOS = (
     "rethink-start",
     "rethink-record",
     "lint-guardrails",
+    "huddle-identidade",
     "huddle-iniciar",
     "huddle-abrir",
     "huddle-fechar",
@@ -184,6 +185,14 @@ class _ProjetoCase(unittest.TestCase):
 
     def dc(self, *args: str, entrada: str | None = None) -> subprocess.CompletedProcess:
         return _executar(self.projeto, *args, entrada=entrada)
+
+    def login(self, valor: str = "ana-lima") -> None:
+        """A configuração global do git num arquivo do teste, com o login do huddle (plano 0031)."""
+        global_ = Path(self._tmp.name) / "gitconfig"
+        global_.write_text(f"[decode-and-code]\n\tgithub-login = {valor}\n", encoding="utf-8")
+        ambiente = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(global_), "GIT_CONFIG_NOSYSTEM": "1"})
+        ambiente.start()
+        self.addCleanup(ambiente.stop)
 
     def bootstrap(self) -> None:
         r = self.dc("bootstrap")
@@ -753,6 +762,7 @@ class TestLog(_ProjetoCase):
     def setUp(self):
         super().setUp()
         self.bootstrap()
+        self.login()
         for args in (["init", "-q"], ["config", "user.name", "Ana Lima"], ["config", "user.email", "a@a"]):
             subprocess.run(["git", *args], cwd=self.projeto, check=True)
         self.erros = self.projeto / ".claude" / "log" / "erros"
@@ -829,6 +839,7 @@ class TestMetodo(_ProjetoCase):
     def setUp(self):
         super().setUp()
         self.bootstrap()
+        self.login()
         for args in (["init", "-q"], ["config", "user.name", "Ana Lima"], ["config", "user.email", "a@a"]):
             subprocess.run(["git", *args], cwd=self.projeto, check=True)
         self.huddle = self.raiz_planos / "system" / "huddle" / "ana-lima.md"
@@ -1255,11 +1266,12 @@ class TestDescobrir(_ProjetoCase):
 
 
 class TestHuddle(_ProjetoCase):
-    """Plano 0008, T4 — os nove `huddle-*`, resolvendo o arquivo da pessoa pelo `user.name` local."""
+    """Plano 0008, T4 — os `huddle-*`, resolvendo o arquivo da pessoa pelo login (plano 0031)."""
 
     def setUp(self):
         super().setUp()
         self.bootstrap()
+        self.login()
         for args in (["init", "-q"], ["config", "user.name", "Ana Lima"], ["config", "user.email", "a@a"]):
             subprocess.run(["git", *args], cwd=self.projeto, check=True)
         self.arquivo = self.raiz_planos / "system" / "huddle" / "ana-lima.md"
@@ -1366,13 +1378,11 @@ class TestHuddle(_ProjetoCase):
         self.assertTrue(self.arquivo.is_file())
         self.assertIn("nada a migrar", self.dc("huddle-migrar").stdout)
 
-    def test_sem_user_name_e_codigo_2_com_a_instrucao(self):
-        subprocess.run(["git", "config", "--unset", "user.name"], cwd=self.projeto, check=True)
-        ambiente = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
-        with mock.patch.dict(os.environ, ambiente):
+    def test_sem_login_e_codigo_1_com_a_instrucao(self):
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull}):
             r = self.dc("huddle-iniciar")
-        self.assertEqual(r.returncode, 2)
-        self.assertIn("git config user.name", r.stderr)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("/decode-and-code:huddle", r.stdout)
 
 
 class TestVerificar(_ProjetoCase):
