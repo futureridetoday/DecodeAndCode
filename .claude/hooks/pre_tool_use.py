@@ -38,13 +38,21 @@ Antes do `guardrails.json`, a regra do método `huddle-so-pelo-dc` (plano 0031, 
 `Write` e `MultiEdit` em `<plan_root>/system/huddle/*.md` são negados, com ou sem guardrail do
 projeto — o huddle se grava pelo `dc.py`, que confere de quem é o arquivo. É mecanismo, não
 instância: não mora no `guardrails.json`. O `lib`, para o `plan_root`, só é importado quando a
-ferramenta é uma dessas três.
+ferramenta é uma dessas três, ou um `Bash` cujo comando cita `system/huddle`.
+
+O `Bash` também é negado quando altera o huddle sem o `dc.py` (`L-01`: no BrandMachine o arquivo do
+outro usuário foi renomeado por `git mv` e absorvido): `mv`, `git mv`, `rm`, `git rm`, `cp` para o
+caminho, `sed -i`, `tee`, `truncate` e `>`/`>>` para o caminho. Leitura e o `dc.py` passam. É
+leitura do texto do comando, não um parser de shell: o que vem por variável ou por `cd` para dentro
+da pasta escapa — a regra pega o caso comum, e o `dc.py` segue conferindo o dono do arquivo.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -58,16 +66,63 @@ _ESCRITA = ("Edit", "Write", "MultiEdit")
 _HUDDLE = {
     "regra": "huddle-so-pelo-dc",
     "mensagem": (
-        "o huddle se grava só pelo dc.py (huddle-abrir, huddle-fechar, huddle-concluir), que confere "
-        "de quem é o arquivo; a edição à mão pelo Claude é recusada"
+        "o huddle se grava só pelo dc.py (huddle-abrir, huddle-fechar, huddle-concluir, huddle-migrar), "
+        "que confere de quem é o arquivo; a edição à mão pelo Claude, por Edit, Write ou Bash, é recusada"
     ),
 }
+
+
+def _pasta_huddle() -> str:
+    import lib
+
+    return f"{Path(lib.config()['plan_root']).as_posix()}/system/huddle"
+
+
+_SEGMENTO_RE = re.compile(r"&&|\|\||;|\||\n")
+_REDIRECIONA_RE = re.compile(r">>?\s*['\"]?([^\s'\";|&]+)")
+
+
+def _bash_no_huddle(comando: str) -> bool:
+    """O comando `Bash` altera o huddle: o verbo que escreve, com o caminho do huddle (`L-01`)."""
+    if "system/huddle" not in comando:
+        return False
+    pasta = _pasta_huddle()
+    for segmento in _SEGMENTO_RE.split(comando):
+        if any(pasta in alvo for alvo in _REDIRECIONA_RE.findall(segmento)):
+            return True
+        try:
+            partes = shlex.split(segmento)
+        except ValueError:
+            partes = segmento.split()
+        while partes and re.match(r"^\w+=", partes[0]):
+            partes = partes[1:]
+        if not partes:
+            continue
+        verbo, args = os.path.basename(partes[0]), partes[1:]
+        nos_args = [a for a in args if pasta in a]
+        if not nos_args:
+            continue
+        if verbo == "git":
+            sub = next((a for a in args if not a.startswith("-")), "")
+            if sub in ("mv", "rm"):
+                return True
+        elif verbo in ("mv", "rm", "tee", "truncate"):
+            return True
+        elif verbo == "cp":
+            posicionais = [a for a in args if not a.startswith("-")]
+            if posicionais and pasta in posicionais[-1]:
+                return True
+        elif verbo == "sed" and any(a.startswith("-i") or a.startswith("--in-place") for a in args):
+            return True
+    return False
 
 
 def _no_huddle(payload: str) -> bool:
     """A chamada escreve num arquivo de huddle: `<projeto>/<plan_root>/system/huddle/*.md`."""
     try:
         dados = json.loads(payload)
+        if dados.get("tool_name") == "Bash":
+            return _bash_no_huddle(str(dados.get("tool_input", {}).get("command") or ""))
         if dados.get("tool_name") not in _ESCRITA:
             return False
         caminho = Path(dados.get("tool_input", {}).get("file_path") or "")
@@ -75,9 +130,7 @@ def _no_huddle(payload: str) -> bool:
         return False
     if not caminho.name:
         return False
-    import lib
-
-    pasta = (PROJETO / lib.config()["plan_root"] / "system" / "huddle").resolve()
+    pasta = (PROJETO / _pasta_huddle()).resolve()
     alvo = (PROJETO / caminho).resolve()  # absoluto fica como está; relativo é do projeto
     return alvo.suffix == ".md" and alvo.parent == pasta
 
