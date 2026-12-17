@@ -4,8 +4,8 @@ unit_type: dev
 state: verified
 test: .claude/skills/decode-and-code/scripts/tests/test_huddle_identity.py
 verified_at: 2026-12-17
-approved_by: ""
-approved_at: ""
+approved_by: Bortoli Rafael
+approved_at: 2026-12-17
 ---
 
 # 0031-01 — huddle-github-identity

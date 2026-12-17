@@ -16,7 +16,7 @@ core: model
 # history
 author: Claude
 created: 2026-12-17
-status: approved
+status: done
 version: 0.1.0
 updated: ""
 approved_by: Bortoli Rafael
