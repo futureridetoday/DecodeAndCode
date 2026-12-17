@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Testes do ciclo do huddle por pessoa — plano 0008.
 
-T1: identidade (`huddle.usuario`) contra `git` real num repositório `tempfile`, com a configuração
-global e de sistema isoladas pelo ambiente, e caminho do arquivo da pessoa (`huddle.caminho`).
+T1: caminho do arquivo da pessoa (`huddle.caminho`); a identidade pelo login do GitHub está em
+`test_huddle_identity.py` (plano 0031). O `git` real roda num repositório `tempfile`, com a
+configuração global num arquivo `tempfile`, onde fica o login, e a de sistema desligada.
 """
 
 from __future__ import annotations
@@ -23,16 +24,16 @@ import huddle
 import lib
 import regioes
 
-# Isola o `git` da configuração desta máquina: sem isso, o `user.name` global vazaria no teste.
-_GIT_ISOLADO = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
-
-
 class _ProjetoGit(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        self.projeto = Path(self._tmp.name).resolve()
-        ambiente = mock.patch.dict(os.environ, _GIT_ISOLADO)
+        self.projeto = Path(self._tmp.name).resolve() / "projeto"
+        self.projeto.mkdir()
+        # Isola o `git` da configuração desta máquina: a global vira um arquivo do teste.
+        global_ = Path(self._tmp.name).resolve() / "gitconfig"
+        global_.write_text("", encoding="utf-8")
+        ambiente = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(global_), "GIT_CONFIG_NOSYSTEM": "1"})
         ambiente.start()
         self.addCleanup(ambiente.stop)
         subprocess.run(["git", "init", "-q"], cwd=self.projeto, check=True)
@@ -42,29 +43,27 @@ class _ProjetoGit(unittest.TestCase):
     def nome(self, valor: str) -> None:
         subprocess.run(["git", "config", "user.name", valor], cwd=self.projeto, check=True)
 
+    def login(self, valor: str) -> None:
+        subprocess.run(["git", "config", "--global", huddle.CHAVE_LOGIN, valor], check=True)
 
-class TestUsuario(_ProjetoGit):
+
+class TestNomeNoGit(_ProjetoGit):
+    """O `user.name` em kebab-case só acha o arquivo antigo para a migração (plano 0031, `D-07`)."""
+
     def test_nome_com_espaco_vira_kebab_case(self):
         self.nome("Bortoli Rafael")
-        self.assertEqual(huddle.usuario(self.projeto), "bortoli-rafael")
+        self.assertEqual(huddle._nome_no_git(self.projeto), "bortoli-rafael")
 
     def test_nome_acentuado_vira_ascii(self):
         self.nome("José Ávila da Conceição")
-        self.assertEqual(huddle.usuario(self.projeto), "jose-avila-da-conceicao")
+        self.assertEqual(huddle._nome_no_git(self.projeto), "jose-avila-da-conceicao")
 
     def test_pontuacao_e_espacos_repetidos_colapsam(self):
         self.nome("  Ana  O'Neil  ")
-        self.assertEqual(huddle.usuario(self.projeto), "ana-o-neil")
+        self.assertEqual(huddle._nome_no_git(self.projeto), "ana-o-neil")
 
-    def test_nome_ausente_recusa_dizendo_como_configurar(self):
-        with self.assertRaises(ValueError) as ctx:
-            huddle.usuario(self.projeto)
-        self.assertIn("git config user.name", str(ctx.exception))
-
-    def test_nome_sem_letra_ascii_recusa(self):
-        self.nome("李")
-        with self.assertRaises(ValueError):
-            huddle.usuario(self.projeto)
+    def test_nome_ausente_e_vazio(self):
+        self.assertEqual(huddle._nome_no_git(self.projeto), "")
 
 
 class TestCaminho(unittest.TestCase):
@@ -84,7 +83,7 @@ class _ProjetoComHuddle(_ProjetoGit):
 
     def setUp(self):
         super().setUp()
-        self.nome("Ana")
+        self.login("ana")
         self.arquivo = huddle.caminho(self.projeto, "ana")
         huddle.iniciar(self.arquivo, projeto=self.projeto, usuario="ana")
 
@@ -158,10 +157,10 @@ class TestAbrir(_ProjetoComHuddle):
         self.assertEqual(self.texto(), antes)
 
     def test_cria_o_arquivo_se_faltar(self):
-        outro = huddle.caminho(self.projeto, "beto")
-        self.assertEqual(huddle.abrir(outro, "pergunta", "x", "beto"), "H-01")
-        self.assertEqual(regioes.ler_campo(outro, "owner"), "beto")
-        self.assertEqual(regioes.ler_campo(outro, "project"), self.projeto.name)
+        self.arquivo.unlink()
+        self.assertEqual(huddle.abrir(self.arquivo, "pergunta", "x", "ana"), "H-01")
+        self.assertEqual(regioes.ler_campo(self.arquivo, "owner"), "ana")
+        self.assertEqual(regioes.ler_campo(self.arquivo, "project"), self.projeto.name)
 
     def test_recusa_enquanto_existir_o_arquivo_unico_de_projeto(self):
         antigo = self.arquivo.parent.parent / "huddle.md"
@@ -298,6 +297,7 @@ class TestMigrar(_ProjetoGit):
     def setUp(self):
         super().setUp()
         self.nome("Ana")
+        self.login("ana")
         self.antigo = self.projeto / lib.config()["plan_root"] / "system" / "huddle.md"
         huddle.iniciar(self.antigo, projeto=self.projeto)
         texto = self.antigo.read_text(encoding="utf-8")
@@ -328,6 +328,7 @@ class TestMigrar(_ProjetoGit):
 
     def test_sem_arquivo_antigo_nao_faz_nada(self):
         huddle.migrar(self.projeto, "ana")
+        self.nome("Beto Silva")  # o `ana.md` agora é do login; o nome do git apontaria para ele
         self.assertIsNone(huddle.migrar(self.projeto, "beto"))
         self.assertFalse(huddle.caminho(self.projeto, "beto").exists())
 
