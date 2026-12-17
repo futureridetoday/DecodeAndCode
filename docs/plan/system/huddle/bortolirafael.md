@@ -337,6 +337,18 @@ dc.py aprovar-entrega 0028 (o plano hoje é o 0029, renumerado no merge com dev)
 
 Sinal da hipótese do 0027 (60% dos itens aceitos no setup): no P8 de 2026-12-04, 71% (5 de 7) no projeto novo e 100% (6 de 6) na cópia do Brand Boost, os dois acima do alvo. São duas medições, com o mesmo humano que desenhou o catálogo, e o Brand Boost já tinha norma, então os itens novos eram poucos. Medir de novo no primeiro setup feito por outra pessoa, em projeto que não seja do autor do método.
 
+### H-40 · `divergência` · 2026-12-17 · Claude
+
+**`--confirmar -ana` sai com 2, não com 1.** O critério 2 da 0031-01 pede código 1 para login fora do formato; com o login começando por hífen na forma `--confirmar -ana`, o argparse lê o valor como opção e recusa com 2 (erro de uso), também sem gravar. O teste usa `--confirmar=<login>`, em que todos os casos saem com 1. Decidir se basta, ou se o `huddle-identidade` deve aceitar o login como posicional.
+
+Evidência: revisão: 0031
+
+### H-41 · `observação` · 2026-12-17 · Claude
+
+**`huddle-migrar` toma o arquivo do `user.name` em kebab-case mesmo quando ele já é o arquivo do login de outra pessoa.** Pela `D-07`, a origem é o arquivo do nome; se o `user.name` de alguém em kebab-case coincidir com o login de outra pessoa (`user.name` "Ana" e o login `ana`), a migração moveria o huddle da outra. O script não distingue os dois, porque os dois têm `owner` igual ao nome do arquivo. Raro; decidir se vale uma guarda.
+
+Evidência: revisão: 0031
+
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |
