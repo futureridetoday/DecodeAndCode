@@ -224,9 +224,9 @@ Concorrência: o `_planos.md` não tem plano em desenvolvimento; no `_inbox`, `a
 <!-- backlog:start -->
 | Unidade | Título | Estado |
 |---|---|---|
-| [0031-01](01-huddle-github-identity.md) | huddle-github-identity | `spec` |
+| [0031-01](01-huddle-github-identity.md) | huddle-github-identity | `verified` |
 
-1 de 1 derivada · 0 verificadas · atualizado em 2026-12-17
+1 de 1 derivada · 1 verificada · atualizado em 2026-12-17
 <!-- backlog:end -->
 
 

@@ -1,9 +1,9 @@
 ---
 unit_id: 0031-01
 unit_type: dev
-state: spec
+state: verified
 test: .claude/skills/decode-and-code/scripts/tests/test_huddle_identity.py
-verified_at: ""
+verified_at: 2026-12-17
 approved_by: ""
 approved_at: ""
 ---
