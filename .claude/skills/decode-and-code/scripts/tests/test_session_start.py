@@ -2,7 +2,8 @@
 """Testes do hook `SessionStart` — plano 0008, T6.
 
 Roda o hook de verdade, por subprocesso, com `CLAUDE_PROJECT_DIR` num projeto git `tempfile`, e a
-configuração global e de sistema do git isoladas pelo ambiente.
+configuração global e de sistema do git isoladas pelo ambiente — a global num arquivo `tempfile`,
+com o login do GitHub da pessoa (plano 0031).
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ import huddle
 import lib
 import regioes
 import setup
+from unittest import mock
 
 HOOK = lib.repo_root() / ".claude" / "hooks" / "session_start.py"
 
@@ -32,12 +34,16 @@ class _Projeto(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        self.projeto = Path(self._tmp.name).resolve()
-        self.ambiente = {
-            **os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
-            "CLAUDE_PROJECT_DIR": str(self.projeto),
-        }
-        for args in (["init", "-q"], ["config", "user.name", "Ana"]):
+        self.projeto = Path(self._tmp.name).resolve() / "projeto"
+        self.projeto.mkdir()
+        global_ = Path(self._tmp.name).resolve() / "gitconfig"
+        global_.write_text("", encoding="utf-8")
+        isolado = {"GIT_CONFIG_GLOBAL": str(global_), "GIT_CONFIG_NOSYSTEM": "1"}
+        self.ambiente = {**os.environ, **isolado, "CLAUDE_PROJECT_DIR": str(self.projeto)}
+        ambiente = mock.patch.dict(os.environ, isolado)
+        ambiente.start()
+        self.addCleanup(ambiente.stop)
+        for args in (["init", "-q"], ["config", "user.name", "Ana"], ["config", "--global", huddle.CHAVE_LOGIN, "ana"]):
             subprocess.run(["git", *args], cwd=self.projeto, check=True, env=self.ambiente)
         self.setup_md = setup.iniciar(self.projeto)
         setup.concluir(self.setup_md, date.today().isoformat())
@@ -108,7 +114,10 @@ class TestAviso(_Projeto):
         huddle.fechar(self.arquivo, "H-01", "descartada")
         huddle.concluir(self.arquivo, self.ha_dias(30))
         outro = huddle.caminho(self.projeto, "beto")
-        huddle.abrir(outro, "pergunta", "y", "beto")
+        huddle.iniciar(outro, projeto=self.projeto, usuario="beto")
+        outro.write_text(outro.read_text(encoding="utf-8").replace(
+            "## Abertas\n", "## Abertas\n\n### H-01 · `pergunta` · 2020-01-01 · beto\n\ny\n"
+        ), encoding="utf-8")
         regioes.escrever_campos(outro, {"created": self.ha_dias(30)})
         self.assertIsNone(self.saida())
 

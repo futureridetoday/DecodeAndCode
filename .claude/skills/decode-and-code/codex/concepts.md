@@ -190,7 +190,9 @@ Decode, Code, Rethink.
 projeto.
 
 - **Para o DC:**
-  - Há um huddle por pessoa, identificada pelo nome no git. É registro, e nada nele vale como regra.
+  - Há um huddle por pessoa, identificada pelo login do GitHub, que ela confirma. É registro, e nada
+    nele vale como regra.
+  - Só o DC grava no huddle, e só no arquivo de quem está na sessão.
   - Quando o huddle está atrasado, o usuário é avisado no início da sessão.
   - A pauta traz o que aconteceu desde o último huddle e as entradas abertas.
   - Claude ou o usuário registra uma entrada, com um tipo de um vocabulário fechado.

@@ -44,10 +44,21 @@ source: local
 Esta skill conduz o modo `huddle` da pessoa que está na sessão — a fila do que ainda não foi
 decidido. O que o huddle é, e os destinos de uma entrada, estão no codex: leia
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" codex Huddle Rethink`, nunca de memória. `plan_root` é o que
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" raiz` imprime; os scripts ficam em `${CLAUDE_SKILL_DIR}/../decode-and-code/scripts/`, e nada dali se lê, só se roda pelo `dc.py`. Cada pessoa tem o próprio arquivo, e o `dc.py`
-resolve qual é pelo `git config user.name`: aqui só se lê e se escreve o da pessoa da sessão.
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" raiz` imprime; os scripts ficam em `${CLAUDE_SKILL_DIR}/../decode-and-code/scripts/`, e nada dali se lê, só se roda pelo `dc.py`. Cada pessoa tem o próprio arquivo, e o
+`dc.py` resolve qual é pelo login confirmado: aqui só se lê e se escreve o da pessoa da sessão, e
+só pelo `dc.py` — o hook recusa a edição à mão do arquivo.
 
 Argumentos: $ARGUMENTS
+
+## Antes de tudo — o login
+
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-identidade`. Com `confirmado: <login>`, siga. Com
+`proposto: <login>`, mostre o login à pessoa e pergunte se é o dela; com `não achei`, pergunte qual
+é. **Só depois do sim dela na conversa** rode
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-identidade --confirmar <login>`: gravar muda a
+configuração global do git deste usuário do computador. Código `1` é login fora do formato do
+GitHub: traga o motivo à pessoa. Se ela já tinha huddle antes do login, pelo nome de exibição do
+git, proponha `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-migrar` e rode-o com o sim.
 
 ## Sem argumento — conduzir o huddle
 
@@ -89,12 +100,12 @@ entrada tem origem — um
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo>` — o texto no stdin nos dois. Responda com
 o `H-XX`.
 
-Se o `dc.py` recusar porque o arquivo único de projeto ainda existe, não migre por conta própria:
-diga à pessoa que a migração é `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-migrar`, e que é ela
-quem decide rodar.
+Se o `dc.py` recusar porque o arquivo único de projeto, ou o huddle de antes do login, ainda
+existe — ou se o aviso de abertura disser que há huddle a migrar —, não migre por conta própria:
+proponha `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-migrar` e só o rode com o sim da pessoa.
 
 Composição via `dc.py` — ponto de entrada único, o que o `allowed-tools` libera; rode-o do
 diretório do projeto. **Rode o comando exatamente como está escrito** — sem variável de shell, sem
 tirar as aspas e sem trocar o caminho —, porque a liberação de permissão casa o texto do comando.
-Subcomandos: `huddle-pauta`, `huddle-fechar`, `huddle-concluir`, `huddle-abrir`, `huddle-migrar`,
+Subcomandos: `huddle-identidade`, `huddle-pauta`, `huddle-fechar`, `huddle-concluir`, `huddle-abrir`, `huddle-migrar`,
 `log-resolver`, `metodo-listar`, `metodo-levado` e `codex`.

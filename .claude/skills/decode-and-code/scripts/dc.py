@@ -340,15 +340,18 @@ _CAMADAS = ("principle", "guideline", "guardrail")
 
 
 def _quem_decide(raiz: Path) -> str:
-    """`git config user.name` como está — `ValueError` com a instrução quando falta (`huddle.usuario`)."""
+    """`git config user.name` como está — `ValueError` com a instrução quando falta.
+
+    Quem decide é o nome de exibição, não o login do huddle (plano 0031, `D-04`).
+    """
     import subprocess
 
-    import huddle
-
-    huddle.usuario(raiz)
-    return subprocess.run(
+    nome = subprocess.run(
         ["git", "config", "user.name"], cwd=raiz, capture_output=True, text=True
     ).stdout.strip()
+    if not nome:
+        raise ValueError("sem 'user.name' no git — configure com: git config user.name \"Seu Nome\"")
+    return nome
 
 
 def _archive(args: argparse.Namespace) -> int:
@@ -446,14 +449,50 @@ def _lint_guardrails(args: argparse.Namespace) -> int:
 _SECOES_DO_FECHO = ("Huddle",)
 
 
+class _Recusa(Exception):
+    """Recusa com o motivo para a pessoa: o `main` a imprime e sai com 1, não com 2."""
+
+
 def _pessoa() -> tuple[Path, str, Path]:
-    """`(raiz, usuario, arquivo)` de quem está na sessão — `ValueError` sem `user.name` no git."""
+    """`(raiz, usuario, arquivo)` de quem está na sessão — `_Recusa` sem o login confirmado (0031)."""
     import huddle
     import lib
 
     raiz = lib.repo_root()
-    usuario = huddle.usuario(raiz)
+    try:
+        usuario = huddle.usuario(raiz)
+    except ValueError as erro:
+        raise _Recusa(str(erro)) from None
     return raiz, usuario, huddle.caminho(raiz, usuario)
+
+
+def _huddle_identidade(args: argparse.Namespace) -> int:
+    """O login do huddle (plano 0031): o confirmado; sem ele, o que o `gh` propõe, sem gravar; com
+    `--confirmar`, grava — só depois do sim da pessoa."""
+    import huddle
+    import lib
+
+    if args.confirmar is not None:
+        try:
+            print(f"confirmado: {huddle.confirmar(args.confirmar)}")
+        except ValueError as erro:
+            print(erro)
+            return REPROVADO
+        return OK
+    try:
+        print(f"confirmado: {huddle.usuario(lib.repo_root())}")
+        return OK
+    except ValueError:
+        pass
+    proposto = huddle.descobrir()
+    if proposto:
+        print(f"proposto: {proposto} — mostre à pessoa e, com o sim dela, rode huddle-identidade --confirmar {proposto}")
+    else:
+        print(
+            "não achei o login do GitHub (gh ausente, sem login ou com erro) — pergunte à pessoa o "
+            "login e, com o sim dela, rode huddle-identidade --confirmar <login>"
+        )
+    return OK
 
 
 def _log_resolver(args: argparse.Namespace) -> int:
@@ -593,7 +632,11 @@ def _huddle_concluir(args: argparse.Namespace) -> int:
 
     raiz, _, arquivo = _pessoa()
     data = args.data or date.today().isoformat()
-    huddle.concluir(arquivo, data)
+    try:
+        huddle.concluir(arquivo, data)
+    except ValueError as erro:
+        print(erro)
+        return REPROVADO
     print(f"last_huddle: {data}")
     _consumir_log(raiz)
     return OK
@@ -765,8 +808,12 @@ def _huddle_lint(args: argparse.Namespace) -> int:
 def _huddle_lint_relatorio(args: argparse.Namespace) -> int:
     import huddle
 
-    _, _, arquivo = _pessoa()
-    problemas = huddle.lint_relatorio(_ler_texto_do_stdin("huddle-lint-relatorio"), arquivo=arquivo)
+    texto = _ler_texto_do_stdin("huddle-lint-relatorio")
+    # Sem entrada nova não há arquivo a conferir: o fecho com zero passa sem o login (plano 0031).
+    linhas = list(huddle._LINHA_FECHO_COM_IDS_RE.finditer(texto))
+    precisa = bool(linhas) and (int(linhas[-1].group(1)) > 0 or bool(linhas[-1].group(2)))
+    arquivo = _pessoa()[2] if precisa else None
+    problemas = huddle.lint_relatorio(texto, arquivo=arquivo)
     for problema in problemas:
         print(problema)
     if not problemas:
@@ -778,7 +825,11 @@ def _huddle_migrar(args: argparse.Namespace) -> int:
     import huddle
 
     raiz, usuario, _ = _pessoa()
-    destino = huddle.migrar(raiz, usuario)
+    try:
+        destino = huddle.migrar(raiz, usuario)
+    except FileExistsError as erro:
+        print(erro)
+        return REPROVADO
     print(destino if destino else "nada a migrar")
     return OK
 
@@ -1235,6 +1286,14 @@ def _parser() -> argparse.ArgumentParser:
 
     comando("lint-guardrails", "valida .claude/guardrails.json do projeto (1 se tem problema)", _lint_guardrails)
 
+    p = comando(
+        "huddle-identidade",
+        "imprime o login do GitHub confirmado ou, sem ele, o que o gh propõe, sem gravar; --confirmar "
+        "grava o login na configuração global do git, só com o sim da pessoa (1 se fora do formato)",
+        _huddle_identidade,
+    )
+    p.add_argument("--confirmar", metavar="login")
+
     comando("huddle-iniciar", "cria o arquivo de huddle de quem está na sessão, sem sobrescrever", _huddle_iniciar)
 
     p = comando(
@@ -1306,7 +1365,11 @@ def _parser() -> argparse.ArgumentParser:
         _huddle_lint_relatorio,
     )
 
-    comando("huddle-migrar", "move o huddle único de projeto para o arquivo da pessoa", _huddle_migrar)
+    comando(
+        "huddle-migrar",
+        "move o huddle do user.name, ou o único de projeto, para o arquivo do login (1 se o destino existe)",
+        _huddle_migrar,
+    )
 
     comando("descobrir", "inventaria as fontes do projeto e os princípios, guidelines e guardrails que ele já tem", _descobrir)
 
@@ -1441,6 +1504,9 @@ def main(argv: list[str] | None = None) -> int:
                     raise ValueError(f"alvo não encontrado: {valor}")
                 setattr(args, campo, valor)
         codigo = args.handler(args)
+    except _Recusa as recusa:
+        print(recusa)
+        codigo = REPROVADO
     except Exception as erro:  # contrato: exceção vira código 2 e mensagem, nunca traceback
         print(f"erro: {type(erro).__name__}: {erro}", file=sys.stderr)
         import traceback

@@ -14,7 +14,7 @@ version: 0.1.0
 updated: ""
 
 # huddle
-owner: bortoli
+owner: rafaelbortoli
 last_huddle: ""
 reminder_days: 7
 

@@ -31,24 +31,82 @@ import lib
 import regioes
 
 
-def usuario(projeto: Path) -> str:
-    """Identidade de quem está na sessão: `git config user.name` do projeto em kebab-case ASCII.
+# Identidade — plano 0031: o login do GitHub, confirmado pela pessoa, na configuração global do git.
+CHAVE_LOGIN = "decode-and-code.github-login"
+_LOGIN_RE = re.compile(r"[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}")
+_GH_TIMEOUT = 5
+_SEM_LOGIN = (
+    "huddle: login do GitHub não confirmado neste usuário do Mac — rode /decode-and-code:huddle, que "
+    "propõe o login e o grava com o seu sim"
+)
 
-    É o nome do arquivo de huddle da pessoa (plano 0008, `D-02`). Levanta `ValueError` com o
-    comando para configurar o nome quando ele falta, ou quando não sobra letra ASCII nenhuma.
-    Duas pessoas com o mesmo nome compartilham arquivo (`L-06`).
+
+def _git_global(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "config", "--global", *args], cwd=cwd, capture_output=True, text=True)
+
+
+def login_valido(login: str) -> bool:
+    """`login` tem o formato do GitHub (`D-03`): letras, dígitos e hífen, sem hífen no começo, no fim
+    ou repetido, até 39 caracteres. Sem diferença de caixa: grava-se em minúsculas."""
+    return bool(_LOGIN_RE.fullmatch(login.lower()))
+
+
+def usuario(projeto: Path) -> str:
+    """Identidade de quem está na sessão: o login do GitHub em `decode-and-code.github-login`.
+
+    É o nome do arquivo de huddle da pessoa (plano 0031, `D-01`). A chave é global, de cada usuário
+    do Mac; o `projeto` só serve de diretório para o `git`. Sem a chave, ou com valor fora do
+    formato, levanta `ValueError` que manda confirmar o login pela `/decode-and-code:huddle`. Nunca
+    consulta o `gh` (`D-02`).
     """
+    cwd = Path(projeto) if Path(projeto).is_dir() else None
+    login = _git_global("--get", CHAVE_LOGIN, cwd=cwd).stdout.strip().lower()
+    if not login_valido(login):
+        raise ValueError(_SEM_LOGIN)
+    return login
+
+
+def confirmar(login: str) -> str:
+    """Grava `login` em minúsculas na configuração global do git e o devolve (`D-01`, `D-03`).
+
+    Só se chama depois do sim da pessoa. Login fora do formato levanta `ValueError`, sem gravar.
+    """
+    if not login_valido(login):
+        raise ValueError(
+            f"login fora do formato do GitHub: {login!r} — letras, dígitos e hífen, sem hífen no começo, "
+            "no fim ou repetido, até 39 caracteres"
+        )
+    login = login.lower()
+    r = _git_global(CHAVE_LOGIN, login)
+    if r.returncode != 0:
+        raise ValueError(f"git config --global falhou: {r.stderr.strip()}")
+    return login
+
+
+def descobrir() -> str | None:
+    """O login que `gh api user --jq .login` devolve, em minúsculas, ou `None` (`D-02`).
+
+    `gh` ausente, sem login, com erro, com timeout ou com resposta fora do formato: `None`, nunca
+    exceção.
+    """
+    try:
+        r = subprocess.run(
+            ["gh", "api", "user", "--jq", ".login"], capture_output=True, text=True, timeout=_GH_TIMEOUT
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    login = r.stdout.strip().lower()
+    return login if r.returncode == 0 and login_valido(login) else None
+
+
+def _nome_no_git(projeto: Path) -> str:
+    """O `git config user.name` do projeto em kebab-case ASCII — a identidade de antes do 0031, que
+    só `migrar` ainda usa para achar o arquivo antigo. Vazio quando não há nome."""
     saida = subprocess.run(
         ["git", "config", "user.name"], cwd=projeto, capture_output=True, text=True
     ).stdout.strip()
     ascii_ = unicodedata.normalize("NFKD", saida).encode("ascii", "ignore").decode("ascii")
-    slug = re.sub(r"[^a-z0-9]+", "-", ascii_.lower()).strip("-")
-    if not slug:
-        motivo = "sem 'user.name' no git" if not saida else f"'user.name' sem letra ASCII: {saida!r}"
-        raise ValueError(
-            f"huddle: {motivo} — configure com: git config user.name \"Seu Nome\""
-        )
-    return slug
+    return re.sub(r"[^a-z0-9]+", "-", ascii_.lower()).strip("-")
 
 
 def caminho(projeto: Path, usuario: str) -> Path:
@@ -323,6 +381,38 @@ def _fim_da_secao(texto: str, nome: str) -> int:
     return m.end(1)
 
 
+def antigo_da_pessoa(arquivo: Path) -> Path | None:
+    """O huddle da pessoa de antes do login — o do `user.name` em kebab-case, ao lado de `arquivo` —
+    quando ele existe e `arquivo` não (plano 0031, `L-02`); senão `None`."""
+    arquivo = Path(arquivo)
+    if arquivo.exists() or not arquivo.parent.is_dir():
+        return None
+    nome = _nome_no_git(arquivo.parent)
+    antigo = arquivo.parent / f"{nome}.md" if nome else None
+    return antigo if antigo is not None and antigo != arquivo and antigo.exists() else None
+
+
+def _conferir_dono(arquivo: Path) -> None:
+    """Recusa com `ValueError` o arquivo que não é de quem está na sessão (plano 0031, `D-06`).
+
+    O dono é o `owner` do frontmatter; de arquivo que ainda não existe, o nome dele. Também recusa
+    enquanto o huddle de antes do login não foi migrado (`L-02`): gravar partiria o huddle em dois.
+    """
+    antigo = antigo_da_pessoa(arquivo)
+    if antigo is not None:
+        raise ValueError(
+            f"{antigo} é o seu huddle de antes do login e ainda não foi migrado — rode "
+            "`dc.py huddle-migrar`, com o sim da pessoa, antes de registrar"
+        )
+    login = usuario(arquivo.parent)
+    dono = _campo_sem_aspas(arquivo, "owner") if arquivo.exists() else arquivo.stem
+    if dono != login:
+        raise ValueError(
+            f"{arquivo} é de {dono or 'ninguém'!r}, não de {login!r} — o huddle só grava no arquivo de "
+            "quem está na sessão"
+        )
+
+
 def abrir(arquivo: Path, tipo: str, texto: str, autor: str, evidencia: str | None = None) -> str:
     """Acrescenta uma entrada no fim de `## Abertas` e devolve o `H-XX` dela.
 
@@ -330,7 +420,8 @@ def abrir(arquivo: Path, tipo: str, texto: str, autor: str, evidencia: str | Non
     `iniciar` se faltar. Com `evidencia`, o corpo termina numa linha `Evidência: <origem>` — no fim,
     para a pauta seguir mostrando a primeira linha do texto (plano 0019, `D-07`). Recusa com
     `ValueError`, sem escrever, tipo fora de `TIPOS`, evidência fora de `EVIDENCIAS` ou enquanto
-    existir o arquivo único de projeto — o primeiro registro partiria o huddle em dois.
+    existir o arquivo único de projeto — o primeiro registro partiria o huddle em dois —, ou quando
+    o arquivo não é de quem está na sessão (`_conferir_dono`).
     """
     arquivo = Path(arquivo)
     if tipo not in TIPOS:
@@ -341,6 +432,7 @@ def abrir(arquivo: Path, tipo: str, texto: str, autor: str, evidencia: str | Non
         raise ValueError(
             f"{_arquivo_unico(arquivo)} ainda existe — rode `dc.py huddle-migrar` antes de registrar"
         )
+    _conferir_dono(arquivo)
     if not arquivo.exists():
         iniciar(arquivo, projeto=_projeto_do_arquivo(arquivo), usuario=arquivo.stem)
 
@@ -367,8 +459,10 @@ def entrada(arquivo: Path, h_id: str) -> dict:
 
 def fechar(arquivo: Path, h_id: str, destino: str) -> None:
     """Tira `h_id` de `## Abertas` e acrescenta a linha no fim da tabela de `## Fechadas`, com a
-    data de hoje e o destino. Recusa com `ValueError`, sem escrever, id que não está aberto."""
+    data de hoje e o destino. Recusa com `ValueError`, sem escrever, id que não está aberto ou
+    arquivo que não é de quem está na sessão."""
     arquivo = Path(arquivo)
+    _conferir_dono(arquivo)
     atual = arquivo.read_text(encoding="utf-8")
     m_abertas = re.compile(_SECAO_RE.format("Abertas")).search(atual)
     if m_abertas is None:
@@ -401,7 +495,9 @@ def fechar(arquivo: Path, h_id: str, destino: str) -> None:
 
 
 def concluir(arquivo: Path, data: str) -> None:
-    """Grava `last_huddle` — a data em que o huddle da pessoa aconteceu (`D-08`)."""
+    """Grava `last_huddle` — a data em que o huddle da pessoa aconteceu (`D-08`). Recusa com
+    `ValueError`, sem escrever, o arquivo que não é de quem está na sessão."""
+    _conferir_dono(Path(arquivo))
     regioes.escrever_campos(Path(arquivo), {"last_huddle": data})
 
 
@@ -455,18 +551,24 @@ def pauta(arquivo: Path, desde: str | None = None) -> dict:
 
 
 def migrar(projeto: Path, usuario: str) -> Path | None:
-    """Move o huddle único de projeto para o arquivo da pessoa, por `git mv`, e acrescenta ao
-    frontmatter os campos do mecanismo (`D-13`: exceção declarada a `regioes.escrever_campos` —
-    os três campos são do mecanismo, e a migração só roda quando o humano a chama).
+    """Move o huddle antigo da pessoa para `<usuario>.md`, por `git mv`, com `owner: <usuario>`.
 
-    Sem o arquivo antigo, não faz nada e devolve `None`. Recusa com `FileExistsError` se o destino
-    já existir. Campo que o arquivo já tenha não é duplicado.
+    O antigo é o arquivo do `user.name` em kebab-case, a identidade de antes do 0031 (`D-07`), ou o
+    huddle único de projeto, de antes do 0008. Ao arquivo único se acrescentam os campos do
+    mecanismo (`D-13`: exceção declarada a `regioes.escrever_campos` — os campos são do mecanismo, e
+    a migração só roda quando o humano a chama); campo que o arquivo já tenha não é duplicado.
+
+    Sem arquivo antigo, não faz nada e devolve `None`. Recusa com `FileExistsError` se o destino
+    já existir.
     """
     projeto = Path(projeto)
     destino = caminho(projeto, usuario)
-    antigo = _arquivo_unico(destino)
-    if not antigo.exists():
+    nome = _nome_no_git(projeto)
+    pelo_nome = caminho(projeto, nome) if nome else None
+    antigos = [a for a in (pelo_nome, _arquivo_unico(destino)) if a is not None and a != destino and a.exists()]
+    if not antigos:
         return None
+    antigo = antigos[0]
     if destino.exists():
         raise FileExistsError(f"{destino} já existe — a migração não junta arquivos")
 
@@ -486,4 +588,5 @@ def migrar(projeto: Path, usuario: str) -> Path | None:
         sistema = next((i for i in range(1, fim) if linhas[i].strip() == "# system"), fim)
         linhas[sistema:sistema] = bloco + ["\n"]
         destino.write_text("".join(linhas), encoding="utf-8")
+    regioes.escrever_campos(destino, {"owner": usuario})
     return destino

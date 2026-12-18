@@ -39,8 +39,9 @@ instala o plugin uma vez por clone: o escopo do projeto só declara que ele est�
 2. Ao abrir a sessão, o aviso diz que o setup está pendente. Rode `/decode-and-code:setup`.
 3. Traga o primeiro pedido com `/decode-and-code:decode <pedido>`.
 
-Requisitos: `git`, com o seu `user.name` configurado (o huddle usa esse nome), e `python3` 3.10 ou
-mais novo. Os scripts do plugin só usam a biblioteca padrão.
+Requisitos: `git`, o seu login do GitHub (o huddle identifica você por ele, e você o confirma na
+primeira vez) e `python3` 3.10 ou mais novo. O `gh` (GitHub CLI) é opcional: autenticado, ele
+propõe o login sozinho. Os scripts do plugin só usam a biblioteca padrão.
 
 ## Atualizar
 

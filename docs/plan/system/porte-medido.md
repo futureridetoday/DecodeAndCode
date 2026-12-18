@@ -59,3 +59,4 @@ dependencies: []
 | [0028-fix-rethink-decision-update](../0028-fix-rethink-decision-update.md) | pequeno | 1 | não declarado | — | 2026-12-04 |
 | [0029-fix-execution-commit-rule](../0029-fix-execution-commit-rule.md) | pequeno | 1 | não declarado | — | 2026-12-04 |
 | [0030-fix-small-plan-id](../0030-fix-small-plan-id.md) | pequeno | 1 | não declarado | — | 2026-12-05 |
+| [0031-add-huddle-github-identity](../0031-add-huddle-github-identity/0031-add-huddle-github-identity.md) | médio | 1 | 14 | 1548 | 2026-12-17 |

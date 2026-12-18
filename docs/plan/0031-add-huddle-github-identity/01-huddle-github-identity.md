@@ -1,11 +1,11 @@
 ---
 unit_id: 0031-01
 unit_type: dev
-state: spec
+state: verified
 test: .claude/skills/decode-and-code/scripts/tests/test_huddle_identity.py
-verified_at: ""
-approved_by: ""
-approved_at: ""
+verified_at: 2026-12-17
+approved_by: Bortoli Rafael
+approved_at: 2026-12-17
 ---
 
 # 0031-01 — huddle-github-identity
@@ -75,6 +75,8 @@ configuração global com `GIT_CONFIG_GLOBAL` num arquivo temporário e `GIT_CON
     As skills `huddle` e `setup` mostram o login proposto e só rodam `--confirmar` depois do sim da
     pessoa na conversa.
 13. `scripts/test-python.sh` verde, lint das skills e do codex inclusive.
+14. **Escrita por Bash (`L-01`).** Ver `## Decisões e lacunas`.
+15. **Migração em projeto em andamento (`L-02`).** Ver `## Decisões e lacunas`.
 
 O teste da unidade é `tests/test_huddle_identity.py` (critérios 1 a 10); o 11 e o 12 se conferem
 por comando no relatório, e os testes que já existem cobrem o resto.
@@ -134,7 +136,27 @@ Do plano `0031`, valem todas: `D-01` (chave global), `D-02` (descoberta só no `
 com timeout curto, nunca exceção), `D-03` (formato do login), `D-04` (o `user.name` segue como autor),
 `D-05` (hook antes do `guardrails.json`, `lib` importado só no caminho de escrita), `D-06` (`owner`),
 `D-07` (migração por nome; a deste repositório antes do hook) e `D-08` (aviso de abertura). Riscos
-`R-01` a `R-03`. Sem lacuna aberta.
+`R-01` a `R-03`.
+
+Lacunas abertas na conferência da entrega, aprovadas em 2026-12-17 (detalhe em `## Lacunas` do
+plano):
+
+- **L-01 — escrita por Bash.** Critério 14: `pre_tool_use.py` com `tool_name: Bash` nega, com a
+  regra `huddle-so-pelo-dc`, o comando que altera um arquivo em `<plan_root>/system/huddle/`
+  (`mv`, `git mv`, `rm`, `git rm`, `cp`, `sed -i`, `tee`, `truncate`, `>` e `>>` para o caminho), e
+  deixa passar `cat`, `grep`, `git log`, `git diff`, `git show` do mesmo caminho, qualquer comando
+  sem o caminho, e o `python3 …/dc.py huddle-*`. Casos de teste: `git mv docs/plan/system/huddle/a.md docs/plan/system/huddle/b.md`
+  (nega), `echo x >> docs/plan/system/huddle/a.md` (nega), `sed -i '' s/a/b/ docs/plan/system/huddle/a.md`
+  (nega), `cat docs/plan/system/huddle/a.md` (passa), `git log -- docs/plan/system/huddle/` (passa),
+  `ls docs/plan` (passa).
+- **L-02 — migração em projeto em andamento.** Critério 15: com o login confirmado, o arquivo antigo
+  da pessoa (`user.name` em kebab-case) presente e o `<login>.md` ausente, `huddle-abrir`,
+  `huddle-fechar` e `huddle-concluir` saem com código 1 e a mensagem que manda rodar `huddle-migrar`,
+  sem criar `<login>.md`; `session_start.aviso` devolve o aviso de huddle a migrar; depois do
+  `huddle-migrar`, os três voltam a gravar no `<login>.md`. A skill `huddle` propõe a migração quando
+  o aviso ou a recusa aparecem, e só roda com o sim.
+
+O conteúdo dos huddles existentes não se edita.
 
 ## Depende de
 
