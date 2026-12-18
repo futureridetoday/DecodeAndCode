@@ -83,20 +83,20 @@ entradas, ou revisar a memória automática do Claude — e siga o que a pessoa 
    - **Memória do Claude** — grave sem pedir, no diretório de memória automática que a sessão
      informa: um arquivo com `name`, `description` e `type` no frontmatter, e a linha dele no
      `MEMORY.md`. Informe a pessoa na hora. Sem memória automática na sessão, diga isso e proponha
-     outro destino. Feche com `huddle-fechar <H-XX> "memória: <nome do arquivo>"`.
+     outro destino. Feche com `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fechar <H-XX> "memória: <nome do arquivo>"`.
    - **Princípio, guideline ou guardrail** — o huddle não os grava: monte a proposta com a pessoa e
      escolha com ela a porta, o `rethink` ou um plano `rule`, que nasce pelo `decode`. Feche com
      `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fechar <H-XX> "<princípio, guideline ou guardrail>: proposta para <rethink ou plano rule> — <a proposta numa frase>"`.
    - **Foundation** — proponha à pessoa o `rethink` ou um plano. Feche com
-     `huddle-fechar <H-XX> "foundation: proposta para <rethink ou plano> — <a proposta numa frase>"`.
+     `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fechar <H-XX> "foundation: proposta para <rethink ou plano> — <a proposta numa frase>"`.
    - **`CLAUDE.md`** — mostre o texto e o lugar; **só grave depois do sim da pessoa**, no próprio
-     `CLAUDE.md`. Feche com `huddle-fechar <H-XX> "claude-md: <onde ficou>"`.
+     `CLAUDE.md`. Feche com `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fechar <H-XX> "claude-md: <onde ficou>"`.
    - **Método** — quando a entrada é sobre o próprio método, não sobre o projeto. Redija com a pessoa
      um texto genérico, sem nome de plano, módulo ou trecho do projeto; mostre-o inteiro e **só
      grave depois de ela aprovar na conversa**, com o texto no stdin:
      `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fechar <H-XX> método < <arquivo>`, o arquivo
      escrito com `Write` fora do projeto. Código `1` não fecha a entrada: traga o motivo à pessoa.
-   - **Descartar** — com o motivo escrito: `huddle-fechar <H-XX> "descartada: <motivo>"`.
+   - **Descartar** — com o motivo escrito: `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fechar <H-XX> "descartada: <motivo>"`.
    - **Manter** — continua aberta; nada a gravar.
 
    Ao fechar cada entrada, diga à pessoa, numa mensagem, o destino e o lugar. Todo destino versionado
