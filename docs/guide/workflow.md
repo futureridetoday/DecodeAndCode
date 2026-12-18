@@ -46,7 +46,7 @@ No código, a mesma disciplina continua:
   tarefas, os arquivos, as guidelines dos caminhos, os recursos do projeto e as unidades de que
   depende. Isso se chama Definition of Ready.
 - **Só o que foi pedido.** O code toca só os arquivos declarados. O que encontrar fora do escopo vira
-  entrada no huddle, nunca trabalho a mais.
+  um pedido novo, um `fix` ou um item do backlog, nunca trabalho a mais nem entrada no huddle.
 - **Parar em vez de improvisar.** Se a unidade não basta, Claude para e propõe o ajuste como
   **lacuna** (`L-XX`), registrada no plano. Antes de qualquer ação que não se desfaz, pede o seu sim.
 - **O estado vem do teste.** Se a unidade está pronta é o teste que diz, por script. Ninguém escreve

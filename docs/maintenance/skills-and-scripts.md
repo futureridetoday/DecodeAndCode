@@ -125,7 +125,7 @@ caminho escrito; sobre um `destino` que já existe, devolve `None` sem tocar em 
 
 ## Log de uso — o que o método registra sozinho
 
-Os gatilhos do huddle dependem de quem escreve (codex, *Huddle*). O log é a parte que não depende:
+O que entra no huddle depende de quem escreve aplicar a triagem (codex, *Triagem do huddle*). O log é a parte que não depende:
 defeito do próprio método, gate que reprovou, guardrail que barrou e instrução que carregou ficam
 registrados por script, e o huddle os lê (codex, *Registro de uso*). Veio do plano `0018`.
 

@@ -36,8 +36,10 @@ si mesmo. Viaja o manifesto (`.claude/plugin.json`, fonte única de nome e vers�
 `codex/`, `procedures/`, `modules/`, `scripts/` e `config.json` —, esta sem `scripts/tests/` nem
 `__pycache__`
 (o que inclui `huddle.py` — o mecanismo do huddle viaja como qualquer outro script; a instância de
-cada projeto, não), **três hooks** — `PreToolUse` (o guardrail), `InstructionsLoaded` (o log do
-controle de três estados) e `SessionStart` (o lembrete do huddle, codex, *Huddle*) — com
+cada projeto, não), **três hooks** — `PreToolUse` (o guardrail, e a regra fixa `huddle-so-pelo-dc`, que
+nega a escrita no huddle fora do `dc.py`), `InstructionsLoaded` (o log do
+controle de três estados) e `SessionStart` (o lembrete do huddle e os avisos de login e de huddle a
+migrar, codex, *Huddle*) — com
 `hooks/hooks.json` gerado a partir do bloco `hooks` do `settings.json` reduzido a esses três eventos (`_EVENTOS_DO_PACOTE`, a única lista; os scripts de
 `hooks/` saem dos comandos deles) — a âncora `${CLAUDE_PROJECT_DIR}` reescrita para
 `${CLAUDE_PLUGIN_ROOT}`, porque é essa variável que separa pacote de cópia —; o pacote não tem

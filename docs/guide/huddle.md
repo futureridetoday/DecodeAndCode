@@ -93,7 +93,7 @@ gravada, a skill diz isso e encerra.
   para um plano `rule`, e a terceira fica aberta.
 - No meio do trabalho, você nota que dois documentos se contradizem e roda
   `/decode-and-code:huddle registrar "o README e o codex divergem sobre X"`. A skill confirma o tipo
-  `divergência` e devolve o id.
+  `divergência` e o destino recomendado, a foundation, e devolve o id.
 
 ## Limites
 
@@ -101,6 +101,9 @@ gravada, a skill diz isso e encerra.
   Claude deveria ter registrado algo.
 - **A identidade é o login que você confirma.** O plugin não o confere com o GitHub a cada sessão:
   um login confirmado errado grava no arquivo desse login. Ele fica na configuração global do git
-  do seu usuário do computador (`decode-and-code.github-login`), não no projeto. Quem tinha huddle
-  pelo nome de exibição do git o leva ao arquivo do login com `dc.py huddle-migrar`.
+  do seu usuário do computador (`decode-and-code.github-login`), não no projeto.
+- **Huddle de antes do login.** Num projeto que já tinha o seu huddle pelo nome de exibição do git,
+  o aviso de abertura diz que ele precisa ser migrado, e nada se grava no huddle até lá. A
+  `/decode-and-code:huddle` propõe a migração e só a faz com o seu sim: o arquivo passa a ter o nome
+  do seu login, com as mesmas entradas.
 - **O lembrete só alcança quem abre o Claude Code.**

@@ -30,7 +30,7 @@ Quem usa Claude Code num projeto de verdade conhece estes três sintomas:
 | Regra que se perde entre sessões | **As regras do seu projeto, sempre presentes.** Princípios, guidelines e guardrails que você define e que valem em toda sessão, carregados no momento certo ou impostos por hook |
 | Reinventar o que o projeto já tem | **Os recursos do projeto em cada fase.** As skills, os servidores MCP e as instruções que o projeto já tem entram pelo nome no planejamento e são usados no código, nunca copiados |
 | Entrega sem critério | **Teste antes, aprovação depois.** Cada entrega nasce com o critério de aceite e o teste que o confere. Está pronta quando o teste passa e você aprova |
-| O que ninguém decidiu ainda | **O huddle.** Um espaço de conversa em que Claude e você registram o que ficou em aberto e aprendem um com o outro |
+| O que ninguém decidiu ainda | **O huddle.** A memória escrita do projeto: o que se aprende sobre ele fica registrado para qualquer agente ler, e você acompanha como essa memória evolui |
 
 ## O que é seu e o que é do plugin
 
