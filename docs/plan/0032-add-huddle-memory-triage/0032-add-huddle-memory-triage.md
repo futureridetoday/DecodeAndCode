@@ -345,9 +345,9 @@ aprovação das unidades.
 <!-- backlog:start -->
 | Unidade | Título | Estado |
 |---|---|---|
-| [0032-01](01-huddle-memory-triage.md) | huddle-memory-triage | `spec` |
+| [0032-01](01-huddle-memory-triage.md) | huddle-memory-triage | `verified` |
 
-1 de 1 derivada · 0 verificadas · atualizado em 2026-12-18
+1 de 1 derivada · 1 verificada · atualizado em 2026-12-18
 <!-- backlog:end -->
 
 

@@ -1,9 +1,9 @@
 ---
 unit_id: 0032-01
 unit_type: dev
-state: spec
+state: verified
 test: .claude/skills/decode-and-code/scripts/tests/test_huddle_destino.py
-verified_at: ""
+verified_at: 2026-12-18
 approved_by: ""
 approved_at: ""
 ---
