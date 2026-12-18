@@ -1,6 +1,6 @@
 ---
 plan_id: "0032"
-status: approved
+status: done
 plan_type: feature
 format_version: 2
 plan_size: médio

@@ -349,6 +349,12 @@ Evidência: revisão: 0031
 
 Evidência: revisão: 0031
 
+### H-42 · `revisitar` · 2026-12-18 · Claude
+
+Plano 0032 (add-huddle-memory-triage), fechado em 2026-12-18: conferir a hipótese depois de dois planos fechados no BrandMachine ou no BrandBoost com a versão nova. Sinal: nenhuma entrada nova no huddle é lacuna, decisão do plano em execução, defeito ou pendência; confere-se lendo as entradas abertas depois de cada plano.
+
+Destino: método
+
 ## Fechadas
 
 | # | Tipo | Fechada em | Destino |
