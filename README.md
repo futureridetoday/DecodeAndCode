@@ -52,19 +52,21 @@ princípios saem das suas respostas, e só grava depois de uma revisão e do seu
 
 ## O huddle
 
-O huddle é o espaço de conversa entre Claude e você. Cada pessoa tem o seu, e nada nele vale como
-regra: é registro.
+O huddle é o ponto entre o chat e a memória escrita do projeto. Cada pessoa tem o seu, e nada nele
+vale como regra: é registro.
 
-Claude abre uma entrada quando decidiu algo sozinho, quando duas fontes discordam, quando contornou
-um problema em vez de corrigir ou quando você o corrigiu. Toda etapa termina dizendo quantas
-entradas abriu. Você também registra as suas.
+Entra nele só o que continua valendo depois que o plano fecha. O trabalho do plano em andamento, os
+defeitos e as ideias de feature têm outro lugar. Toda entrada declara o destino recomendado da
+resposta, e toda etapa termina dizendo quantas entradas abriu, que muitas vezes são zero. Você
+também registra as suas.
 
 ```
 entradas novas no huddle: 1 (H-03)
 ```
 
-Quando vocês conversam, cada entrada termina numa decisão, numa regra nova proposta pelas portas
-certas ou num descarte com motivo. O que se aprende sai do huddle e vai para o lugar certo.
+Quando vocês conversam, você escolhe entre conversar sobre as entradas e revisar a memória do Claude
+sobre o projeto. Cada entrada termina num destino, que Claude diz onde ficou, ou num descarte com
+motivo.
 [Como o huddle funciona →](docs/guide/huddle.md)
 
 ## Começo rápido

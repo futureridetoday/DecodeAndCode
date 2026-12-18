@@ -1,6 +1,6 @@
 ---
 plan_id: "0032"
-status: approved
+status: done
 plan_type: feature
 format_version: 2
 plan_size: médio
@@ -298,8 +298,10 @@ começam depois do merge do 0031 no `dev` (`D-09`). No `_inbox`, `add-judgment-p
   2026-12-18: fica em `~/.claude/projects/<projeto>/memory/`, com `<projeto>` derivado do
   repositório git, e as worktrees do mesmo repositório dividem o diretório; `MEMORY.md` é o índice,
   uma linha por memória, e só as primeiras 200 linhas ou 25 KB carregam na abertura; cada memória é
-  um arquivo, lido sob demanda, com `type` no frontmatter (`user`, `feedback`, `project`,
-  `reference`); `autoMemoryDirectory` muda o diretório; `autoMemoryEnabled: false` ou
+  um arquivo, lido sob demanda, com o tipo (`user`, `feedback`, `project`,
+  `reference`) em `metadata.type` do frontmatter — corrigido na revisão da entrega, em 2026-12-18,
+  pelo formato medido numa memória real; a leitura aceita também o `type` direto, de memória
+  antiga; `autoMemoryDirectory` muda o diretório; `autoMemoryEnabled: false` ou
   `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` a desligam; os arquivos são markdown que se editam e se
   apagam à mão. A documentação não descreve como `<projeto>` se codifica, por isso o caminho 2 usa
   o diretório de memória que a sessão do Claude Code informa, nunca um caminho montado por script.
@@ -331,8 +333,26 @@ começam depois do merge do 0031 no `dev` (`D-09`). No `_inbox`, `add-judgment-p
 | # | Unidade | Entrega | Histórias |
 |---|---|---|---|
 | 01 | huddle-memory-triage | A triagem e os destinos no codex, o `huddle-abrir` que recusa entrada sem destino, as skills que fecham com ele, a skill `huddle` com os dois caminhos e o guia do huddle atualizado | 1, 2, 3, 4 |
+## Lacunas
+
+Achada no derive, em 2026-12-18, lendo a documentação de uso sobre o commit `d40c402`; vale com a
+aprovação das unidades.
+
+| # | Lacuna | Destino |
+|---|---|---|
+| L-01 | `## Unidades` e a história 1 citam só `docs/guide/huddle.md`, mas a seção *O huddle* do `README.md` ("Claude abre uma entrada quando decidiu algo sozinho…", "cada entrada termina numa decisão…") e a seção *huddle* de `docs/guide/commands.md` descrevem os gatilhos e as saídas que este plano tira | Na `01`, critério 13: os dois textos passam a dizer o que o codex diz, sem copiá-lo |
+
 ## Backlog
 
 <!-- backlog:start -->
+| Unidade | Título | Estado |
+|---|---|---|
+| [0032-01](01-huddle-memory-triage.md) | huddle-memory-triage | `verified` |
+
+1 de 1 derivada · 1 verificada · atualizado em 2026-12-18
 <!-- backlog:end -->
 
+
+## Aprovação das unidades
+
+Aprovadas por Bortoli Rafael (`bortolirafael`) em 2026-12-18: `0032-01`, com a `L-01`.

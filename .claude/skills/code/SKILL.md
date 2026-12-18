@@ -55,8 +55,9 @@ Só quando o usuário pediu, com estas palavras: rode
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" aprovar-entrega <alvo>` e devolva a saída: quem aprova é o
 `user.name` do git do projeto, e `--por "<nome>"` só entra se o usuário disser outro nome. Recusa (código 2) volta ao usuário com o motivo. Se esta aprovação fecha o plano e a proposta
 declara quando conferir a hipótese, abra
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir revisitar --autor Claude`, com o plano e a data no
-stdin. Nada mais neste modo.
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir revisitar --destino <destino> --autor Claude`, com o plano e a data no
+stdin. O destino é `foundation`, porque o resultado confirma ou muda o rumo do projeto; é `método`
+quando a hipótese é sobre o próprio decode-and-code. Nada mais neste modo.
 
 ## `<unidade>` ou `<plano pequeno>`
 
@@ -80,11 +81,11 @@ Antes de tudo, leia do codex as seções que valem aqui:
 5. **Gate de saída** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" verificar <alvo>`, e
    `python3 "${CLAUDE_SKILL_DIR}/dc.py" projetar-backlog <dir_plano ou plano pequeno>`.
 6. **Pare antes de** mexer em algo que não se desfaz ou que está fora do repositório: vai no
-   relatório como pedido de sim. Achado fora do escopo vira entrada no huddle (passo 8), nunca trabalho a mais.
+   relatório como pedido de sim. Achado fora do escopo nunca vira trabalho a mais: segue o codex, seção *Code*, e vai ao relatório como pedido ao usuário quando o projeto não tem backlog.
 7. **Relatório da entrega:** os arquivos alterados, os commits feitos (um por tarefa), a saída do teste, uma afirmação medida por
    outro caminho (e qual), as divergências e as lacunas. Termina dizendo ao usuário que teste e,
    se aprovar, rode `/decode-and-code:code aprovar <alvo>`.
-8. **Fecho do huddle** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime a seção *Huddle* do codex. O que ficou aberto entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --autor Claude`, com o texto no stdin, uma chamada por entrada. Antes de enviar, a mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com `entradas novas no huddle: N (H-XX, …)` — `0`, sem parênteses, quando não houve nada.
+8. **Fecho do huddle** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime as seções *Huddle* e *Triagem do huddle* do codex. O que ficou aberto entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --destino <destino> --autor Claude`, com o texto no stdin, uma chamada por entrada. Antes de enviar, a mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com `entradas novas no huddle: N (H-XX, …)` — `0`, sem parênteses, quando não houve nada.
 
 > **Commit e PR:** a regra é do codex, seção *Code* — commit ao fim de cada tarefa; push e PR, só
 > depois da aprovação, pelo usuário.

@@ -68,7 +68,7 @@ leia pelo título com `python3 "${CLAUDE_SKILL_DIR}/dc.py" codex "<Título>"`, n
    `python3 "${CLAUDE_SKILL_DIR}/dc.py" aprovar <plano>`: o plano recebe o número. Recomende
    `/decode-and-code:code <caminho>` (C3 e C4) e, depois do teste, `/decode-and-code:code aprovar
    <caminho>`, a aprovação final. Na recusa, refaça com a objeção ou encerre.
-5. **Fecho do huddle** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho`; o que ficou aberto vai por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --autor Claude`, texto no stdin; a mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio` e termina com `entradas novas no huddle: N (H-XX, …)`.
+5. **Fecho do huddle** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho`; o que ficou aberto vai por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --destino <destino> --autor Claude`, texto no stdin; a mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio` e termina com `entradas novas no huddle: N (H-XX, …)`.
 
 Rode o `dc.py` do diretório do projeto, **exatamente como está escrito** — sem variável de shell,
 sem tirar as aspas e sem trocar o caminho —, porque a liberação de permissão casa o texto do

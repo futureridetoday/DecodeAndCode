@@ -29,6 +29,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -445,8 +446,8 @@ def _lint_guardrails(args: argparse.Namespace) -> int:
 
 # Huddle por pessoa — plano 0008, T4. Todos resolvem o arquivo de quem está na sessão.
 
-# A seção do codex que o `huddle-fecho` imprime: os gatilhos de quando registrar e o fecho da etapa.
-_SECOES_DO_FECHO = ("Huddle",)
+# As seções do codex que o `huddle-fecho` imprime: o huddle e a triagem do que entra nele.
+_SECOES_DO_FECHO = ("Huddle", "Triagem do huddle")
 
 
 class _Recusa(Exception):
@@ -572,9 +573,18 @@ def _huddle_abrir(args: argparse.Namespace) -> int:
     import huddle
 
     _, usuario, arquivo = _pessoa()
+    # Teclado de Mac pode mandar `memória`, `princípio` e `método` em NFD; o vocabulário é NFC.
+    destino = unicodedata.normalize("NFC", args.destino) if args.destino is not None else None
+    if destino not in huddle.DESTINOS:
+        # A recusa é do script, não do argparse (código 2): o destino é obrigatório, e o vocabulário
+        # vai na saída (plano 0032, `D-02`). Nada se lê nem se grava.
+        print(f"huddle-abrir exige --destino, um de {', '.join(huddle.DESTINOS)}: {args.destino!r}")
+        return REPROVADO
     texto = _ler_texto_do_stdin("huddle-abrir")
     try:
-        print(huddle.abrir(arquivo, args.tipo, texto, args.autor or usuario, evidencia=args.evidencia))
+        print(huddle.abrir(
+            arquivo, args.tipo, texto, args.autor or usuario, evidencia=args.evidencia, destino=destino
+        ))
     except ValueError as erro:
         print(erro)
         return REPROVADO
@@ -699,7 +709,8 @@ def _huddle_pauta(args: argparse.Namespace) -> int:
     print(f"## Abertas ({len(pauta['abertas'])})")
     for aberta in pauta["abertas"]:
         primeira = next((l for l in aberta["texto"].splitlines() if l.strip()), "")
-        print(f"- {aberta['id']} · {aberta['tipo']} · {aberta['data']} · {primeira}")
+        destino = f" · destino: {aberta['destino']}" if aberta["destino"] else ""
+        print(f"- {aberta['id']} · {aberta['tipo']} · {aberta['data']}{destino} · {primeira}")
     print(f"\n## Commits desde {pauta['desde']} ({len(pauta['commits'])})")
     for commit in pauta["commits"]:
         print(f"- {commit}")
@@ -1303,6 +1314,10 @@ def _parser() -> argparse.ArgumentParser:
     )
     p.add_argument("tipo")
     p.add_argument("--autor", help="padrão: a pessoa da sessão")
+    p.add_argument(
+        "--destino",
+        help="obrigatório: o destino recomendado da resposta; sem ele, ou fora do vocabulário, o comando recusa e o imprime",
+    )
     p.add_argument(
         "--evidencia",
         help="origem da entrada, opcional: E-XX, L-XX, 'bloqueio: <regra>', 'gate: <comando>' ou 'revisão: <plano>'",
