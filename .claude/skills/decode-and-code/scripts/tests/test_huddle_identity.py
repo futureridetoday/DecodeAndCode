@@ -197,7 +197,7 @@ class TestArquivoPeloLogin(_Base):
         self.assertEqual(self.dc("huddle-iniciar").returncode, 0)
         self.assertTrue(self.arquivo("ana").is_file())
         self.assertFalse(self.arquivo("ana-lima").exists())
-        r = self.dc("huddle-abrir", "pergunta", entrada="Qual o teto?")
+        r = self.dc("huddle-abrir", "pergunta", "--destino", "memória", entrada="Qual o teto?")
         self.assertEqual((r.returncode, r.stdout.strip()), (0, "H-01"), r.stderr)
         self.assertIn("Qual o teto?", self.arquivo("ana").read_text(encoding="utf-8"))
         self.assertIn("H-01", self.dc("huddle-pauta").stdout)
@@ -208,7 +208,7 @@ class TestArquivoPeloLogin(_Base):
 
     def test_sem_a_chave_todos_saem_com_1_e_citam_a_skill(self):
         comandos = (
-            ("huddle-iniciar",), ("huddle-abrir", "pergunta"), ("huddle-fechar", "H-01", "x"),
+            ("huddle-iniciar",), ("huddle-abrir", "pergunta", "--destino", "memória"), ("huddle-fechar", "H-01", "x"),
             ("huddle-concluir",), ("huddle-pauta",), ("huddle-lint",), ("log-resolver", "E-01", "H-01"),
         )
         for comando in comandos:
@@ -555,7 +555,7 @@ class TestHuddleAntigoEmAndamento(_Base):
         self.conteudo = self.antigo.read_text(encoding="utf-8")
 
     def test_abrir_fechar_concluir_recusam_e_mandam_migrar(self):
-        for comando in (("huddle-abrir", "pergunta"), ("huddle-fechar", "H-01", "descartada"), ("huddle-concluir",)):
+        for comando in (("huddle-abrir", "pergunta", "--destino", "memória"), ("huddle-fechar", "H-01", "descartada"), ("huddle-concluir",)):
             with self.subTest(comando=comando[0]):
                 r = self.dc(*comando, entrada="nova")
                 self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
@@ -573,7 +573,7 @@ class TestHuddleAntigoEmAndamento(_Base):
     def test_depois_de_migrar_os_tres_gravam_no_login(self):
         self.assertEqual(self.dc("huddle-migrar").returncode, 0)
         destino = self.arquivo("ana")
-        self.assertEqual(self.dc("huddle-abrir", "pergunta", entrada="nova").stdout.strip(), "H-02")
+        self.assertEqual(self.dc("huddle-abrir", "pergunta", "--destino", "memória", entrada="nova").stdout.strip(), "H-02")
         self.assertEqual(self.dc("huddle-fechar", "H-01", "descartada").returncode, 0)
         self.assertEqual(self.dc("huddle-concluir", "--data", "2026-12-17").returncode, 0)
         texto = destino.read_text(encoding="utf-8")

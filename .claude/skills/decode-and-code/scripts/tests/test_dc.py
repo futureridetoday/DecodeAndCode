@@ -811,7 +811,7 @@ class TestLog(_ProjetoCase):
         self.assertTrue((self.erros / "E-01.md").exists())
         self.assertEqual(self.dc("log-resolver", "E-01", "H-01").returncode, 1)
         self.dc("huddle-iniciar")
-        self.dc("huddle-abrir", "pergunta", entrada="Por que o normas falhou?")
+        self.dc("huddle-abrir", "pergunta", "--destino", "memória", entrada="Por que o normas falhou?")
         r = self.dc("log-resolver", "E-01", "H-01")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse((self.erros / "E-01.md").exists())
@@ -846,12 +846,12 @@ class TestMetodo(_ProjetoCase):
         self.metodo = self.projeto / ".claude" / "log" / "metodo"
 
     def abrir(self, evidencia: str, texto: str = "O lint corta a tarefa de várias linhas.") -> subprocess.CompletedProcess:
-        return self.dc("huddle-abrir", "padrão", "--evidencia", evidencia, entrada=texto)
+        return self.dc("huddle-abrir", "padrão", "--destino", "guideline", "--evidencia", evidencia, entrada=texto)
 
     def test_evidencia_no_fim_do_corpo_e_a_pauta_mostra_o_texto(self):
         r = self.abrir("E-03")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("várias linhas.\n\nEvidência: E-03\n", self.huddle.read_text(encoding="utf-8"))
+        self.assertIn("várias linhas.\n\nDestino: guideline\n\nEvidência: E-03\n", self.huddle.read_text(encoding="utf-8"))
         pauta = self.dc("huddle-pauta").stdout
         self.assertIn("H-01 · padrão · ", pauta)
         self.assertIn("O lint corta a tarefa", pauta)
@@ -1277,7 +1277,7 @@ class TestHuddle(_ProjetoCase):
         self.arquivo = self.raiz_planos / "system" / "huddle" / "ana-lima.md"
 
     def abrir(self, texto: str = "Qual o teto?", tipo: str = "pergunta") -> subprocess.CompletedProcess:
-        return self.dc("huddle-abrir", tipo, entrada=texto)
+        return self.dc("huddle-abrir", tipo, "--destino", "memória", entrada=texto)
 
     def test_iniciar_cria_o_arquivo_da_pessoa(self):
         r = self.dc("huddle-iniciar")
@@ -1293,7 +1293,7 @@ class TestHuddle(_ProjetoCase):
         self.assertIn("· ana-lima", self.arquivo.read_text(encoding="utf-8"))
 
     def test_abrir_com_autor(self):
-        r = self.dc("huddle-abrir", "pergunta", "--autor", "Claude", entrada="x")
+        r = self.dc("huddle-abrir", "pergunta", "--destino", "memória", "--autor", "Claude", entrada="x")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("· Claude", self.arquivo.read_text(encoding="utf-8"))
 

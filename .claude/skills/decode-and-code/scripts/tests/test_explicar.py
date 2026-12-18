@@ -90,7 +90,8 @@ class TestExplicar(unittest.TestCase):
     def test_huddle_fecho_imprime_a_secao_huddle_do_codex(self):
         texto = self._rodar("huddle-fecho")
         self.assertIn("### codex/concepts.md § Huddle", texto)
-        self.assertIn("mesmo\n    que nenhuma", texto)
+        self.assertIn("### codex/concepts.md § Triagem do huddle", texto)
+        self.assertIn("zero é o resultado normal", texto)
 
     def test_nao_le_a_norma(self):
         texto = self._rodar("explicar") + self._rodar("explicar", "setup") + self._rodar("huddle-fecho")

@@ -117,6 +117,12 @@ def caminho(projeto: Path, usuario: str) -> Path:
 # escolha nenhuma, nunca a escolha.
 TIPOS = ("pergunta", "divergência", "padrão", "revisitar", "observação")
 
+# Destino recomendado da resposta — plano 0032, `D-01`: obrigatório só na abertura de entrada nova
+# (`dc.py` recusa a ausência); o lint aceita a entrada antiga sem ele. O descarte não é destino de
+# abertura, é uma saída do fechamento. Fica numa linha `Destino:` no fim do corpo, antes da evidência.
+DESTINOS = ("memória", "foundation", "princípio", "guideline", "guardrail", "claude-md", "método")
+_LINHA_DESTINO_RE = re.compile(r"(?m)^Destino:[ \t]*(.*?)[ \t]*$")
+
 # Evidência — plano 0019, `D-07`: opcional, prefixo de um vocabulário fechado de cinco, as origens
 # da `D-09` do `0018`; depois do prefixo, texto livre. Fica numa linha no fim do corpo da entrada.
 EVIDENCIAS = ("E-XX", "L-XX", "bloqueio:", "gate:", "revisão:")
@@ -139,16 +145,19 @@ def evidencia_valida(valor: str) -> bool:
 
 
 def _entradas(abertas: str) -> list[dict]:
-    """Cada entrada de `## Abertas`: `{"id", "tipo", "data", "autor", "texto", "evidencia"}`.
+    """Cada entrada de `## Abertas`: `{"id", "tipo", "data", "autor", "texto", "evidencia", "destino"}`.
 
-    `evidencia` é o valor da última linha `Evidência:` do corpo, ou `""`; `texto` é o corpo inteiro.
+    `evidencia` e `destino` são o valor da última linha `Evidência:` e `Destino:` do corpo, ou `""`;
+    `texto` é o corpo inteiro.
     """
     lidas = []
     for m in _ENTRADA_RE.finditer(abertas):
         corpo = m.group(5).strip()
         linhas = _LINHA_EVIDENCIA_RE.findall(corpo)
+        destinos = _LINHA_DESTINO_RE.findall(corpo)
         lidas.append({"id": m.group(1), "tipo": m.group(2), "data": m.group(3), "autor": m.group(4),
-                      "texto": corpo, "evidencia": linhas[-1] if linhas else ""})
+                      "texto": corpo, "evidencia": linhas[-1] if linhas else "",
+                      "destino": destinos[-1] if destinos else ""})
     return lidas
 
 
@@ -164,7 +173,8 @@ def lint_arquivo(caminho: Path) -> list[str]:
 
     Três coisas: cabeçalho de entrada bem formado (inclui o tipo dentro do vocabulário fechado),
     `H-XX` único dentro de `## Abertas`, e nenhum `H-XX` presente nas duas seções ao mesmo tempo —
-    a regra de despejo.
+    a regra de despejo. Evidência e destino, quando a entrada os traz, estão no vocabulário; a
+    entrada sem `Destino:` passa (`D-03` do plano 0032).
 
     Levanta `FileNotFoundError` se `caminho` não existir (propagado de `Path.read_text`).
     Estrutura quebrada — seção ausente — entra na lista devolvida, nunca como exceção.
@@ -202,6 +212,9 @@ def lint_arquivo(caminho: Path) -> list[str]:
         for valor in _LINHA_EVIDENCIA_RE.findall(entrada["texto"]):
             if not evidencia_valida(valor):
                 problemas.append(f"{entrada['id']}: evidência fora do vocabulário fechado {EVIDENCIAS} — {valor!r}")
+        for valor in _LINHA_DESTINO_RE.findall(entrada["texto"]):
+            if valor not in DESTINOS:
+                problemas.append(f"{entrada['id']}: destino fora do vocabulário fechado {DESTINOS} — {valor!r}")
 
     return problemas
 
@@ -287,12 +300,11 @@ dependencies: []
 
 # Huddle
 
-**Nada aqui é regra.** Entrada aberta é coisa que espera decisão. Quando resolve, **sai** — para uma
-decisão de plano, para o rethink ou um plano `rule`, que gravam princípio, guideline e guardrail, para
-o feedback ao método, ou para o descarte com motivo — e deixa uma linha em `## Fechadas` com a data e
+**Nada aqui é regra.** Entrada aberta é coisa que espera resposta. Quando resolve, **sai** — para um
+dos destinos do codex ou para o descarte com motivo — e deixa uma linha em `## Fechadas` com a data e
 o destino.
 
-O que o huddle é e quando se registra: o codex, seção *Huddle* (`dc.py codex Huddle`).
+O que o huddle é, o que entra nele e os destinos: o codex, seção *Huddle* (`dc.py codex Huddle`).
 
 ## Abertas
 
@@ -413,13 +425,18 @@ def _conferir_dono(arquivo: Path) -> None:
         )
 
 
-def abrir(arquivo: Path, tipo: str, texto: str, autor: str, evidencia: str | None = None) -> str:
+def abrir(
+    arquivo: Path, tipo: str, texto: str, autor: str, evidencia: str | None = None,
+    destino: str | None = None,
+) -> str:
     """Acrescenta uma entrada no fim de `## Abertas` e devolve o `H-XX` dela.
 
     Próximo id = maior `H-XX` de `## Abertas` e `## Fechadas` + 1; data de hoje. Cria o arquivo por
-    `iniciar` se faltar. Com `evidencia`, o corpo termina numa linha `Evidência: <origem>` — no fim,
-    para a pauta seguir mostrando a primeira linha do texto (plano 0019, `D-07`). Recusa com
-    `ValueError`, sem escrever, tipo fora de `TIPOS`, evidência fora de `EVIDENCIAS` ou enquanto
+    `iniciar` se faltar. Com `destino`, o corpo termina numa linha `Destino: <destino>` e, com
+    `evidencia`, numa `Evidência: <origem>` depois dela — no fim, para a pauta seguir mostrando a
+    primeira linha do texto (plano 0019, `D-07`; plano 0032, `D-02`). A exigência do destino é do
+    `dc.py`; aqui ele é opcional, mas, dado, tem de estar em `DESTINOS`. Recusa com `ValueError`,
+    sem escrever, tipo fora de `TIPOS`, evidência fora de `EVIDENCIAS`, destino fora de `DESTINOS` ou enquanto
     existir o arquivo único de projeto — o primeiro registro partiria o huddle em dois —, ou quando
     o arquivo não é de quem está na sessão (`_conferir_dono`).
     """
@@ -428,6 +445,8 @@ def abrir(arquivo: Path, tipo: str, texto: str, autor: str, evidencia: str | Non
         raise ValueError(f"tipo fora do vocabulário fechado {TIPOS}: {tipo!r}")
     if evidencia is not None and not evidencia_valida(evidencia):
         raise ValueError(f"evidência fora do vocabulário fechado {EVIDENCIAS}: {evidencia!r}")
+    if destino is not None and destino not in DESTINOS:
+        raise ValueError(f"destino fora do vocabulário fechado {DESTINOS}: {destino!r}")
     if _arquivo_unico(arquivo).exists():
         raise ValueError(
             f"{_arquivo_unico(arquivo)} ainda existe — rode `dc.py huddle-migrar` antes de registrar"
@@ -438,7 +457,11 @@ def abrir(arquivo: Path, tipo: str, texto: str, autor: str, evidencia: str | Non
 
     atual = arquivo.read_text(encoding="utf-8")
     h_id = f"H-{max(_ids(atual), default=0) + 1:02d}"
-    corpo = texto.strip() + (f"\n\nEvidência: {evidencia.strip()}" if evidencia is not None else "")
+    corpo = (
+        texto.strip()
+        + (f"\n\nDestino: {destino}" if destino is not None else "")
+        + (f"\n\nEvidência: {evidencia.strip()}" if evidencia is not None else "")
+    )
     entrada = f"### {h_id} · `{tipo}` · {date.today().isoformat()} · {autor}\n\n{corpo}\n\n"
     fim = _fim_da_secao(atual, "Abertas")
     antes = atual[:fim]
@@ -516,7 +539,7 @@ def pauta(arquivo: Path, desde: str | None = None) -> dict:
     hora, o git a lê como o mesmo dia na hora atual e perde os commits da manhã. No máximo 50 commits, com a contagem dos
     omitidos. Sem git, lista vazia e `aviso` — nunca exceção. Devolve
     `{"abertas", "desde", "commits", "omitidos", "aviso"}`; cada aberta é `{"id", "tipo", "data",
-    "autor", "texto"}`.
+    "autor", "texto", "destino"}`.
     """
     arquivo = Path(arquivo)
     texto = arquivo.read_text(encoding="utf-8")
