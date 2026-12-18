@@ -1,11 +1,11 @@
 ---
-plan_id: ""
-status: draft
+plan_id: "0032"
+status: approved
 plan_type: feature
 format_version: 2
-plan_size: ""
-approved_by: ""
-approved_at: ""
+plan_size: médio
+approved_by: Bortoli Rafael
+approved_at: 2026-12-18
 ---
 
 # O huddle como ponto entre o chat e a memória do projeto
@@ -207,3 +207,132 @@ final é da revisão.
 ## Aprovação da proposta
 
 Aprovada por Bortoli Rafael em 2026-12-18.
+
+## Histórias
+
+1. **Como usuário do DC, quero que Claude registre no huddle só o que continua valendo depois que o
+   plano fecha, para que o huddle mostre como a memória do projeto se forma.**
+   - A seção *Huddle* do codex traz o propósito, a triagem em seis passos com o teste de fundo e a
+     fronteira do passo 6, quem decide cada destino e as saídas de uma entrada; os cinco gatilhos
+     saem dela.
+   - `dc.py huddle-fecho` imprime a triagem.
+   - A seção *Code* do codex e a skill `code` mandam o achado fora do escopo para `fix` ou para o
+     backlog do projeto, nunca para o huddle.
+   - `docs/guide/huddle.md` diz o que entra, o que não entra, os dois caminhos e quem decide cada
+     destino; nenhum texto do guia diz mais "Claude registra quando decidiu sozinho".
+   - O lint de repetição passa: nenhuma skill copia o texto novo do codex.
+2. **Como usuário do DC, quero que toda entrada nova declare o destino recomendado, para saber desde
+   a abertura para onde a resposta vai.**
+   - `huddle-abrir` sem `--destino`, ou com destino fora do vocabulário fechado, sai com código 1,
+     diz o vocabulário e não grava nada.
+   - Com destino válido, o corpo da entrada termina na linha `Destino: <valor>`, antes da linha
+     `Evidência:` quando há evidência, e a pauta mostra essa linha.
+   - O lint do arquivo de huddle aceita entrada sem `Destino:` e reprova `Destino:` fora do
+     vocabulário.
+   - As skills que fecham a etapa com o huddle (`decode`, `review-plan`, `derive`, `code`,
+     `diagnose`, `setup`, `rethink`) e o `registrar` da `huddle` chamam `huddle-abrir` com
+     `--destino`.
+3. **Como usuário do DC, quero sair de cada entrada do huddle sabendo em que ela virou e onde
+   ficou, para acompanhar a memória do projeto sem abrir arquivo.**
+   - Ao começar, a skill `huddle` oferece os dois caminhos e segue o escolhido.
+   - No caminho 1, cada entrada fechada termina numa mensagem ao usuário com o destino e o lugar, e
+     a linha de `## Fechadas` grava `<destino>: <onde ficou>` ou `descartada: <motivo>`.
+   - Foundation, princípio, guideline, guardrail, CLAUDE.md e método só se gravam com o sim do
+     usuário, que pode trocar o destino recomendado; a memória do Claude se grava sem pedir, e o
+     usuário é informado na hora.
+4. **Como usuário do DC, quero revisar a memória do Claude sobre o projeto, para que uma orientação
+   substituída não continue valendo a partir dela.**
+   - No caminho 2, a skill `huddle` lista cada memória do projeto com o nome, o tipo e a descrição.
+   - Edita ou remove uma memória só depois do pedido explícito do usuário para ela; remover tira
+     também a linha do `MEMORY.md`.
+   - Não cria memória nova.
+   - Sem memória automática na sessão, ou sem memória gravada, diz isso e encerra o caminho.
+
+## Independência
+
+Um plano, não dois. A triagem e o destino obrigatório (histórias 1 e 2) e o fechamento informado
+(história 3) são úteis sem a revisão da memória (história 4), mas o destino "memória do Claude" só é
+aceitável com ela: Claude grava ali sem pedir aprovação, e o controle do usuário sobre o que foi
+gravado é o caminho 2 (proposta, item 5). Entregar a triagem sem o caminho 2 deixaria um destino
+que ninguém revisa; o caminho 2 sozinho resolve só o segundo problema. As partes servem ao mesmo
+objetivo, e o B já cortou o que era separável.
+
+**Concorrência com o 0031** (`add-huddle-github-identity`, em desenvolvimento, entrega aprovada no
+branch `claude/0031-huddle-github-identity-3ed4e0` e ainda fora do `dev`). Os dois mudam o huddle,
+mas não o mesmo comportamento: o 0031 muda de quem é o arquivo (o login do GitHub, o dono, o hook
+que nega a escrita à mão); este muda o que entra e como uma entrada fecha. Os arquivos se cruzam:
+`codex/concepts.md` (seção *Huddle*), `huddle.py` (`abrir`, o esqueleto), `dc.py`
+(`_huddle_abrir`), `test_dc.py`, `test_huddle.py`, as skills `huddle` e `setup` e
+`docs/guide/huddle.md`. Por isso este plano se revisa e se aprova agora, e o derive e o code só
+começam depois do merge do 0031 no `dev` (`D-09`). No `_inbox`, `add-judgment-protocol` e
+`apply-plugin-review` não tocam a triagem nem o `huddle-abrir`.
+
+## Decisões e riscos
+
+- **D-01 — Vocabulário do destino.** `memória`, `foundation`, `princípio`, `guideline`,
+  `guardrail`, `claude-md` e `método`, numa constante `DESTINOS` do `huddle.py`, ao lado de
+  `TIPOS`. O descarte não é destino de abertura: é uma saída do fechamento.
+- **D-02 — Onde o destino fica.** Flag `--destino` no `huddle-abrir`. O argparse a deixa opcional,
+  e o handler recusa a ausência com código 1 e o vocabulário, como já faz com tipo e evidência fora
+  do vocabulário: a recusa é do script, não do argparse (código 2). No arquivo, a linha
+  `Destino: <valor>` fecha o corpo, antes da `Evidência:`, para a pauta continuar mostrando a
+  primeira linha do texto (plano 0019, `D-07`).
+- **D-03 — Entradas e arquivos antigos.** O lint aceita entrada sem `Destino:`; só a abertura o
+  exige. O esqueleto de arquivo novo troca "uma decisão de plano" pelos destinos novos; o texto
+  atual do esqueleto **não** entra em `ESQUELETO_ANTERIOR`, para que a migração do setup não
+  reescreva os huddles existentes (*Fora do escopo*).
+- **D-04 — O fechamento continua texto livre.** `huddle-fechar` não ganha checagem de prefixo: a
+  skill grava `<destino>: <onde ficou>` ou `descartada: <motivo>`, e o destino `método` segue o
+  fluxo do plano 0019. O fechamento acontece com o usuário presente, que ouve o destino (proposta,
+  item 4), e o B cortou a heurística no script.
+- **D-05 — Como cada destino se grava no caminho 1.**
+  - *Memória do Claude:* Claude grava o arquivo no diretório da memória automática da sessão e
+    informa o usuário.
+  - *Princípio, guideline e guardrail:* pelas portas que já existem, o `rethink` ou um plano `rule`
+    (codex, *Rethink*); a entrada fecha com a porta escolhida, como hoje.
+  - *Foundation:* pelo `rethink` ou por um plano, que são quem a muda (codex, *Foundation*).
+  - *CLAUDE.md:* Claude mostra o texto e grava depois do sim, no próprio huddle. Nenhuma porta do
+    método governa o `CLAUDE.md`, e um plano para uma linha dele não passa no gate B.
+  - *Método:* `huddle-fechar <H-XX> método`, como hoje.
+- **D-06 — A memória do Claude Code.** Conferida em `code.claude.com/docs/en/memory`, em
+  2026-12-18: fica em `~/.claude/projects/<projeto>/memory/`, com `<projeto>` derivado do
+  repositório git, e as worktrees do mesmo repositório dividem o diretório; `MEMORY.md` é o índice,
+  uma linha por memória, e só as primeiras 200 linhas ou 25 KB carregam na abertura; cada memória é
+  um arquivo, lido sob demanda, com `type` no frontmatter (`user`, `feedback`, `project`,
+  `reference`); `autoMemoryDirectory` muda o diretório; `autoMemoryEnabled: false` ou
+  `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` a desligam; os arquivos são markdown que se editam e se
+  apagam à mão. A documentação não descreve como `<projeto>` se codifica, por isso o caminho 2 usa
+  o diretório de memória que a sessão do Claude Code informa, nunca um caminho montado por script.
+  Sem `dc.py` novo: a leitura e a edição são `Read`, `Glob` e `Edit`, que a skill `huddle` já
+  libera, e cada edição fora do repositório passa pelo pedido de permissão do Claude Code.
+- **D-07 — "Backlog" no passo 1.** O método não define nem cria backlog. A triagem e a seção *Code*
+  dizem: trabalho identificado vira pedido novo, `fix` pela `diagnose` ou o backlog do projeto
+  quando ele tem um; sem backlog, vai ao relatório da etapa como pedido ao usuário. Nunca o huddle.
+- **D-08 — Uma fonte por fato.** A triagem, o vocabulário de destino, os dois caminhos, quem decide
+  e as saídas ficam só no codex, seção *Huddle*, que o `huddle-fecho` já imprime e a skill `huddle`
+  já lê (`dc.py codex Huddle Rethink`). Nas skills, a linha de fecho ganha só `--destino <destino>`;
+  a skill `huddle` descreve os passos dos dois caminhos e aponta para o codex no que é regra. O lint
+  de repetição da suíte confere.
+- **D-09 — Ordem com o 0031.** O derive e o code deste plano começam depois do merge do 0031 no
+  `dev`, e o derive lê os arquivos já com a identidade pelo login. Nenhuma linha deste plano muda a
+  identidade, o dono do arquivo ou o hook de escrita.
+- **R-01 — A triagem continua sendo julgamento.** A fronteira entre "relação direta com o plano" e
+  "fora dele" depende de Claude. O destino obrigatório e o fechamento informado reduzem o dano; o
+  sinal da hipótese o mede depois de dois planos.
+- **R-02 — A memória do Claude é por usuário da máquina.** Fica em `~/.claude`, fora do git, e
+  nenhum outro agente a lê. Por isso fica a critério de Claude, e o que precisa valer para qualquer
+  agente vai a um destino versionado, com o sim do usuário. O caminho 2 só edita e remove a pedido.
+- **R-03 — Uma unidade larga.** São 15 arquivos, e em 6 deles muda só a linha de fecho, que ganha o
+  `--destino`. Se o derive medir que a entrega não cabe numa sessão, ele para e devolve o porte à
+  revisão.
+
+## Unidades
+
+| # | Unidade | Entrega | Histórias |
+|---|---|---|---|
+| 01 | huddle-memory-triage | A triagem e os destinos no codex, o `huddle-abrir` que recusa entrada sem destino, as skills que fecham com ele, a skill `huddle` com os dois caminhos e o guia do huddle atualizado | 1, 2, 3, 4 |
+## Backlog
+
+<!-- backlog:start -->
+<!-- backlog:end -->
+
