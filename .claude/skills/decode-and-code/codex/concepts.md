@@ -186,29 +186,65 @@ Decode, Code, Rethink.
 
 ## Huddle
 
-**O que é:** o espaço de conversa entre Claude e o usuário para os dois aprenderem juntos sobre o
-projeto.
+**O que é:** o ponto entre o chat e a memória escrita do projeto: o espaço de conversa em que Claude
+e o usuário aprendem juntos sobre o projeto. Quem aprende é o projeto — o que se resolve vira registro
+que os agentes leem — e o usuário acompanha por ele como essa memória evolui.
 
 - **Para o DC:**
   - Há um huddle por pessoa, identificada pelo login do GitHub, que ela confirma. É registro, e nada
-    nele vale como regra.
-  - Só o DC grava no huddle, e só no arquivo de quem está na sessão.
-  - Quando o huddle está atrasado, o usuário é avisado no início da sessão.
-  - A pauta traz o que aconteceu desde o último huddle e as entradas abertas.
-  - Claude ou o usuário registra uma entrada, com um tipo de um vocabulário fechado.
-  - Claude registra quando decidiu sozinho algo que muda o que quem usa vê, quando duas fontes discordam,
-    quando contornou algo em vez de corrigir, quando rejeitou uma alternativa por premissa que pode
-    mudar e quando o usuário o corrigiu. No fim de cada etapa, declara quantas entradas abriu, mesmo
-    que nenhuma.
-  - O ponto de verificação de uma hipótese que vem depois de o plano fechar é uma entrada aberta,
-    com a data.
-  - As entradas são conversadas uma por vez. Cada uma termina em decisão, guideline, guardrail,
-    feedback ao método ou descarte com motivo, ou continua aberta.
-  - O que se aprende sai do huddle para o lugar certo.
+    nele vale como regra. Só o DC grava nele, e só no arquivo de quem está na sessão.
+  - Quando o huddle está atrasado, o usuário é avisado no início da sessão. A pauta traz o que
+    aconteceu desde o último huddle e as entradas abertas, cada uma com o destino recomendado.
+  - Claude ou o usuário registra uma entrada com um tipo e um destino recomendado, de vocabulários
+    fechados. Destinos: `memória` (a do Claude sobre o projeto), foundation, princípio, guideline,
+    guardrail, `claude-md` e método. Sem destino, o registro é recusado.
+  - O que entra é decidido pela Triagem do huddle, e a triagem corre antes de cada registro.
+  - No fim de cada etapa, Claude declara quantas entradas abriu; zero é o resultado normal.
+  - Dois caminhos, e o usuário escolhe um ao começar. **Conversar sobre as entradas:** uma por vez,
+    cada uma termina num destino, no descarte com motivo ou continua aberta, e Claude diz ao usuário
+    na hora em que ela virou e onde ficou. **Revisar a memória do Claude sobre o projeto:** Claude a
+    lista, o usuário avalia, e Claude só edita ou remove depois do pedido; nunca cria memória nova.
+  - **Quem decide o destino.** A memória, Claude, se julgar pertinente: grava e informa o usuário na
+    hora, que a controla pelo segundo caminho. Foundation, princípio, guideline, guardrail,
+    `claude-md` e método, o usuário: Claude recomenda, e ele aprova ou troca. O descarte, Claude ou o
+    usuário, sempre com motivo, informado ao usuário.
+  - **Como cada destino se grava.** A memória, no diretório de memória automática da sessão.
+    Princípio, guideline e guardrail, pelo Rethink ou por um plano `rule`; foundation, pelo Rethink
+    ou por um plano. `claude-md`, com o texto mostrado e o sim do usuário. Método, como feedback ao
+    método (Registro de uso). A linha de `## Fechadas` grava `<destino>: <onde ficou>` ou
+    `descartada: <motivo>`.
 - **Onde aparece:** o setup o inicia; mora na raiz dos planos.
 
-**Ver também:** Usuário, Claude, Guideline, Guardrail, Registro de uso, Hipótese, Setup, Raiz dos
-planos.
+**Ver também:** Triagem do huddle, Usuário, Claude, Guideline, Guardrail, Rethink, Registro de uso,
+Hipótese, Setup, Raiz dos planos.
+
+## Triagem do huddle
+
+**O que é:** a ordem em que Claude decide se uma dúvida ou um achado entra no huddle ou vai para
+outro lugar.
+
+- **Quando vale:** antes de cada registro no huddle, em toda etapa.
+- **O que exige:** aplicar os passos em ordem; o primeiro que casa decide.
+  1. Trabalho identificado — defeito, pendência, ideia de feature — vira pedido novo, um `fix` ou
+     o backlog do projeto, quando ele tem um; sem backlog, vai ao relatório da etapa como pedido
+     ao usuário. Nunca o huddle.
+  2. **O que fazer**, dentro do escopo do plano em execução: pergunta ao usuário na hora; sem
+     resposta, lacuna `L-XX` ou decisão em aberto no plano.
+  3. **Como fazer**, parcialmente no plano ou com relação direta com ele: como no 2; a decisão de
+     implementação dentro do critério de aceite vai ao relatório da entrega.
+  4. **Como fazer** fora do plano em execução e sem relação direta com ele: huddle.
+  5. **Por quê**, ou a motivação: huddle; sobre decisão do plano em execução, os passos 2 e 3 já a
+     pegaram.
+  6. Insumo para a memória do Claude sobre o projeto, a foundation, as normas, o `CLAUDE.md`, o
+     método ou o planejamento de features futuras: huddle.
+- **O teste de fundo dos passos 4 a 6:** a resposta continua valendo depois que o plano fechar? Se
+  sim, é huddle; se só serve até o plano fechar, é do plano.
+- **A fronteira do passo 6:** ideia de feature é backlog (passo 1); aprendizado que muda como se
+  planejam features neste projeto é huddle.
+- **Também passam no teste:** o ponto de verificação de uma hipótese depois que o plano fecha, que é
+  uma entrada aberta com a data, e a correção do usuário sobre o modo de trabalhar.
+
+**Ver também:** Huddle, Lacuna, Critério de aceite, Hipótese, Plano.
 
 ## Registro de uso
 
