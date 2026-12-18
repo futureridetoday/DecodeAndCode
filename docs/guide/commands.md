@@ -175,9 +175,9 @@ defeito. Se não há defeito, ou o ajuste não é pequeno, propõe trocar o tipo
 /decode-and-code:huddle registrar <texto>
 ```
 
-Sem argumento, abre a conversa: mostra a pauta e percorre as entradas abertas, uma por vez. Com
-`registrar`, abre uma entrada em seu nome; a skill pergunta o tipo e, se quiser, a evidência. Só
-roda quando você o chama. [Como o huddle funciona →](huddle.md)
+Sem argumento, oferece dois caminhos: conversar sobre as entradas abertas, uma por vez, ou revisar
+a memória do Claude sobre o projeto. Com `registrar`, abre uma entrada em seu nome; a skill pergunta
+o tipo, o destino recomendado e, se quiser, a evidência. Só roda quando você o chama. [Como o huddle funciona →](huddle.md)
 
 ## rethink
 
