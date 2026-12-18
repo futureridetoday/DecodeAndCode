@@ -86,7 +86,7 @@ título com `python3 "${CLAUDE_SKILL_DIR}/dc.py" codex "<Título>"`, nunca de me
    `allowed-tools` só vale no turno em que a skill carrega, e o sim roda comandos do `dc.py`. No sim, acrescente ao plano
    `## Aprovação das unidades` com quem aprovou e a data, e diga que o handoff vai para uma sessão
    nova. Na recusa, ajuste as unidades com a objeção.
-9. **Fecho do huddle** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime a seção *Huddle* do codex. O que ficou aberto entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --autor Claude`, com o texto no stdin, uma chamada por entrada. Antes de enviar, a mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com `entradas novas no huddle: N (H-XX, …)` — `0`, sem parênteses, quando não houve nada.
+9. **Fecho do huddle** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime a seção *Huddle* do codex. O que ficou aberto entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --destino <destino> --autor Claude`, com o texto no stdin, uma chamada por entrada. Antes de enviar, a mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com `entradas novas no huddle: N (H-XX, …)` — `0`, sem parênteses, quando não houve nada.
 
 > **O handoff e o backlog são projeção.** Cada `derive` os regera, e edição à mão se perde. O
 > prefixo `_` mantém o handoff fora do padrão `NN-*.md` que conta unidades.

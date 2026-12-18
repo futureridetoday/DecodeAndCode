@@ -150,7 +150,7 @@ que foi arquivado, e os planos abertos que pedem ajuste. Diga o que vai para o g
 `.claude/archive/`, `.claude/guardrails.json`, a foundation, o `setup.md`, se o perfil mudou, e o
 `rethink.md`. Depois, o fecho do huddle como nas outras skills:
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime a seção *Huddle* do codex; o que ficou
-aberto entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --autor Claude`, com o texto
+aberto entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --destino <destino> --autor Claude`, com o texto
 no stdin, uma chamada por entrada. A mensagem final passa por
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com
 `entradas novas no huddle: N (H-XX, …)` — `0`, sem parênteses, quando não houve nada.
