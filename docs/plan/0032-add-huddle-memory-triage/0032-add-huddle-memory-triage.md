@@ -331,8 +331,26 @@ começam depois do merge do 0031 no `dev` (`D-09`). No `_inbox`, `add-judgment-p
 | # | Unidade | Entrega | Histórias |
 |---|---|---|---|
 | 01 | huddle-memory-triage | A triagem e os destinos no codex, o `huddle-abrir` que recusa entrada sem destino, as skills que fecham com ele, a skill `huddle` com os dois caminhos e o guia do huddle atualizado | 1, 2, 3, 4 |
+## Lacunas
+
+Achada no derive, em 2026-12-18, lendo a documentação de uso sobre o commit `d40c402`; vale com a
+aprovação das unidades.
+
+| # | Lacuna | Destino |
+|---|---|---|
+| L-01 | `## Unidades` e a história 1 citam só `docs/guide/huddle.md`, mas a seção *O huddle* do `README.md` ("Claude abre uma entrada quando decidiu algo sozinho…", "cada entrada termina numa decisão…") e a seção *huddle* de `docs/guide/commands.md` descrevem os gatilhos e as saídas que este plano tira | Na `01`, critério 13: os dois textos passam a dizer o que o codex diz, sem copiá-lo |
+
 ## Backlog
 
 <!-- backlog:start -->
+| Unidade | Título | Estado |
+|---|---|---|
+| [0032-01](01-huddle-memory-triage.md) | huddle-memory-triage | `spec` |
+
+1 de 1 derivada · 0 verificadas · atualizado em 2026-12-18
 <!-- backlog:end -->
 
+
+## Aprovação das unidades
+
+Aprovadas por Bortoli Rafael (`bortolirafael`) em 2026-12-18: `0032-01`, com a `L-01`.
