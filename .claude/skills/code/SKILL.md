@@ -56,7 +56,8 @@ Só quando o usuário pediu, com estas palavras: rode
 `user.name` do git do projeto, e `--por "<nome>"` só entra se o usuário disser outro nome. Recusa (código 2) volta ao usuário com o motivo. Se esta aprovação fecha o plano e a proposta
 declara quando conferir a hipótese, abra
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir revisitar --destino <destino> --autor Claude`, com o plano e a data no
-stdin. Nada mais neste modo.
+stdin. O destino é `foundation`, porque o resultado confirma ou muda o rumo do projeto; é `método`
+quando a hipótese é sobre o próprio decode-and-code. Nada mais neste modo.
 
 ## `<unidade>` ou `<plano pequeno>`
 
