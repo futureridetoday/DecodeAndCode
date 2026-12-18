@@ -69,3 +69,8 @@ sessão, e o `setup` conduz a migração, item por item, com o sim da pessoa. A 
 codex) é `dc.py migrar`: lista a cópia da norma, o esqueleto antigo do huddle e os planos abertos
 que a citam; `--aplicar norma` e `--aplicar huddle` fazem as duas mudanças que pedem o sim, e os
 planos só se listam (`migracao.py`, parte 2.4 do plano do redesign).
+
+A do huddle pelo login do GitHub (plano `0031`) não passa pelo `setup`: com o login confirmado e o
+arquivo antigo da pessoa presente, o `SessionStart` avisa, `huddle-abrir`, `huddle-fechar` e
+`huddle-concluir` recusam, e a skill `huddle` propõe `dc.py huddle-migrar`, que só roda com o sim.
+Cada pessoa migra o próprio arquivo, depois de atualizar o plugin; as notas do release dizem isso.

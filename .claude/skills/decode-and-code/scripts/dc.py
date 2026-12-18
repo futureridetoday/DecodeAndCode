@@ -29,6 +29,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -340,15 +341,18 @@ _CAMADAS = ("principle", "guideline", "guardrail")
 
 
 def _quem_decide(raiz: Path) -> str:
-    """`git config user.name` como está — `ValueError` com a instrução quando falta (`huddle.usuario`)."""
+    """`git config user.name` como está — `ValueError` com a instrução quando falta.
+
+    Quem decide é o nome de exibição, não o login do huddle (plano 0031, `D-04`).
+    """
     import subprocess
 
-    import huddle
-
-    huddle.usuario(raiz)
-    return subprocess.run(
+    nome = subprocess.run(
         ["git", "config", "user.name"], cwd=raiz, capture_output=True, text=True
     ).stdout.strip()
+    if not nome:
+        raise ValueError("sem 'user.name' no git — configure com: git config user.name \"Seu Nome\"")
+    return nome
 
 
 def _archive(args: argparse.Namespace) -> int:
@@ -442,18 +446,54 @@ def _lint_guardrails(args: argparse.Namespace) -> int:
 
 # Huddle por pessoa — plano 0008, T4. Todos resolvem o arquivo de quem está na sessão.
 
-# A seção do codex que o `huddle-fecho` imprime: os gatilhos de quando registrar e o fecho da etapa.
-_SECOES_DO_FECHO = ("Huddle",)
+# As seções do codex que o `huddle-fecho` imprime: o huddle e a triagem do que entra nele.
+_SECOES_DO_FECHO = ("Huddle", "Triagem do huddle")
+
+
+class _Recusa(Exception):
+    """Recusa com o motivo para a pessoa: o `main` a imprime e sai com 1, não com 2."""
 
 
 def _pessoa() -> tuple[Path, str, Path]:
-    """`(raiz, usuario, arquivo)` de quem está na sessão — `ValueError` sem `user.name` no git."""
+    """`(raiz, usuario, arquivo)` de quem está na sessão — `_Recusa` sem o login confirmado (0031)."""
     import huddle
     import lib
 
     raiz = lib.repo_root()
-    usuario = huddle.usuario(raiz)
+    try:
+        usuario = huddle.usuario(raiz)
+    except ValueError as erro:
+        raise _Recusa(str(erro)) from None
     return raiz, usuario, huddle.caminho(raiz, usuario)
+
+
+def _huddle_identidade(args: argparse.Namespace) -> int:
+    """O login do huddle (plano 0031): o confirmado; sem ele, o que o `gh` propõe, sem gravar; com
+    `--confirmar`, grava — só depois do sim da pessoa."""
+    import huddle
+    import lib
+
+    if args.confirmar is not None:
+        try:
+            print(f"confirmado: {huddle.confirmar(args.confirmar)}")
+        except ValueError as erro:
+            print(erro)
+            return REPROVADO
+        return OK
+    try:
+        print(f"confirmado: {huddle.usuario(lib.repo_root())}")
+        return OK
+    except ValueError:
+        pass
+    proposto = huddle.descobrir()
+    if proposto:
+        print(f"proposto: {proposto} — mostre à pessoa e, com o sim dela, rode huddle-identidade --confirmar {proposto}")
+    else:
+        print(
+            "não achei o login do GitHub (gh ausente, sem login ou com erro) — pergunte à pessoa o "
+            "login e, com o sim dela, rode huddle-identidade --confirmar <login>"
+        )
+    return OK
 
 
 def _log_resolver(args: argparse.Namespace) -> int:
@@ -533,9 +573,18 @@ def _huddle_abrir(args: argparse.Namespace) -> int:
     import huddle
 
     _, usuario, arquivo = _pessoa()
+    # Teclado de Mac pode mandar `memória`, `princípio` e `método` em NFD; o vocabulário é NFC.
+    destino = unicodedata.normalize("NFC", args.destino) if args.destino is not None else None
+    if destino not in huddle.DESTINOS:
+        # A recusa é do script, não do argparse (código 2): o destino é obrigatório, e o vocabulário
+        # vai na saída (plano 0032, `D-02`). Nada se lê nem se grava.
+        print(f"huddle-abrir exige --destino, um de {', '.join(huddle.DESTINOS)}: {args.destino!r}")
+        return REPROVADO
     texto = _ler_texto_do_stdin("huddle-abrir")
     try:
-        print(huddle.abrir(arquivo, args.tipo, texto, args.autor or usuario, evidencia=args.evidencia))
+        print(huddle.abrir(
+            arquivo, args.tipo, texto, args.autor or usuario, evidencia=args.evidencia, destino=destino
+        ))
     except ValueError as erro:
         print(erro)
         return REPROVADO
@@ -593,7 +642,11 @@ def _huddle_concluir(args: argparse.Namespace) -> int:
 
     raiz, _, arquivo = _pessoa()
     data = args.data or date.today().isoformat()
-    huddle.concluir(arquivo, data)
+    try:
+        huddle.concluir(arquivo, data)
+    except ValueError as erro:
+        print(erro)
+        return REPROVADO
     print(f"last_huddle: {data}")
     _consumir_log(raiz)
     return OK
@@ -656,7 +709,8 @@ def _huddle_pauta(args: argparse.Namespace) -> int:
     print(f"## Abertas ({len(pauta['abertas'])})")
     for aberta in pauta["abertas"]:
         primeira = next((l for l in aberta["texto"].splitlines() if l.strip()), "")
-        print(f"- {aberta['id']} · {aberta['tipo']} · {aberta['data']} · {primeira}")
+        destino = f" · destino: {aberta['destino']}" if aberta["destino"] else ""
+        print(f"- {aberta['id']} · {aberta['tipo']} · {aberta['data']}{destino} · {primeira}")
     print(f"\n## Commits desde {pauta['desde']} ({len(pauta['commits'])})")
     for commit in pauta["commits"]:
         print(f"- {commit}")
@@ -765,8 +819,12 @@ def _huddle_lint(args: argparse.Namespace) -> int:
 def _huddle_lint_relatorio(args: argparse.Namespace) -> int:
     import huddle
 
-    _, _, arquivo = _pessoa()
-    problemas = huddle.lint_relatorio(_ler_texto_do_stdin("huddle-lint-relatorio"), arquivo=arquivo)
+    texto = _ler_texto_do_stdin("huddle-lint-relatorio")
+    # Sem entrada nova não há arquivo a conferir: o fecho com zero passa sem o login (plano 0031).
+    linhas = list(huddle._LINHA_FECHO_COM_IDS_RE.finditer(texto))
+    precisa = bool(linhas) and (int(linhas[-1].group(1)) > 0 or bool(linhas[-1].group(2)))
+    arquivo = _pessoa()[2] if precisa else None
+    problemas = huddle.lint_relatorio(texto, arquivo=arquivo)
     for problema in problemas:
         print(problema)
     if not problemas:
@@ -778,7 +836,11 @@ def _huddle_migrar(args: argparse.Namespace) -> int:
     import huddle
 
     raiz, usuario, _ = _pessoa()
-    destino = huddle.migrar(raiz, usuario)
+    try:
+        destino = huddle.migrar(raiz, usuario)
+    except FileExistsError as erro:
+        print(erro)
+        return REPROVADO
     print(destino if destino else "nada a migrar")
     return OK
 
@@ -1235,6 +1297,14 @@ def _parser() -> argparse.ArgumentParser:
 
     comando("lint-guardrails", "valida .claude/guardrails.json do projeto (1 se tem problema)", _lint_guardrails)
 
+    p = comando(
+        "huddle-identidade",
+        "imprime o login do GitHub confirmado ou, sem ele, o que o gh propõe, sem gravar; --confirmar "
+        "grava o login na configuração global do git, só com o sim da pessoa (1 se fora do formato)",
+        _huddle_identidade,
+    )
+    p.add_argument("--confirmar", metavar="login")
+
     comando("huddle-iniciar", "cria o arquivo de huddle de quem está na sessão, sem sobrescrever", _huddle_iniciar)
 
     p = comando(
@@ -1244,6 +1314,10 @@ def _parser() -> argparse.ArgumentParser:
     )
     p.add_argument("tipo")
     p.add_argument("--autor", help="padrão: a pessoa da sessão")
+    p.add_argument(
+        "--destino",
+        help="obrigatório: o destino recomendado da resposta; sem ele, ou fora do vocabulário, o comando recusa e o imprime",
+    )
     p.add_argument(
         "--evidencia",
         help="origem da entrada, opcional: E-XX, L-XX, 'bloqueio: <regra>', 'gate: <comando>' ou 'revisão: <plano>'",
@@ -1306,7 +1380,11 @@ def _parser() -> argparse.ArgumentParser:
         _huddle_lint_relatorio,
     )
 
-    comando("huddle-migrar", "move o huddle único de projeto para o arquivo da pessoa", _huddle_migrar)
+    comando(
+        "huddle-migrar",
+        "move o huddle do user.name, ou o único de projeto, para o arquivo do login (1 se o destino existe)",
+        _huddle_migrar,
+    )
 
     comando("descobrir", "inventaria as fontes do projeto e os princípios, guidelines e guardrails que ele já tem", _descobrir)
 
@@ -1397,24 +1475,32 @@ def _registrar(lista: list[str], codigo: int, saida: str, args: argparse.Namespa
 
 
 _ID_UNIDADE_RE = re.compile(r"^(\d{4})-(\d{2})$")
+_ID_PLANO_RE = re.compile(r"^\d{4}$")
 
 
 def _resolver_id(valor: str) -> str:
-    """`NNNN-nn` vira o caminho da unidade; qualquer outro valor passa como veio.
+    """`NNNN-nn` vira o caminho da unidade e `NNNN`, o do plano pequeno; outro valor passa como veio.
 
     O `code` recebe o id e precisava achar o arquivo por Glob, ferramenta que a sessão do teste final
     do DC 3.0 não tinha (E-10). Id sem unidade, ou com mais de uma, levanta `ValueError` — vira
     código 2 com a mensagem, pelo contrato do `main`.
     """
     m = _ID_UNIDADE_RE.match(valor)
-    if not m:
-        return valor
-    import lib
+    if m:
+        import lib
 
-    achadas = sorted(lib.plan_root().glob(f"**/{m[1]}-*/{m[2]}-*.md"))
-    if len(achadas) != 1:
-        raise ValueError(f"o id {valor} casa {len(achadas)} unidades em {lib.plan_root()}; passe o caminho")
-    return str(achadas[0])
+        achadas = sorted(lib.plan_root().glob(f"**/{m[1]}-*/{m[2]}-*.md"))
+        if len(achadas) != 1:
+            raise ValueError(f"o id {valor} casa {len(achadas)} unidades em {lib.plan_root()}; passe o caminho")
+        return str(achadas[0])
+    if _ID_PLANO_RE.match(valor):
+        import lib
+
+        achadas = sorted(lib.plan_root().glob(f"**/{valor}-*.md"))
+        if len(achadas) != 1:
+            raise ValueError(f"o id {valor} casa {len(achadas)} planos em {lib.plan_root()}; passe o caminho")
+        return str(achadas[0])
+    return valor
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1428,8 +1514,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         for campo in ("alvo", "unidade"):
             if isinstance(getattr(args, campo, None), str):
-                setattr(args, campo, _resolver_id(getattr(args, campo)))
+                valor = _resolver_id(getattr(args, campo))
+                if not Path(valor).exists():
+                    raise ValueError(f"alvo não encontrado: {valor}")
+                setattr(args, campo, valor)
         codigo = args.handler(args)
+    except _Recusa as recusa:
+        print(recusa)
+        codigo = REPROVADO
     except Exception as erro:  # contrato: exceção vira código 2 e mensagem, nunca traceback
         print(f"erro: {type(erro).__name__}: {erro}", file=sys.stderr)
         import traceback

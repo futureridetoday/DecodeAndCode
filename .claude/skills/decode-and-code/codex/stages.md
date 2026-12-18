@@ -159,7 +159,9 @@ Guideline, Tabela de recursos do plano, Aprovação.
     só vêm depois da aprovação da entrega (P7), e quem os faz é o usuário.
   - Ação irreversível ou fora do repositório, como mudar um banco remoto ou publicar, pede o sim do
     usuário na hora, mesmo com o plano aprovado.
-  - Achado fora do escopo não entra no plano: vira um pedido novo ou uma entrada no huddle.
+  - Achado fora do escopo não entra no plano: vira um pedido novo, um `fix` ou o
+    backlog do projeto, quando ele tem um; sem backlog, vai ao relatório da entrega como pedido ao
+    usuário. Nunca o huddle.
 
 **Ver também:** Entrega, Critério de aceite, Teste, Unidade, Tarefa, Handoff, Cold-start, Lacuna,
 Padrão de código, Recurso do projeto, Guideline, Huddle, Aprovação.

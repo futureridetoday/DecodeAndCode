@@ -140,14 +140,14 @@ tem o seu, e nada nele vale como regra. [Huddle →](huddle.md)
 
 ### Quando o Claude escreve no huddle?
 
-Quando decidiu algo sozinho que muda o que quem usa vê, quando duas fontes discordam, quando contornou
-um problema em vez de corrigir, quando rejeitou uma alternativa por uma premissa que pode mudar e
-quando você o corrigiu.
+Só quando a resposta continua valendo depois que o plano fecha: um aprendizado sobre o projeto, uma
+dúvida de fundo, a correção que você fez ao modo de trabalhar. Defeito, pendência e ideia de feature
+vão para o `fix` ou o backlog. [Huddle →](huddle.md)
 
 ### Uma entrada do huddle vira regra?
 
-Pode virar proposta. O huddle não grava regra: a entrada fecha indicando a porta que vai gravá-la, o
-`rethink` ou um plano `rule`.
+Pode virar proposta. O huddle não grava princípio, guideline nem guardrail: a entrada fecha indicando
+a porta que vai gravá-lo, o `rethink` ou um plano `rule`, e só com o seu sim.
 
 ## Atualizar
 

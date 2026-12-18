@@ -30,7 +30,7 @@ Quem usa Claude Code num projeto de verdade conhece estes três sintomas:
 | Regra que se perde entre sessões | **As regras do seu projeto, sempre presentes.** Princípios, guidelines e guardrails que você define e que valem em toda sessão, carregados no momento certo ou impostos por hook |
 | Reinventar o que o projeto já tem | **Os recursos do projeto em cada fase.** As skills, os servidores MCP e as instruções que o projeto já tem entram pelo nome no planejamento e são usados no código, nunca copiados |
 | Entrega sem critério | **Teste antes, aprovação depois.** Cada entrega nasce com o critério de aceite e o teste que o confere. Está pronta quando o teste passa e você aprova |
-| O que ninguém decidiu ainda | **O huddle.** Um espaço de conversa em que Claude e você registram o que ficou em aberto e aprendem um com o outro |
+| O que ninguém decidiu ainda | **O huddle.** A memória escrita do projeto: o que se aprende sobre ele fica registrado para qualquer agente ler, e você acompanha como essa memória evolui |
 
 ## O que é seu e o que é do plugin
 
@@ -52,19 +52,21 @@ princípios saem das suas respostas, e só grava depois de uma revisão e do seu
 
 ## O huddle
 
-O huddle é o espaço de conversa entre Claude e você. Cada pessoa tem o seu, e nada nele vale como
-regra: é registro.
+O huddle é o ponto entre o chat e a memória escrita do projeto. Cada pessoa tem o seu, e nada nele
+vale como regra: é registro.
 
-Claude abre uma entrada quando decidiu algo sozinho, quando duas fontes discordam, quando contornou
-um problema em vez de corrigir ou quando você o corrigiu. Toda etapa termina dizendo quantas
-entradas abriu. Você também registra as suas.
+Entra nele só o que continua valendo depois que o plano fecha. O trabalho do plano em andamento, os
+defeitos e as ideias de feature têm outro lugar. Toda entrada declara o destino recomendado da
+resposta, e toda etapa termina dizendo quantas entradas abriu, que muitas vezes são zero. Você
+também registra as suas.
 
 ```
 entradas novas no huddle: 1 (H-03)
 ```
 
-Quando vocês conversam, cada entrada termina numa decisão, numa regra nova proposta pelas portas
-certas ou num descarte com motivo. O que se aprende sai do huddle e vai para o lugar certo.
+Quando vocês conversam, você escolhe entre conversar sobre as entradas e revisar a memória do Claude
+sobre o projeto. Cada entrada termina num destino, que Claude diz onde ficou, ou num descarte com
+motivo.
 [Como o huddle funciona →](docs/guide/huddle.md)
 
 ## Começo rápido

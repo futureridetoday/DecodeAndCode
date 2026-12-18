@@ -3,8 +3,9 @@
 
 Planos 0008, T6, e 0009-05. Sem `setup.md` concluído (ausente, ou `completed_at` vazio), propõe
 `/decode-and-code:setup` e só isso — um aviso por vez, e a checagem vem antes de `huddle.usuario`,
-porque projeto recém-aberto pode não ter `docs/`, `.claude/` nem `user.name`. Com o setup
-concluído, lê o arquivo de huddle de quem abre a sessão e, com entrada aberta e `reminder_days`
+porque projeto recém-aberto pode não ter `docs/` nem `.claude/`. Com o setup concluído e sem o
+login do GitHub confirmado, avisa de confirmá-lo pela `/decode-and-code:huddle` (plano 0031,
+`D-08`); com ele e o huddle de antes do login ainda por migrar, avisa da migração (`L-02`); senão, lê o arquivo de huddle de quem abre a sessão e, com entrada aberta e `reminder_days`
 dias ou mais desde `last_huddle` (ou `created`), avisa do huddle. Em ambos devolve `systemMessage`
 para a pessoa e `additionalContext` para o modelo. Com o setup concluído e algo do método anterior
 ainda no projeto (`migracao.pendencias`, parte 2.4 do redesign), avisa também da migração. Nunca escreve, e fica em silêncio em qualquer outro caso e em qualquer erro: um
@@ -13,7 +14,7 @@ lembrete que trava a abertura da sessão é pior que nenhum.
 O projeto vem de `CLAUDE_PROJECT_DIR`, nunca de `lib.repo_root()` — a mesma razão do
 `pre_tool_use.py`: empacotado, o hook mora no diretório do plugin, não no projeto. Importa só
 `lib` (para `plan_root`) e `huddle` (identidade e caminho). O único subprocesso é o
-`git config user.name` de `huddle.usuario`.
+`git config --global --get` de `huddle.usuario`; o `gh` nunca roda aqui.
 """
 
 from __future__ import annotations
@@ -76,8 +77,25 @@ def _aviso_setup(projeto: Path) -> dict:
 
 
 def _aviso_huddle(projeto: Path, hoje: date) -> tuple[str, str] | None:
-    """`(systemMessage, additionalContext)` do huddle atrasado, ou `None`."""
-    arquivo = huddle.caminho(projeto, huddle.usuario(projeto))
+    """`(systemMessage, additionalContext)` do huddle atrasado ou do login a confirmar, ou `None`."""
+    try:
+        login = huddle.usuario(projeto)
+    except ValueError:
+        return (
+            "Confirme o seu login do GitHub para o huddle: rode /decode-and-code:huddle.",
+            "O login do GitHub de quem está nesta sessão não foi confirmado, e sem ele o huddle não "
+            "grava. Sugira /decode-and-code:huddle, que propõe o login e só o grava com o sim da pessoa.",
+        )
+    arquivo = huddle.caminho(projeto, login)
+    antigo = huddle.antigo_da_pessoa(arquivo)
+    if antigo is not None:
+        return (
+            f"Huddle: o seu huddle ainda está em {antigo.name} e precisa ser migrado. "
+            "Rode /decode-and-code:huddle.",
+            f"O huddle desta pessoa ainda está em {antigo.name}, o arquivo de antes do login, e os "
+            "huddle-* recusam gravar até a migração. Sugira /decode-and-code:huddle, que propõe "
+            "dc.py huddle-migrar e só o roda com o sim da pessoa.",
+        )
     if not arquivo.is_file():
         return None
 
@@ -140,7 +158,7 @@ def aviso(projeto: Path, hoje: date) -> dict | None:
     try:
         parte_huddle = _aviso_huddle(projeto, hoje)
     except Exception:
-        parte_huddle = None  # sem `user.name` ou huddle ilegível: o alarme do log ainda sai
+        parte_huddle = None  # huddle ilegível: o alarme do log ainda sai
     try:
         parte_migracao = _aviso_migracao(projeto)
     except Exception:

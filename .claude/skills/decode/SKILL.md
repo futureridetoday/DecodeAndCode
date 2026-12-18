@@ -79,7 +79,7 @@ O que vale em cada passo está no codex; leia as seções pelo título com
    com quem aprovou e a data, e recomende a revisão: `/decode-and-code:review-plan <caminho>`. Na
    recusa, refaça com a objeção ou encerre.
 8. **Fecho:** `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho`; o que ficou aberto vai por
-   `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --autor Claude`, texto no stdin; a
+   `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --destino <destino> --autor Claude`, texto no stdin; a
    mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio` antes de
    enviar.
 

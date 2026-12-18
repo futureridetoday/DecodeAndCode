@@ -74,6 +74,7 @@ SUBCOMANDOS = (
     "rethink-start",
     "rethink-record",
     "lint-guardrails",
+    "huddle-identidade",
     "huddle-iniciar",
     "huddle-abrir",
     "huddle-fechar",
@@ -184,6 +185,14 @@ class _ProjetoCase(unittest.TestCase):
 
     def dc(self, *args: str, entrada: str | None = None) -> subprocess.CompletedProcess:
         return _executar(self.projeto, *args, entrada=entrada)
+
+    def login(self, valor: str = "ana-lima") -> None:
+        """A configuração global do git num arquivo do teste, com o login do huddle (plano 0031)."""
+        global_ = Path(self._tmp.name) / "gitconfig"
+        global_.write_text(f"[decode-and-code]\n\tgithub-login = {valor}\n", encoding="utf-8")
+        ambiente = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(global_), "GIT_CONFIG_NOSYSTEM": "1"})
+        ambiente.start()
+        self.addCleanup(ambiente.stop)
 
     def bootstrap(self) -> None:
         r = self.dc("bootstrap")
@@ -473,6 +482,35 @@ class TestIdDeUnidade(_ProjetoCase):
         self.assertSemTraceback(r)
 
 
+class TestIdDePlanoPequeno(_ProjetoCase):
+    """Plano `0030`: `NNNN` resolve o plano pequeno; alvo inexistente é recusado como tal."""
+
+    def test_id_do_plano_pequeno_vira_o_caminho(self):
+        self.bootstrap()
+        plano = fixtures.plano(
+            self.raiz_planos, core="builder", nome="x", numero="0008", plan_size="pequeno",
+            tarefas=True, com_backlog=False, com_diretorio=False, format_version=2,
+        )
+        pelo_caminho = self.dc("entrada-code", str(plano))
+        pelo_id = self.dc("entrada-code", "0008")
+        self.assertEqual((pelo_id.returncode, pelo_id.stdout), (pelo_caminho.returncode, pelo_caminho.stdout))
+        self.assertNotIn("FileNotFoundError", pelo_id.stderr)
+
+    def test_id_sem_plano_e_codigo_2_sem_traceback(self):
+        self.bootstrap()
+        r = self.dc("aprovar-entrega", "9999")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("9999", r.stderr)
+        self.assertSemTraceback(r)
+
+    def test_caminho_inexistente_nao_vira_formato_1(self):
+        self.bootstrap()
+        r = self.dc("aprovar-entrega", "docs/plan/nao-existe.md")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("não encontrado", r.stderr)
+        self.assertNotIn("formato 1", r.stderr)
+
+
 class TestAprovarEntregaSemPor(_ProjetoCase):
     """E-09: sem `--por`, quem aprova é o `user.name` do git do projeto."""
 
@@ -724,6 +762,7 @@ class TestLog(_ProjetoCase):
     def setUp(self):
         super().setUp()
         self.bootstrap()
+        self.login()
         for args in (["init", "-q"], ["config", "user.name", "Ana Lima"], ["config", "user.email", "a@a"]):
             subprocess.run(["git", *args], cwd=self.projeto, check=True)
         self.erros = self.projeto / ".claude" / "log" / "erros"
@@ -772,7 +811,7 @@ class TestLog(_ProjetoCase):
         self.assertTrue((self.erros / "E-01.md").exists())
         self.assertEqual(self.dc("log-resolver", "E-01", "H-01").returncode, 1)
         self.dc("huddle-iniciar")
-        self.dc("huddle-abrir", "pergunta", entrada="Por que o normas falhou?")
+        self.dc("huddle-abrir", "pergunta", "--destino", "memória", entrada="Por que o normas falhou?")
         r = self.dc("log-resolver", "E-01", "H-01")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse((self.erros / "E-01.md").exists())
@@ -800,18 +839,19 @@ class TestMetodo(_ProjetoCase):
     def setUp(self):
         super().setUp()
         self.bootstrap()
+        self.login()
         for args in (["init", "-q"], ["config", "user.name", "Ana Lima"], ["config", "user.email", "a@a"]):
             subprocess.run(["git", *args], cwd=self.projeto, check=True)
         self.huddle = self.raiz_planos / "system" / "huddle" / "ana-lima.md"
         self.metodo = self.projeto / ".claude" / "log" / "metodo"
 
     def abrir(self, evidencia: str, texto: str = "O lint corta a tarefa de várias linhas.") -> subprocess.CompletedProcess:
-        return self.dc("huddle-abrir", "padrão", "--evidencia", evidencia, entrada=texto)
+        return self.dc("huddle-abrir", "padrão", "--destino", "guideline", "--evidencia", evidencia, entrada=texto)
 
     def test_evidencia_no_fim_do_corpo_e_a_pauta_mostra_o_texto(self):
         r = self.abrir("E-03")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("várias linhas.\n\nEvidência: E-03\n", self.huddle.read_text(encoding="utf-8"))
+        self.assertIn("várias linhas.\n\nDestino: guideline\n\nEvidência: E-03\n", self.huddle.read_text(encoding="utf-8"))
         pauta = self.dc("huddle-pauta").stdout
         self.assertIn("H-01 · padrão · ", pauta)
         self.assertIn("O lint corta a tarefa", pauta)
@@ -1226,17 +1266,18 @@ class TestDescobrir(_ProjetoCase):
 
 
 class TestHuddle(_ProjetoCase):
-    """Plano 0008, T4 — os nove `huddle-*`, resolvendo o arquivo da pessoa pelo `user.name` local."""
+    """Plano 0008, T4 — os `huddle-*`, resolvendo o arquivo da pessoa pelo login (plano 0031)."""
 
     def setUp(self):
         super().setUp()
         self.bootstrap()
+        self.login()
         for args in (["init", "-q"], ["config", "user.name", "Ana Lima"], ["config", "user.email", "a@a"]):
             subprocess.run(["git", *args], cwd=self.projeto, check=True)
         self.arquivo = self.raiz_planos / "system" / "huddle" / "ana-lima.md"
 
     def abrir(self, texto: str = "Qual o teto?", tipo: str = "pergunta") -> subprocess.CompletedProcess:
-        return self.dc("huddle-abrir", tipo, entrada=texto)
+        return self.dc("huddle-abrir", tipo, "--destino", "memória", entrada=texto)
 
     def test_iniciar_cria_o_arquivo_da_pessoa(self):
         r = self.dc("huddle-iniciar")
@@ -1252,7 +1293,7 @@ class TestHuddle(_ProjetoCase):
         self.assertIn("· ana-lima", self.arquivo.read_text(encoding="utf-8"))
 
     def test_abrir_com_autor(self):
-        r = self.dc("huddle-abrir", "pergunta", "--autor", "Claude", entrada="x")
+        r = self.dc("huddle-abrir", "pergunta", "--destino", "memória", "--autor", "Claude", entrada="x")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("· Claude", self.arquivo.read_text(encoding="utf-8"))
 
@@ -1337,13 +1378,11 @@ class TestHuddle(_ProjetoCase):
         self.assertTrue(self.arquivo.is_file())
         self.assertIn("nada a migrar", self.dc("huddle-migrar").stdout)
 
-    def test_sem_user_name_e_codigo_2_com_a_instrucao(self):
-        subprocess.run(["git", "config", "--unset", "user.name"], cwd=self.projeto, check=True)
-        ambiente = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
-        with mock.patch.dict(os.environ, ambiente):
+    def test_sem_login_e_codigo_1_com_a_instrucao(self):
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull}):
             r = self.dc("huddle-iniciar")
-        self.assertEqual(r.returncode, 2)
-        self.assertIn("git config user.name", r.stderr)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("/decode-and-code:huddle", r.stdout)
 
 
 class TestVerificar(_ProjetoCase):
