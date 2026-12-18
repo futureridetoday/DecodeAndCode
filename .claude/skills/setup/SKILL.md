@@ -194,7 +194,7 @@ pessoa viu, e `python3 "${CLAUDE_SKILL_DIR}/dc.py" setup-concluir`. Diga o que v
 `<plan_root>/`, a foundation, o `setup.md` e o arquivo de huddle da pessoa. E diga o que é pessoal:
 `.claude/settings.local.json` guarda as permissões que a pessoa concedeu e não vai para o git — o setup
 não escreve no `.gitignore`, então cabe a ela. Depois, o fecho do huddle como nas outras skills:
-`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime a seção *Huddle* do codex; o que ficou aberto
+`python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime as seções *Huddle* e *Triagem do huddle* do codex; o que ficou aberto
 entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --destino <destino> --autor Claude`, com o texto no
 stdin, uma chamada por entrada. A mensagem final passa por
 `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com

@@ -84,7 +84,7 @@ Antes de tudo, leia do codex as seções que valem aqui:
 7. **Relatório da entrega:** os arquivos alterados, os commits feitos (um por tarefa), a saída do teste, uma afirmação medida por
    outro caminho (e qual), as divergências e as lacunas. Termina dizendo ao usuário que teste e,
    se aprovar, rode `/decode-and-code:code aprovar <alvo>`.
-8. **Fecho do huddle** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime a seção *Huddle* do codex. O que ficou aberto entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --destino <destino> --autor Claude`, com o texto no stdin, uma chamada por entrada. Antes de enviar, a mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com `entradas novas no huddle: N (H-XX, …)` — `0`, sem parênteses, quando não houve nada.
+8. **Fecho do huddle** — `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fecho` imprime as seções *Huddle* e *Triagem do huddle* do codex. O que ficou aberto entra por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-abrir <tipo> --destino <destino> --autor Claude`, com o texto no stdin, uma chamada por entrada. Antes de enviar, a mensagem final passa por `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-lint-relatorio`, no stdin, e termina com `entradas novas no huddle: N (H-XX, …)` — `0`, sem parênteses, quando não houve nada.
 
 > **Commit e PR:** a regra é do codex, seção *Code* — commit ao fim de cada tarefa; push e PR, só
 > depois da aprovação, pelo usuário.
