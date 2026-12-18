@@ -298,8 +298,10 @@ começam depois do merge do 0031 no `dev` (`D-09`). No `_inbox`, `add-judgment-p
   2026-12-18: fica em `~/.claude/projects/<projeto>/memory/`, com `<projeto>` derivado do
   repositório git, e as worktrees do mesmo repositório dividem o diretório; `MEMORY.md` é o índice,
   uma linha por memória, e só as primeiras 200 linhas ou 25 KB carregam na abertura; cada memória é
-  um arquivo, lido sob demanda, com `type` no frontmatter (`user`, `feedback`, `project`,
-  `reference`); `autoMemoryDirectory` muda o diretório; `autoMemoryEnabled: false` ou
+  um arquivo, lido sob demanda, com o tipo (`user`, `feedback`, `project`,
+  `reference`) em `metadata.type` do frontmatter — corrigido na revisão da entrega, em 2026-12-18,
+  pelo formato medido numa memória real; a leitura aceita também o `type` direto, de memória
+  antiga; `autoMemoryDirectory` muda o diretório; `autoMemoryEnabled: false` ou
   `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` a desligam; os arquivos são markdown que se editam e se
   apagam à mão. A documentação não descreve como `<projeto>` se codifica, por isso o caminho 2 usa
   o diretório de memória que a sessão do Claude Code informa, nunca um caminho montado por script.

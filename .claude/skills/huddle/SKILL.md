@@ -81,8 +81,8 @@ entradas, ou revisar a memória automática do Claude — e siga o que a pessoa 
 2. **Uma entrada por vez**, pela ferramenta de perguntas. Recomende o destino da entrada, que a
    pessoa pode trocar, e termine cada uma numa saída:
    - **Memória do Claude** — grave sem pedir, no diretório de memória automática que a sessão
-     informa: um arquivo com `name`, `description` e `type` no frontmatter, e a linha dele no
-     `MEMORY.md`. Informe a pessoa na hora. Sem memória automática na sessão, diga isso e proponha
+     informa: um arquivo com `name` e `description` no frontmatter e o tipo (`user`, `feedback`,
+     `project` ou `reference`) em `metadata.type`, e a linha dele no `MEMORY.md`. Informe a pessoa na hora. Sem memória automática na sessão, diga isso e proponha
      outro destino. Feche com `python3 "${CLAUDE_SKILL_DIR}/dc.py" huddle-fechar <H-XX> "memória: <nome do arquivo>"`.
    - **Princípio, guideline ou guardrail** — o huddle não os grava: monte a proposta com a pessoa e
      escolha com ela a porta, o `rethink` ou um plano `rule`, que nasce pelo `decode`. Feche com
@@ -111,7 +111,8 @@ entradas, ou revisar a memória automática do Claude — e siga o que a pessoa 
 1. Ache o diretório de memória automática que a sessão informa — nunca um caminho montado por você.
    Sem memória automática na sessão, ou sem memória gravada, diga isso e encerre o caminho.
 2. Leia o `MEMORY.md` e cada arquivo de memória (`Glob`, `Read`) e liste cada uma com o nome, o tipo
-   e a descrição.
+   e a descrição. O tipo está em `metadata.type`; numa memória antiga, em `type` direto no
+   frontmatter.
 3. A pessoa avalia cada uma. **Só edite ou remova uma memória depois do pedido explícito dela para
    essa memória.** Editar é `Edit` no arquivo, com o `description` do frontmatter e a linha do
    `MEMORY.md` em dia; remover é apagar o arquivo e tirar a linha dele do `MEMORY.md` — cada

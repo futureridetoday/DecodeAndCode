@@ -172,7 +172,7 @@ opcional no argparse, recusa no handler com código 1; `Destino:` antes de `Evid
 (`huddle-fechar` sem checagem nova), `D-05` (como cada destino se grava: memória sem pedir;
 princípio, guideline e guardrail pelo `rethink` ou plano `rule`; foundation pelo `rethink` ou plano;
 `CLAUDE.md` com o sim, no próprio huddle; método por `huddle-fechar <H-XX> método`), `D-06` (memória
-do Claude Code: o diretório que a sessão informa, `MEMORY.md` como índice, `type` no frontmatter;
+do Claude Code: o diretório que a sessão informa, `MEMORY.md` como índice, o tipo em `metadata.type`;
 `Read`, `Glob` e `Edit`, sem `dc.py` novo), `D-07` (trabalho identificado nunca vai ao huddle),
 `D-08` (uma fonte por fato: a regra só no codex) e `D-09` (cumprida: o 0031 entrou no `dev` pelo
 PR #120, merge `d40c402`). Riscos `R-01` a `R-03`.
