@@ -95,7 +95,12 @@ class _ProjetoComHuddle(_ProjetoGit):
 
     def commit(self, mensagem: str = "c") -> None:
         subprocess.run(["git", "add", "-A"], cwd=self.projeto, check=True)
-        subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", mensagem], cwd=self.projeto, check=True)
+        # Autor só deste commit: sem `user.name`, o git do CI (Linux) recusa o commit.
+        subprocess.run(
+            ["git", "-c", "user.name=teste", "commit", "-q", "--allow-empty", "-m", mensagem],
+            cwd=self.projeto,
+            check=True,
+        )
 
 
 class TestIniciarPorPessoa(_ProjetoComHuddle):
