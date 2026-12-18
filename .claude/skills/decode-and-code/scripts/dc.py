@@ -29,6 +29,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -572,7 +573,9 @@ def _huddle_abrir(args: argparse.Namespace) -> int:
     import huddle
 
     _, usuario, arquivo = _pessoa()
-    if args.destino not in huddle.DESTINOS:
+    # Teclado de Mac pode mandar `memória`, `princípio` e `método` em NFD; o vocabulário é NFC.
+    destino = unicodedata.normalize("NFC", args.destino) if args.destino is not None else None
+    if destino not in huddle.DESTINOS:
         # A recusa é do script, não do argparse (código 2): o destino é obrigatório, e o vocabulário
         # vai na saída (plano 0032, `D-02`). Nada se lê nem se grava.
         print(f"huddle-abrir exige --destino, um de {', '.join(huddle.DESTINOS)}: {args.destino!r}")
@@ -580,7 +583,7 @@ def _huddle_abrir(args: argparse.Namespace) -> int:
     texto = _ler_texto_do_stdin("huddle-abrir")
     try:
         print(huddle.abrir(
-            arquivo, args.tipo, texto, args.autor or usuario, evidencia=args.evidencia, destino=args.destino
+            arquivo, args.tipo, texto, args.autor or usuario, evidencia=args.evidencia, destino=destino
         ))
     except ValueError as erro:
         print(erro)

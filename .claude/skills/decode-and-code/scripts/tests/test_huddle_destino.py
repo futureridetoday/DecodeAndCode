@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -139,6 +140,18 @@ class TestAbrirComDestino(_Base):
             with self.subTest(destino=valor):
                 r = self.dc("huddle-abrir", "observação", "--destino", valor, entrada=f"sobre {valor}")
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.dc("huddle-lint").returncode, 0)
+
+    def test_destino_em_nfd_e_aceito_e_gravado_em_nfc(self):  # critério 5, teclado de Mac
+        for valor in ("memória", "princípio", "método"):
+            nfd = unicodedata.normalize("NFD", valor)
+            self.assertNotEqual(nfd, valor)
+            with self.subTest(destino=valor):
+                r = self.dc("huddle-abrir", "observação", "--destino", nfd, entrada=f"sobre {valor}")
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                h_id = r.stdout.strip()
+                corpo = huddle.entrada(self.arquivo, h_id)["texto"]
+                self.assertEqual(corpo.splitlines()[-1], f"Destino: {valor}")
         self.assertEqual(self.dc("huddle-lint").returncode, 0)
 
 
