@@ -32,7 +32,7 @@ As cinco decisões da seção 9 foram aprovadas em 2026-11-28, e o README, as ab
 | Principal | O README funciona como FAQ, para a pessoa e para o agente. A pergunta "quais são os comandos?" se responde lendo o README | Um agente num projeto que instalou o plugin responde às perguntas da seção 7 citando o README |
 | S1 | Mostrar o problema que o DC resolve e como resolve: princípios, guidelines e guardrails; o mindset de produto, que o codex leva ao planejamento e ao desenvolvimento; os recursos do projeto no decode e no code | Quem lê a página inicial consegue dizer o problema e as quatro peças da resposta |
 | S2 | Despertar interesse pela personalização: princípios, guidelines e guardrails | A personalização aparece na página inicial, com um exemplo |
-| S3 | Destacar o huddle: Claude e a pessoa aprendem um com o outro | O huddle aparece na página inicial e tem aba própria |
+| S3 | Destacar o huddle: a memória escrita do projeto, que qualquer agente lê e cuja evolução a pessoa acompanha | O huddle aparece na página inicial e tem aba própria |
 
 ## 2. Públicos
 

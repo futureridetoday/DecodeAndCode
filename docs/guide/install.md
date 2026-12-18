@@ -60,6 +60,17 @@ o `sha256` e instala. **Reinicie o Claude Code** para aplicar.
 projeto que muda de rumo, o que se revisa são os princípios, as guidelines, os guardrails e a
 foundation dele, com `/decode-and-code:rethink`.
 
+## O huddle passa a ser pelo login do GitHub
+
+A partir desta versão, o huddle identifica cada pessoa pelo login do GitHub, não mais pelo nome de
+exibição do git. Depois de atualizar, num projeto que já tinha huddle:
+
+1. Ao abrir a sessão, um aviso diz que o seu huddle precisa ser migrado. Até lá, nada se grava nele.
+2. Rode `/decode-and-code:huddle`. Ele confirma o seu login, uma vez por usuário do computador, e
+   propõe a migração: o arquivo ganha o nome do login, com as mesmas entradas.
+
+Cada pessoa migra o próprio huddle, com o seu sim; o de outra pessoa não se toca.
+
 ## Migrar da 2.x para a 3.0
 
 A 3.0 troca a cópia do método que a 2.x gravava no projeto pelo codex, que viaja no plugin. Depois de
